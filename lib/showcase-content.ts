@@ -12,6 +12,13 @@ export const SAMPLE_QUIZ_SYLLABLES_ID = 'sample-quiz-syllables';
 
 export const isSampleContent = (id?: string) => id?.startsWith('sample-') === true;
 
+export const SAMPLE_PREVIEW_INTRODUCTION = '/showcase/previews/introduction.svg';
+export const SAMPLE_PREVIEW_KUDLIT = '/showcase/previews/kudlit.svg';
+export const SAMPLE_PREVIEW_CONSONANTS = '/showcase/previews/consonants.svg';
+export const SAMPLE_PREVIEW_BASICS = '/showcase/previews/basics.svg';
+export const SAMPLE_PREVIEW_KUDLIT_QUIZ = '/showcase/previews/kudlit-quiz.svg';
+export const SAMPLE_PREVIEW_SYLLABLES = '/showcase/previews/syllables.svg';
+
 const date = new Date('2024-01-01T00:00:00.000Z');
 const bundledLessonDescriptionPrefix =
   'Bundled showcase example, not recovered original course content.';
@@ -26,6 +33,7 @@ export const sampleLesson = {
   title: 'Sample: Introduction to Baybayin',
   description:
     bundledLessonDescriptionPrefix + ' ' + mockLessons[0].description,
+  preview: SAMPLE_PREVIEW_INTRODUCTION,
 };
 
 export const sampleFile = {
@@ -64,6 +72,7 @@ export const sampleLessonKudlit = {
     ' A kudlit is a mark that changes the vowel on a consonant character. Practice in this visit is not saved to an account.',
   createdAt: date,
   updatedAt: date,
+  preview: SAMPLE_PREVIEW_KUDLIT,
 };
 
 export const sampleFileKudlit = {
@@ -102,6 +111,7 @@ export const sampleLessonConsonants = {
     ' Each consonant character is normally read with an inherent a until a kudlit changes it. Practice in this visit is not saved to an account.',
   createdAt: date,
   updatedAt: date,
+  preview: SAMPLE_PREVIEW_CONSONANTS,
 };
 
 export const sampleFileConsonants = {
@@ -211,6 +221,7 @@ export const sampleQuiz = {
   ...originalQuiz,
   id: SAMPLE_QUIZ_ID,
   created_by: 'bundled-showcase',
+  preview: SAMPLE_PREVIEW_BASICS,
   metadata: {
     ...originalQuiz.metadata,
     quiz_id: SAMPLE_QUIZ_ID,
@@ -229,6 +240,7 @@ export const sampleQuiz = {
 export const sampleQuizKudlit = {
   id: SAMPLE_QUIZ_KUDLIT_ID,
   created_by: 'bundled-showcase',
+  preview: SAMPLE_PREVIEW_KUDLIT_QUIZ,
   metadata: {
     quiz_id: SAMPLE_QUIZ_KUDLIT_ID,
     quiz_name: 'Sample: Kudlit marks',
@@ -274,6 +286,7 @@ export const sampleQuizKudlit = {
 export const sampleQuizSyllables = {
   id: SAMPLE_QUIZ_SYLLABLES_ID,
   created_by: 'bundled-showcase',
+  preview: SAMPLE_PREVIEW_SYLLABLES,
   metadata: {
     quiz_id: SAMPLE_QUIZ_SYLLABLES_ID,
     quiz_name: 'Sample: Read a syllable',

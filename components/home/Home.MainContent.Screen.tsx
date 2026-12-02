@@ -16,6 +16,7 @@ interface Lesson {
   is_visible: boolean;
   createdAt: Date;
   updatedAt: Date;
+  preview?: string;
 }
 
 const SurveyPopup = dynamic(
@@ -81,6 +82,7 @@ export function HomeMainContentScreen() {
               title={lesson.title}
               description={lesson.description}
               href={`/lesson/${lesson.id}`}
+              image={lesson.preview}
               clampTitle={true}
             />
           </article>
@@ -102,6 +104,7 @@ export function HomeMainContentScreen() {
               title={quiz.metadata.quiz_name}
               description={quiz.metadata.description ?? "No Description"}
               href={`/quiz/${quiz.metadata.quiz_id}/view`}
+              image={(quiz as Quiz & { preview?: string }).preview}
               clampTitle={false}
             />
           </article>

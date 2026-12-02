@@ -54,6 +54,14 @@ test('bundled showcase reuses public examples with separate IDs and valid MCQ in
       assert.ok(index >= 0 && index < question.options.length);
     }
   }
+  for (const lesson of allSampleLessons) {
+    const preview = (lesson as { preview?: string }).preview;
+    assert.match(preview ?? '', /^\/showcase\/previews\//);
+  }
+  for (const quiz of allSampleQuizzes) {
+    const preview = (quiz as typeof sampleQuiz & { preview?: string }).preview;
+    assert.match(preview ?? '', /^\/showcase\/previews\//);
+  }
 });
 
 test('unavailable content gets labelled samples, which load and practice without API writes', async () => {
