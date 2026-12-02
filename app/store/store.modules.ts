@@ -2,7 +2,7 @@ import axios from "@/lib/axios";
 import { Status } from "@/types/type.loading";
 import { create } from "zustand";
 import { LearningModuleDetails, LearningResourceModule } from "@/types/type.lessons";
-import { isSampleContent, SAMPLE_LESSON_ID, sampleModule, sampleFile } from '@/lib/showcase-content';
+import { isSampleContent, getSampleModule } from '@/lib/showcase-content';
 
 interface ModuleState {
   module?: LearningModuleDetails | null;
@@ -43,7 +43,7 @@ export const useModuleStore = create<ModuleState>((set) => ({
   status: undefined,
   getModule: async (resourceId, moduleId) => {
     if (isSampleContent(resourceId)) {
-      const sample = resourceId === SAMPLE_LESSON_ID && moduleId === sampleFile.id ? { ...sampleModule, file: [sampleFile] } : null;
+      const sample = getSampleModule(resourceId, moduleId);
       set({ module: sample, status: sample ? 'Loaded' : 'Error', error: sample ? undefined : 'Sample module not found.' });
       return;
     }

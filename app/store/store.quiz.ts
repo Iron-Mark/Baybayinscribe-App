@@ -8,7 +8,7 @@ import {
 import { create } from "zustand";
 import axios from "@/lib/axios";
 import { ModifiedQuizAnswerQuestion, Quiz } from "@/types/type.quiz";
-import { isSampleContent, SAMPLE_QUIZ_ID, sampleQuiz } from '@/lib/showcase-content';
+import { isSampleContent, allSampleQuizzes, getSampleQuiz } from '@/lib/showcase-content';
 
 export type QuizStore = {
   status: Status;
@@ -77,7 +77,8 @@ const useQuizStore = create<QuizStore>((set) => ({
   },
   loadQuiz: async (quiz_id: string) => {
     if (isSampleContent(quiz_id)) {
-      set({ quiz: quiz_id === SAMPLE_QUIZ_ID ? sampleQuiz : undefined, status: quiz_id === SAMPLE_QUIZ_ID ? 'Loaded' : 'Error', error: undefined });
+      const quiz = getSampleQuiz(quiz_id);
+      set({ quiz, status: quiz ? 'Loaded' : 'Error', error: quiz ? undefined : 'Sample quiz not found.' });
       return;
     }
     set({ quiz: undefined, error: undefined, status: "Loading" });
@@ -118,7 +119,8 @@ const useQuizStore = create<QuizStore>((set) => ({
   },
   loadQuizDetails: async (quiz_id: string) => {
     if (isSampleContent(quiz_id)) {
-      set({ quiz_details: quiz_id === SAMPLE_QUIZ_ID ? sampleQuiz : undefined, status: quiz_id === SAMPLE_QUIZ_ID ? 'Loaded' : 'Error', error: undefined });
+      const quiz = getSampleQuiz(quiz_id);
+      set({ quiz_details: quiz, status: quiz ? 'Loaded' : 'Error', error: quiz ? undefined : 'Sample quiz not found.' });
       return;
     }
     set({ status: "Loading" });
@@ -181,8 +183,8 @@ const useQuizStore = create<QuizStore>((set) => ({
       if (response.status === 200) {
         const quizzes = response.data;
         if (Array.isArray(quizzes) && quizzes.length === 0) {
-          set({ quizzes: [sampleQuiz], error: 'No live quizzes available. Showing a labelled bundled sample.', status: "Loaded" });
-          return [sampleQuiz];
+          set({ quizzes: allSampleQuizzes, error: 'No live quizzes available. Showing a labelled bundled sample.', status: "Loaded" });
+          return allSampleQuizzes;
         }
         set({ quizzes, status: "Loaded" });
         return quizzes;
@@ -191,11 +193,11 @@ const useQuizStore = create<QuizStore>((set) => ({
       }
     } catch {
       set({
-        quizzes: [sampleQuiz],
+        quizzes: allSampleQuizzes,
         status: "Loaded",
         error: "Live quizzes are unavailable. Showing a labelled bundled sample; scores are not saved.",
       });
-      return [sampleQuiz];
+      return allSampleQuizzes;
     }
   },
   loadMyQuizzes: async (userId: string) => {

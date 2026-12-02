@@ -2,7 +2,7 @@ import axios from "@/lib/axios";
 import { LastLessonProgress, LearningResource, LessonDetails } from "@/types/type.lessons";
 import { Status } from "@/types/type.loading";
 import { create } from "zustand";
-import { isSampleContent, SAMPLE_LESSON_ID, sampleLesson, sampleLessonDetail } from '@/lib/showcase-content';
+import { isSampleContent, allSampleLessons, getSampleLessonDetail } from '@/lib/showcase-content';
 
 export type LearningResourceStore = {
   lesson?: LessonDetails;
@@ -59,7 +59,7 @@ export const useLearningResourceStore = create<LearningResourceStore>(
     },
     getLesson: async (lessonId, userId) => {
       if (isSampleContent(lessonId)) {
-        const lesson = lessonId === SAMPLE_LESSON_ID ? sampleLessonDetail : undefined;
+        const lesson = getSampleLessonDetail(lessonId);
         set({ lesson, status: lesson ? 'Loaded' : 'Error', error: lesson ? undefined : 'Sample lesson not found.' });
         return lesson;
       }
@@ -129,18 +129,18 @@ export const useLearningResourceStore = create<LearningResourceStore>(
       try {
         const response = await axios.get("lessons/all");
         if (!response.data || response.data.length === 0) {
-          set({ lessons: [sampleLesson], error: 'No live lessons available. Showing a labelled bundled sample.', status: "Loaded" });
-          return [sampleLesson];
+          set({ lessons: allSampleLessons, error: 'No live lessons available. Showing a labelled bundled sample.', status: "Loaded" });
+          return allSampleLessons;
         }
         set({ lessons: response.data, error: undefined, status: "Loaded" });
         return response.data;
       } catch {
         set({
-          lessons: [sampleLesson],
+          lessons: allSampleLessons,
           status: "Loaded",
           error: "Live lessons are unavailable. Showing a labelled bundled sample, not original course data.",
         });
-        return [sampleLesson];
+        return allSampleLessons;
       }
     },
 
