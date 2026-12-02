@@ -104,7 +104,7 @@ export function HomeMainContentScreen() {
               title={quiz.metadata.quiz_name}
               description={quiz.metadata.description ?? "No Description"}
               href={`/quiz/${quiz.metadata.quiz_id}/view`}
-              image={(quiz as Quiz & { preview?: string }).preview}
+              image={quiz.preview}
               clampTitle={false}
             />
           </article>

@@ -23,6 +23,7 @@ export type WordMatchingPair = {
 export type Quiz = {
   metadata: QuizMetadata;
   questions: QuizQuestion[];
+  preview?: string;
 };
 
 export type ModifiedQuizAnswerQuestion = Omit<typeof quiz_answer_question.$inferSelect, 'id'> & {
