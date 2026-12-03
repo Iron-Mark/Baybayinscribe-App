@@ -34,7 +34,7 @@ try {
     const sampleLesson = page.locator('a[href="/lesson/sample-baybayin-introduction"]');
     await sampleLesson.first().click();
     await page.getByRole('button', { name: 'View Module', exact: true }).click();
-    await page.getByRole('heading', { name: 'Sample: Baybayin vowels and practice' }).waitFor();
+    await page.getByRole('heading', { name: 'Baybayin writes syllables' }).waitFor();
     await page.getByRole('button', { name: 'Complete Module (guest)', exact: true }).click();
     await page.getByRole('heading', { name: 'Congratulations!' }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).first().click();
@@ -42,15 +42,22 @@ try {
     await page.getByRole('button', { name: 'Start Quiz', exact: true }).click();
     await page.getByRole('button', { name: 'ᜀ', exact: true }).click();
     const transitionStarted = Date.now();
-    await page.getByRole('button', { name: 'E/I', exact: true }).click();
+    await page.getByRole('button', { name: 'ba', exact: true }).click();
     const transitionMs = Date.now() - transitionStarted;
+    await page.getByRole('button', { name: 'ᜊᜆ', exact: true }).click();
     assert.ok(transitionMs < 10000, 'text-only question transition should not wait for a recognition model');
     await page.getByRole('button', { name: 'Continue', exact: true }).waitFor();
     await page.getByText('Bundled sample', { exact: false }).waitFor();
+    await page.goto(`${baseURL}/transliterator`, { waitUntil: 'networkidle' });
+    const latin = page.getByPlaceholder('Type Latin...');
+    await latin.fill('bata');
+    await page.getByPlaceholder('Ilgy+').waitFor();
+    const baybayinValue = await page.getByPlaceholder('Ilgy+').inputValue();
+    assert.equal(baybayinValue, 'ᜊᜆ', 'Filipino transliteration stays on device and shows Unicode');
     assert.deepEqual(writes, [], 'sample reading/practice must never write account records');
     assert.deepEqual(errors, []);
     assert.deepEqual(modelRequests, [], 'text-only sample must not download model assets');
-    results.push({ viewport, accountWrites: writes.length, pageErrors: errors.length, modelRequests: modelRequests.length, transitionMs, sampleLesson: 'read + completed locally', sampleQuiz: 'two answers + result' });
+    results.push({ viewport, accountWrites: writes.length, pageErrors: errors.length, modelRequests: modelRequests.length, transitionMs, sampleLesson: 'read + completed locally', sampleQuiz: 'three answers + result', transliteration: baybayinValue });
     await context.close();
   }
   console.log(JSON.stringify({ result: 'PASS', results, scope: 'Real local app with unavailable content DB; real bundled sample pages, no content/session API mocks. No production/provider test.' }, null, 2));

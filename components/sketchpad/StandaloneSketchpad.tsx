@@ -36,10 +36,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
   const [drawing, setDrawing] = useState(false);
   const [history, setHistory] = useState<ImageData[]>([]);
   const [strokeWidth, setStrokeWidth] = useState<number>(5);
+  const strokeWidthRef = useRef(strokeWidth);
+  strokeWidthRef.current = strokeWidth;
   const [openGuide, setOpenGuide] = useState(false);
   const [showResultDrawer, setShowResultDrawer] = useState(false);
   const [showNoDetectionDialog, setShowNoDetectionDialog] = useState(false);
-  const widthDragRef = useRef<{ startY: number; startWidth: number } | null>(
+  const widthDragRef = useRef<{ startY: number; startWidth: number; dot: HTMLDivElement | null } | null>(
     null
   );
   const inference = useInferenceStore() as InferenceState;
@@ -54,61 +56,74 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     }
   }, [history]);
 
-  // initialise model
+  // Start recognition after the page has painted. The model is large, so it
+  // must not run in the same turn as the first render.
   useEffect(() => {
     let cancelled = false;
-    if (setModelLoading) setModelLoading(true);
-    void Promise.resolve(initLocalModel()).finally(() => {
-      if (!cancelled && setModelLoading) setModelLoading(false);
-    });
+    const start = () => {
+      if (cancelled) return;
+      if (setModelLoading) setModelLoading(true);
+      void Promise.resolve(initLocalModel()).finally(() => {
+        if (!cancelled && setModelLoading) setModelLoading(false);
+      });
+    };
+    const idleId = window.requestIdleCallback?.(start, { timeout: 1200 });
+    const timerId = idleId === undefined ? window.setTimeout(start, 50) : undefined;
     return () => {
       cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, [initLocalModel, setModelLoading]);
 
-  // redraw on resize
+  // Match the canvas bitmap to its frame. Skip unchanged sizes so this cannot
+  // loop, and never re-encode the drawing when the pen width changes.
   useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-    const ctx = c.getContext("2d");
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!canvas || !parent) return;
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const resize = () => {
-      // Save the current drawing as an image
-      const prevImage = new Image();
-      prevImage.src = c.toDataURL();
-      const prevWidth = c.width;
-      const prevHeight = c.height;
-
-      // Resize the canvas to the new parent size
-      c.width = c.parentElement!.clientWidth;
-      c.height = c.parentElement!.clientHeight;
-
-      // When the image is loaded, draw it scaled to the new canvas size
-      prevImage.onload = () => {
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.drawImage(
-          prevImage,
-          0,
-          0,
-          prevWidth,
-          prevHeight,
-          0,
-          0,
-          c.width,
-          c.height
-        );
-        
-        // Restore drawing settings without scaling
-        ctx.strokeStyle = "#000000";
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = strokeWidth;
-      };
+    let frame = 0;
+    const applySize = () => {
+      const width = parent.clientWidth;
+      const height = parent.clientHeight;
+      if (width < 2 || height < 2) return;
+      if (canvas.width === width && canvas.height === height) return;
+      const previousWidth = canvas.width;
+      const previousHeight = canvas.height;
+      const previous = previousWidth > 0 && previousHeight > 0
+        ? ctx.getImageData(0, 0, previousWidth, previousHeight)
+        : null;
+      canvas.width = width;
+      canvas.height = height;
+      ctx.strokeStyle = "#000000";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = strokeWidthRef.current;
+      if (!previous) return;
+      const copy = document.createElement("canvas");
+      copy.width = previousWidth;
+      copy.height = previousHeight;
+      copy.getContext("2d")?.putImageData(previous, 0, 0);
+      ctx.drawImage(copy, 0, 0, width, height);
+      ctx.strokeStyle = "#000000";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = strokeWidthRef.current;
     };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [strokeWidth]);
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(applySize);
+    };
+    schedule();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(parent);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
 
   // Add keyboard event listener for undo
   useEffect(() => {
@@ -137,17 +152,29 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       50,
       Math.max(1, widthDragRef.current.startWidth + Math.round(delta / 2))
     );
-    setStrokeWidth(newW);
+    strokeWidthRef.current = newW;
+    const dot = widthDragRef.current.dot;
+    if (dot) {
+      const size = `${Math.max(4, newW)}px`;
+      dot.style.width = size;
+      dot.style.height = size;
+    }
   };
 
   const handleWidthMouseUp = () => {
     window.removeEventListener("mousemove", handleWidthMouseMove);
     window.removeEventListener("mouseup", handleWidthMouseUp);
+    setStrokeWidth(strokeWidthRef.current);
     widthDragRef.current = null;
   };
 
-  const handleWidthMouseDown = (e: React.MouseEvent) => {
-    widthDragRef.current = { startY: e.clientY, startWidth: strokeWidth };
+  const handleWidthMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const dot = e.currentTarget.querySelector("div");
+    widthDragRef.current = {
+      startY: e.clientY,
+      startWidth: strokeWidthRef.current,
+      dot: dot instanceof HTMLDivElement ? dot : null,
+    };
     window.addEventListener("mousemove", handleWidthMouseMove);
     window.addEventListener("mouseup", handleWidthMouseUp);
   };
@@ -157,7 +184,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     setHistory((h) => [...h, ctx.getImageData(0, 0, c.width, c.height)]);
-    ctx.lineWidth = strokeWidth;
+    ctx.lineWidth = strokeWidthRef.current;
     ctx.strokeStyle = "#000000";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -222,7 +249,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     setHistory((h) => [...h, ctx.getImageData(0, 0, c.width, c.height)]);
-    ctx.lineWidth = strokeWidth;
+    ctx.lineWidth = strokeWidthRef.current;
     ctx.strokeStyle = "#000000";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -261,7 +288,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
         <div className="w-56 flex-shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="w-full bg-white/80 backdrop-blur-sm border-2 border-gray-300 text-gray-700 hover:bg-white/90 shadow-lg">
+              <Button variant="outline" className="w-full justify-between">
                 <span className="text-start w-full">AI Model</span>{" "}
                 <ChevronDown size={20} />{" "}
               </Button>
@@ -273,7 +300,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           </DropdownMenu>
         </div>
 
-        <div className="w-[1px] h-full bg-gray-300 flex-shrink-0"></div>
+        <div className="w-[1px] h-full bg-blue-400 flex-shrink-0"></div>
 
         <div className="w-full h-36 flex flex-row gap-4 overflow-x-auto">
           {sketchpadContext.selectedCharacters.map((label, index) => (
@@ -300,27 +327,27 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
         </div>
       </div>
       <CharacterSelectionDrawer />
-      <div className="flex flex-col-reverse md:flex-row items-start gap-4 w-full md:w-3/4 h-[60%]">
+      <div className="flex flex-col-reverse md:flex-row items-start gap-4 w-full md:w-3/4">
         <div className="flex flex-row px-10 md:px-0 md:flex-col space-x-2 md:space-x-0 md:space-y-2">
           <button
             onClick={clear}
-            className="p-4 rounded-full shadow-xl transition duration-300 ease-in-out bg-blue-500 hover:bg-[#6e81b9] hover:scale-95"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
           >
-            <Trash size={20} className="text-yellow-200" />
+            <Trash size={20} className="text-blue-900" />
           </button>
           <button
             onClick={undo}
-            className="p-4 rounded-full shadow-xl transition duration-300 ease-in-out bg-blue-500 hover:bg-[#6e81b9] hover:scale-95"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
           >
-            <Undo size={20} className="text-yellow-200" />
+            <Undo size={20} className="text-blue-900" />
           </button>
-          <button className="p-4 rounded-full shadow-xl transition duration-300 ease-in-out bg-blue-500 hover:bg-[#6e81b9] hover:scale-95">
-            <Pencil size={20} className="text-yellow-200" />
+          <button className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2">
+            <Pencil size={20} className="text-blue-900" />
           </button>
-          <div className="h-full w-[1px] md:w-full md:h-[1px] my-0 md:my-4 bg-gray-300"></div>
+          <div className="h-full w-[1px] md:w-full md:h-[1px] my-0 md:my-4 bg-blue-400"></div>
           <div
             onMouseDown={handleWidthMouseDown}
-            className="w-13 h-13 aspect-square rounded-full bg-blue-500 flex items-center justify-center cursor-ns-resize shadow-xl transition"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 cursor-ns-resize"
           >
             <div
               className="bg-yellow-200 rounded-full transition-all duration-200"
@@ -333,15 +360,15 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
 
           <button
             onClick={() => setOpenGuide(true)}
-            className="p-4 rounded-full shadow-xl transition duration-300 ease-in-out bg-blue-500 hover:bg-[#6e81b9] hover:scale-95"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
           >
-            <InfoIcon size={20} className="text-yellow-200" />
+            <InfoIcon size={20} className="text-blue-900" />
           </button>
         </div>
-        <div className="relative w-full h-full">
+        <div className="relative h-[62vh] min-h-80 w-full">
           <canvas
             ref={canvasRef}
-            className="w-full h-full touch-none bg-white shadow-2xl border border-gray-200 rounded-xl cursor-crosshair"
+            className="h-full w-full cursor-crosshair touch-none border border-blue-400 bg-neutral-white"
             onMouseDown={(e) => start(e.nativeEvent)}
             onMouseMove={(e) => draw(e.nativeEvent)}
             onMouseUp={end}
@@ -376,7 +403,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       <div className="mt-4 w-full px-10 lg:w-3/4 lg:px-2">
         <Button
           onClick={handleSubmit}
-          className="bg-blue-400 text-white hover:bg-blue-300 shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl"
+          className="w-full"
           disabled={inference.status !== InferenceStatus.READY || inference.isInferring}
         >
           Analyze Drawing

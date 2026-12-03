@@ -237,30 +237,18 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
     };
 
     return (
-      <div className={`${sizeClass} relative`}>
+      <div className={`${sizeClass} relative overflow-hidden rounded-md border border-blue-400 bg-neutral-white`}>
         {imageOnly ? (
           <div className="flex flex-col items-center justify-center w-full h-full relative space-y-2">
             {!imageSrc && (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-black/50 rounded-xl">
-                <div className="flex flex-row gap-4 ">
-                  <SendToBack color="#fff" size={40} />
-                  <span className="text-3xl font-bold text-white">
-                    Upload an image
-                  </span>
-                </div>
-                <div className="flex flex-col gap-2 *:text-center ">
-                  <span className="text-white text-xs sm:text-sm md:text-base">
-                    Got a Baybayin Image? Let&apos;s scan it!
-                  </span>
-                  <span className="text-white text-xs sm:text-sm md:text-base">
-                    Accepts image formats: PNG, JPG (max 5 MB)
-                  </span>
-                </div>
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-blue-200">
+                <SendToBack className="size-8 text-blue-300" />
+                <p className="text-lg font-medium">Upload an image</p>
+                <p className="text-sm">
+                  Got a Baybayin image? Scan it here. PNG or JPG, up to 5 MB.
+                </p>
                 <div className="flex flex-row gap-4">
-                  <Button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="btn"
-                  >
+                  <Button onClick={() => fileInputRef.current?.click()}>
                     Upload an image
                   </Button>
 
@@ -321,15 +309,12 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
                 </div>
                 <canvas
                   ref={canvasRef}
-                  className="absolute top-0 left-0 w-full h-full z-50 rounded-md shadow-lg pointer-events-none"
+                  className="pointer-events-none absolute top-0 left-0 z-50 h-full w-full"
                   style={{ pointerEvents: "none" }}
                 ></canvas>
 
                 <div className="absolute bottom-4 -translate-x-1/2 left-1/2 z-10">
-                  <Button
-                    onClick={() => secondFileInputRef.current?.click()}
-                    className=""
-                  >
+                  <Button onClick={() => secondFileInputRef.current?.click()}>
                     {imageSrc ? "Retry Scan" : "Upload an Image"}
                   </Button>
                 </div>
@@ -350,7 +335,7 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
               ref={videoRef}
               autoPlay
               playsInline
-              className="absolute top-0 left-0 w-full h-full -z-10 rounded-md shadow-lg"
+              className="absolute top-0 left-0 -z-10 h-full w-full"
               onLoadedMetadata={() => {
                 // Set canvas size to match video size
                 if (videoRef.current && canvasRef.current) {
@@ -365,7 +350,7 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
             />
             <canvas
               ref={canvasRef}
-              className="absolute top-0 left-0 w-full h-full z-50 rounded-md shadow-lg pointer-events-none"
+              className="pointer-events-none absolute top-0 left-0 z-50 h-full w-full"
               style={{ pointerEvents: "none" }}
             />
           </div>

@@ -1,24 +1,24 @@
-# Sample: Baybayin vowels and practice
+# Baybayin writes syllables
 
-This is a small bundled showcase, not a recovered lesson from the original database.
-You can explore the app without an account or a working content server.
-Sample completion and quiz scores are not saved to an account.
+This lesson is Tagalog Baybayin. Other Philippine scripts are separate. Each character stands for a syllable, not for one Latin letter.
 
-## Start with the vowels
+This is a bundled practice lesson. Completing it is not saved to an account.
 
-- **ᜀ** — A
-- **ᜁ** — E / I
-- **ᜂ** — O / U
+## Vowels that stand alone
 
-Baybayin is a syllabic writing system. Consonant characters normally include an
-inherent **a** vowel; marks called **kudlit** change that vowel.
+The script has three vowel characters. **e** is not its own character, and neither is **o**.
 
-## Try the existing tools
+- **ᜀ** is **a**.
+- **ᜁ** is **i**. **e** uses this same character.
+- **ᜂ** is **u**. **o** uses this same character.
 
-- [Transliterate a Filipino word](/transliterator), such as `bata`.
-- [Practice drawing](/ai/sketch) with the bundled recognition model.
-- [Open the scanner](/ai/vision); enable real-time detection to use your camera.
+## A consonant already includes a
+
+**ᜊ** is **ba**, not the letter b. **ᜆ** is **ta**, not the letter t. You do not add **ᜀ** inside the syllable.
+
+**bata** (child) is **ᜊᜆ**: ba, then ta.
+
+## What to practice
+
+- [Transliterate bata](/transliterator). The Baybayin box should show **ᜊᜆ**.
 - [Try the sample quiz](/quiz/sample-baybayin-basics/view).
-
-Recognition can be imperfect. This sample demonstrates the app, not historical
-or linguistic completeness, and does not replace the original course material.

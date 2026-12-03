@@ -32,6 +32,8 @@ sample-backed guest showcase, not a restoration of production account services.
   sample questions.
 - Filipino/Baybayin transliteration, sketching and camera scanning, using the
   existing bundled local recognition model. Camera permission is still required.
+- The Baybayin chat screen, so the interface can be reviewed. A guest message
+  stays on the page. It does not call the live model.
 
 Recognition initialization is shared while in flight and a ready model is reused
 across client-side tool navigation. A full reload still needs the original model
@@ -54,7 +56,7 @@ mutations still require the existing server-verified identity and role. Hidden
 lessons/private quizzes are not made public. Public quiz answer keys remain part
 of the existing client-side gameplay design, not a new anti-cheating guarantee.
 
-Live Gemini chat needs sign-in and a configured provider; its server action also
+The chat screen is visible without an account so the interface can be reviewed. Live Gemini replies still need sign-in and a configured provider; the server action also
 rejects anonymous/banned callers. Quiz generation requires administrator access
 even when invoked directly as a server action. This does not provide a global
 AI usage quota. No paid provider call is made by the guest checks.

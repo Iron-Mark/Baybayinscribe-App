@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRoleStore } from "@/app/store/store.role";
 
@@ -50,21 +51,22 @@ export function NavProjects({
           }
 
           const isActive = pathname === item.url;
-          const inactiveClass = !isActive ? "text-grey-300" : "";
+          const inactiveClass = !isActive ? "text-blue-200" : "";
           return (
             <SidebarMenuItem key={item.name}>
-              <a href={item.url} aria-label={item.name}>
-                <SidebarMenuButton
-                  tooltip={item.name}
-                  className={`cursor-pointer ${inactiveClass}`}
-                  isActive={isActive}
-                >
+              <SidebarMenuButton
+                asChild
+                tooltip={item.name}
+                className={`cursor-pointer ${inactiveClass}`}
+                isActive={isActive}
+              >
+                <Link href={item.url} aria-label={item.name} prefetch>
                   <item.icon className="shrink-0" />
                   <span className="ml-2 group-data-[collapsible=icon]:hidden">
                     {item.name}
                   </span>
-                </SidebarMenuButton>
-              </a>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           );
         })}
@@ -112,7 +114,7 @@ export function NavProjects1({
           }
 
           const isActive = pathname === item.url;
-          const inactiveClass = !isActive ? "text-grey-300" : "";
+          const inactiveClass = !isActive ? "text-blue-200" : "";
           return (
             <SidebarMenuItem key={item.name}>
               <SidebarMenuButton
@@ -133,16 +135,17 @@ export function NavProjects1({
                     </span>
                   </button>
                 ) : (
-                  <a
-                    href={item.url}
+                  <Link
+                    href={item.url ?? "/"}
                     className="flex items-center cursor-pointer"
                     aria-label={item.name}
+                    prefetch
                   >
                     <item.icon className="shrink-0" />
                     <span className="ml-2 group-data-[collapsible=icon]:hidden">
                       {item.name}
                     </span>
-                  </a>
+                  </Link>
                 )}
               </SidebarMenuButton>
             </SidebarMenuItem>

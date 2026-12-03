@@ -29,7 +29,7 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
   return (
     <div className="w-full h-3 bg-muted rounded-full overflow-hidden mb-6">
       <div
-        className="h-full bg-gradient-to-r from-green-400 to-blue-500 transition-all"
+        className="h-full bg-blue-300"
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -57,8 +57,8 @@ function LessonContent() {
   if (status === "Loading" || status == "Idle") {
     // Loading skeleton UI
     return (
-      <div className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-slate-100 pb-20">
-        <div className="sticky top-0 z-10 bg-gradient-to-b from-white/95 to-white/60 backdrop-blur-md border-b border-muted/40 mb-8">
+      <div className="min-h-screen pb-20">
+        <div className="sticky top-0 z-10 bg-blue-900 border-b border-blue-400 mb-8">
           <div className="max-w-4xl mx-auto px-4 pt-8">
             <div className="shadow-lg border border-muted/30 bg-white/90 rounded-xl">
               <div className="p-6">
@@ -128,9 +128,9 @@ function LessonContent() {
   // Check if description is long (more than 150 characters)
   const isDescriptionLong = (lesson.learning_resource.description?.length || 0) > 150;
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-slate-100 pb-20">
+    <div className="min-h-screen pb-20">
       <div className={cn(
-        "sticky top-0 z-10 bg-gradient-to-b from-white/95 to-white/60 backdrop-blur-md border-b border-muted/40 mb-8 transition-all duration-300",
+        "sticky top-0 z-10 bg-blue-900 border-b border-blue-400 mb-8",
         isHeaderCollapsed && "py-2"
       )}>
         <div className="max-w-4xl mx-auto px-4 pt-4 md:pt-8">
@@ -140,7 +140,7 @@ function LessonContent() {
               variant="ghost"
               size="sm"
               onClick={() => router.back()}
-              className="flex items-center gap-2 hover:bg-white/50"
+              className="text-blue-200"
             >
               <ChevronLeft className="h-4 w-4" />
               <span className={cn("transition-all", isHeaderCollapsed && "hidden md:inline")}>
@@ -178,7 +178,7 @@ function LessonContent() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                          className="mt-2 p-0 h-auto text-sm text-blue-600 hover:text-blue-800 hover:bg-transparent"
+                          className="mt-2 h-auto p-0 text-sm text-blue-300 hover:bg-transparent hover:text-blue-200"
                         >
                           {isDescriptionExpanded ? (
                             <>
@@ -279,7 +279,7 @@ function LessonContent() {
                     <Card
                       key={mod.module_id}
                       className={cn(
-                        "transition-all duration-200 border border-muted/30 shadow-md hover:shadow-xl bg-white/95 relative group hover:-translate-y-1 hover:scale-[1.02]",
+                        "border border-blue-400 bg-neutral-white text-blue-200",
                         !canView && "opacity-60"
                       )}
                     >
@@ -348,7 +348,7 @@ function LessonContent() {
                               size="sm"
                               disabled={navigating}
                               className={cn(
-                                "w-full group-hover:scale-105 transition-transform font-semibold",
+                                "w-full font-semibold",
                                 navigating && "opacity-50 cursor-not-allowed"
                               )}
                               onClick={async () => {

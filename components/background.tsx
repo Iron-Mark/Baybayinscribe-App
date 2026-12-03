@@ -9,7 +9,7 @@ const Background = () => {
       alt="Background"
       fill
       priority
-      className="-z-10 w-screen h-screen absolute object-cover inset-0"
+      className="object-cover object-bottom"
       quality={80}
       sizes="100vw"
     />

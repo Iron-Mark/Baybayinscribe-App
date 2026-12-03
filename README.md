@@ -197,12 +197,16 @@ baybayinscribe-client/
 Create a `.env.local` file in the root directory with the following variables:
 
 ```
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=https://api.example.com
 NEXT_PUBLIC_ANALYTICS_ID=your-analytics-id
 NEXT_PUBLIC_ENVIRONMENT=development
 ```
 
-For production, set these variables in your deployment environment.
+Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production. It is
+used for auth/reset URLs and social metadata; Vercel's deployment hostname is
+used as the metadata fallback, but auth/reset URLs require this variable.
+Configure production values in the deployment environment.
 
 ### Android Configuration
 

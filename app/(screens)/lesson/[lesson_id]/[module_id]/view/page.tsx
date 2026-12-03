@@ -119,7 +119,7 @@ export default function ViewModule() {
     <main className="w-full min-h-[80vh] py-10">
       <article className="max-w-3xl mx-auto px-4">
         <ChevronLeft className="my-4" onClick={() => router.back()} />
-        <div className="prose prose-lg max-w-none">
+        <div className="prose prose-lg script max-w-none text-blue-200">
           <ReactMarkdown
             remarkPlugins={[remarkParse, remarkBaybayin]}
             

@@ -1,12 +1,23 @@
-# Sample: Kudlit vowel marks
+# Kudlit marks
 
-This is a small bundled showcase, not a recovered lesson from the original database.
-Sample completion is not saved to an account.
+A **kudlit** changes the vowel that is already inside a consonant. It is a mark, not a new letter.
 
-## How kudlit change the vowel
+This is a bundled practice lesson. Completing it is not saved to an account.
 
-- ᜊ is ba. The character already includes the vowel a.
-- A kudlit above makes e or i: ᜊᜒ is be or bi.
-- A kudlit below makes o or u: ᜊᜓ is bo or bu.
-- Classical Baybayin uses one mark for e and i, and one mark for o and u. The reader chooses from the word.
-- The mark that removes the vowel is a later addition. This lesson does not teach it.
+## One character, three readings
+
+- **ᜊ** is **ba**. No mark, so the vowel stays **a**.
+- **ᜊᜒ** is **be** or **bi**. The mark sits above.
+- **ᜊᜓ** is **bo** or **bu**. The mark sits below.
+
+The mark above is the **i** sign, so it is also how **e** is written. The mark below is the **u** sign, so it is also how **o** is written. The word decides between the pair.
+
+## Words
+
+- **ᜋᜆ** is **mata** (eye): ma + ta.
+- **ᜊᜒᜎᜒ** is **bili** (to buy): bi + li.
+- **ᜊᜓᜎ** is **bula** (foam). The same characters are also read **bola**. The first mark is the **u** sign, and the last character is still **la**.
+
+## A consonant at the end
+
+These characters cannot cancel a vowel. **ᜀᜅ** is **anga**, not **ang**. A mark for a consonant with no vowel was added in the early 1600s, often called the krus-kudlit. These lessons do not use it.

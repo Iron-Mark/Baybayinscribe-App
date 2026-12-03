@@ -7,9 +7,9 @@ export type LoadingSpinnerProps = {
 const LoadingSpinner = (props: LoadingSpinnerProps) => {
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="animate-spin rounded-full h-6 w-6 border-t-4 border-b-4 border-white"></div>
+      <div className="h-6 w-6 animate-spin rounded-full border-4 border-blue-800 border-t-blue-300"></div>
       {props.loadingText && (
-        <p className="ml-4 text-base font-bold text-white">{props.loadingText}</p>
+        <p className="ml-4 text-base font-medium text-blue-200">{props.loadingText}</p>
       )}
     </div>
   );

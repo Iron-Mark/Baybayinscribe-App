@@ -22,12 +22,9 @@ export function SwitchButton({
   currentOrder,
 }: SwitchButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
 
   const handleClick = () => {
-    setIsPressed(true);
     onClick();
-    setTimeout(() => setIsPressed(false), 200);
   };
 
   const getSwitchText = () => {
@@ -59,13 +56,11 @@ export function SwitchButton({
             onClick={handleClick}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`${
+            className={
               isMobile
-                ? "w-1/3 min-w-[140px] flex items-center justify-center gap-2 py-1.5 px-3 bg-neutral-white border-1.25 border-blue-400 hover:bg-blue-800/20 ml-auto"
-                : "hidden md:flex bg-neutral-white border-1.25 border-blue-400 hover:bg-blue-800/20"
-            } transition-all duration-300 ease-in-out ${
-              isHovered ? "shadow-md" : "shadow-sm"
-            } ${isPressed ? "scale-95" : "scale-100"}`}
+                ? "ml-auto w-1/3 min-w-[140px] border border-blue-400 bg-neutral-white text-blue-200 hover:bg-blue-800 hover:text-blue-200"
+                : "hidden border border-blue-400 bg-neutral-white text-blue-200 hover:bg-blue-800 hover:text-blue-200 md:flex"
+            }
           >
             {isMobile ? (
               <div className="flex items-center gap-1.5">{getSwitchText()}</div>
@@ -80,7 +75,7 @@ export function SwitchButton({
         </TooltipTrigger>
         <TooltipContent
           side={isMobile ? "bottom" : "right"}
-          className="backdrop-blur-sm text-xs sm:text-sm md:text-base px-2 py-1 sm:px-3 sm:py-1.5 md:px-4 md:py-2 rounded-lg shadow-lg"
+          className="text-sm"
         >
           <p className="font-medium">
             Switch from{" "}

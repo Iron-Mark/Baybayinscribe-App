@@ -1,15 +1,17 @@
 "use server";
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Quiz, QuizDifficulty } from "../types/type.quiz";
 import { headers } from "next/headers";
 import { auth } from "@/app/lib/auth";
+import { assertAIRateLimit } from "./ai/rate-limit";
+import { extractJsonText, generateTextWithFallback } from "./ai/provider";
 
 async function requireAIActor(adminOnly = false) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user || session.user.banned || (adminOnly && session.user.role !== 'admin')) {
     throw new Error(adminOnly ? 'Administrator access required' : 'Sign in to use live AI chat');
   }
+  return session.user;
 }
 
 const prompt = `
@@ -161,18 +163,6 @@ Sagot: Ang salitang "house" sa Tagalog ay "bahay". Sa Baybayin, ito ay isinusula
 QUERY NG USER: "{query}"
 `;
 
-const getModel = () => {
-  const apiKey = process.env.GOOGLE_GENAI_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("GOOGLE_GENAI_API_KEY is not set");
-  }
-
-  return new GoogleGenerativeAI(apiKey).getGenerativeModel({
-    model: "gemini-2.0-flash",
-  });
-};
-
 export const generateQuiz = async (
   question_count: number,
   topic: string,
@@ -180,7 +170,8 @@ export const generateQuiz = async (
   quiz_name?: string,
   quiz_description?: string
 ) => {
-  await requireAIActor(true);
+  const actor = await requireAIActor(true);
+  assertAIRateLimit(actor.id);
   try {
     let _newPrompt = prompt;
     _newPrompt = _newPrompt.replace("{x}", question_count.toString());
@@ -198,26 +189,23 @@ export const generateQuiz = async (
         ? `Quiz Name: ${quiz_name}`
         : "Generate me a quiz name depending on the question topic"
     );
-    console.log(_newPrompt);
-    const response = await getModel().generateContent([_newPrompt]);
-    return JSON.parse(
-      response.response.text().replace("```json", "").replace("```", "")
-    ).quiz as Quiz;
+    const rawResponse = await generateTextWithFallback(_newPrompt);
+    return JSON.parse(extractJsonText(rawResponse)).quiz as Quiz;
   } catch (error) {
-    console.error("Error generating question:", error);
+    console.error("Error generating question:", error instanceof Error ? error.message : "Unknown error");
     throw error;
   }
 };
 
 // New helper to prompt Gemini directly under that constraint
 export const promptGemini = async (userQuery: string): Promise<string> => {
-  await requireAIActor();
+  const actor = await requireAIActor();
+  assertAIRateLimit(actor.id);
   try {
     const fullPrompt = baybayinInstruction.replace("{query}", userQuery);
-    const response = await getModel().generateContent([fullPrompt]);
-    return response.response.text();
+    return await generateTextWithFallback(fullPrompt);
   } catch (error) {
-    console.error("Error in promptGemini:", error);
+    console.error("Error in promptGemini:", error instanceof Error ? error.message : "Unknown error");
     throw error;
   }
 };

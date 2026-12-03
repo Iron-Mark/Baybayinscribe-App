@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { useLearningResourceStore } from "@/app/store/store.lr";
 import useQuizStore from "@/app/store/store.quiz";
 import { HomeCard } from "./cards/HomeCard";
 import { Quiz } from "@/types/type.quiz";
 import { ContentSection } from "./Home.Sect.Content";
-import dynamic from "next/dynamic";
 
 interface Lesson {
   title: string;
@@ -19,15 +19,7 @@ interface Lesson {
   preview?: string;
 }
 
-const SurveyPopup = dynamic(
-  () => import("./Home.Survey.Popup").then((mod) => mod.SurveyPopup),
-  {
-    ssr: false,
-  }
-);
-
 export function HomeMainContentScreen() {
-  const [showSurvey, setShowSurvey] = useState(false);
   const lessonsStatus = useLearningResourceStore((state) => state.status);
   const lessons = useLearningResourceStore((state) => state.lessons);
   const lessonError = useLearningResourceStore((state) => state.error);
@@ -52,22 +44,23 @@ export function HomeMainContentScreen() {
     }
   }, [quizzesStatus, loadAllQuiz]);
 
+  const sampleNoticeShown = useRef(false);
   useEffect(() => {
-    const timer = setTimeout(() => setShowSurvey(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
+    if (sampleNoticeShown.current) return;
+    const usingSample = lessonError?.includes("bundled sample") || quizError?.includes("bundled sample");
+    if (!usingSample) return;
+    sampleNoticeShown.current = true;
+    toast("Live content is unavailable or empty.", {
+      description:
+        "Sample-labelled content is bundled for this showcase; it is not the original course data and practice is not saved to an account.",
+      duration: 9000,
+      className: "border-blue-400 bg-blue-300 text-blue-900",
+      descriptionClassName: "text-blue-900",
+    });
+  }, [lessonError, quizError]);
 
   return (
     <main className="min-h-screen max-w-8xl mx-auto pb-6 mt-6 sm:mt-0">
-      {(lessonError?.includes('bundled sample') || quizError?.includes('bundled sample')) && (
-        <p role="status" className="m-4 rounded-md bg-blue-50 p-4 text-blue-950">
-          Live content is unavailable or empty. Sample-labelled content is bundled for this showcase;
-          it is not the original course data and practice is not saved to an account.
-        </p>
-      )}
-      {showSurvey && (
-        <SurveyPopup isOpen={true} onClose={() => setShowSurvey(false)} />
-      )}
       <ContentSection<Lesson>
         title="Guide to Baybayin"
         seeMoreHref="/lesson/all"

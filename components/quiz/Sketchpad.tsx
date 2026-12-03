@@ -40,8 +40,8 @@ const SketchpadQuestionHolder = () => {
 
   return (
     <div className="z-20 flex flex-col justify-center items-center">
-      <div className="z-10 grid place-items-center bg-[#3f5087] border-2 border-[#31384D] w-full md:w-3/4 lg:w-[60%] h-20 rounded-xl shadow-xl">
-        <p className="text-center text-yellow-200 font-bold text-2xl">
+      <div className="grid h-20 w-full place-items-center border border-blue-400 bg-neutral-white md:w-3/4 lg:w-[60%]">
+        <p className="text-center text-2xl font-medium text-blue-200">
           {props.question?.includes("==")
             ? parseSentence(props.question)
             : props.question}
@@ -215,21 +215,21 @@ const SketchpadCanvas = () => {
     return (
       <div className="absolute flex flex-col justify-evenly h-full -left-8 z-20">
         <div
-          className="aspect-square h-14 bg-blue-500 rounded-lg shadow-lg grid place-items-center cursor-pointer"
+          className="grid aspect-square h-11 place-items-center rounded-lg bg-blue-300 text-blue-900 hover:bg-blue-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
           onClick={handleDraw}
         >
           <Pencil size={30} className="text-yellow-200" />
         </div>
 
         <div
-          className="aspect-square h-14 bg-blue-500 rounded-lg shadow-lg grid place-items-center cursor-pointer"
+          className="grid aspect-square h-11 place-items-center rounded-lg bg-blue-300 text-blue-900 hover:bg-blue-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
           onClick={handleUndo}
         >
           <Undo size={30} className="text-yellow-200" />
         </div>
 
         <div
-          className="aspect-square h-14 bg-blue-500 rounded-lg shadow-lg grid place-items-center cursor-pointer"
+          className="grid aspect-square h-11 place-items-center rounded-lg bg-blue-300 text-blue-900 hover:bg-blue-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
           onClick={handleClear}
         >
           <Trash size={30} className="text-yellow-200" />
@@ -255,7 +255,7 @@ const SketchpadCanvas = () => {
           isVisible ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="absolute bottom-2 bg-green-300 h-14 z-20 w-1/2 rounded-xl shadow-lg flex items-center justify-center">
+        <div className="absolute bottom-2 z-20 flex h-14 w-1/2 items-center justify-center border border-success-600 bg-success-50">
           <span className="w-full h-full text-center text-2xl">
             {baybayinText}
           </span>
@@ -267,7 +267,7 @@ const SketchpadCanvas = () => {
   // Remove loading states since they're handled in QuizTakeContent
   return (
     <div className="z-10 w-full flex items-center justify-center">
-      <div className="relative z-20 flex flex-col justify-center items-center gap-4 w-full md:w-3/4 lg:w-[50%] aspect-[16/9] shadow-xl bg-[#D3DDFD] border-2 border-[#31384D]">
+      <div className="relative z-20 flex aspect-[16/9] w-full flex-col items-center justify-center gap-4 border border-blue-400 bg-neutral-white md:w-3/4 lg:w-[50%]">
         <canvas
           ref={canvasRef}
           id="sketchpad"

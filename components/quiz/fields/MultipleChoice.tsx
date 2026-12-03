@@ -24,19 +24,19 @@ const MultipleChoiceItem = ({
   // Determine background class based on result
   const bgClass =
     result === "correct"
-      ? "bg-green-500"
+      ? "bg-success-600 text-success-50"
       : result === "wrong"
-      ? "bg-red-500"
-      : "bg-blue-500 hover:bg-[#4a5b9e]";
+      ? "bg-danger-400 text-danger-50"
+      : "bg-blue-300 text-blue-900 hover:bg-blue-200";
   return (
     <div
       onClick={disabled ? undefined : onClick}
-      className={`z-10 flex items-center gap-2 ${bgClass} rounded-xl p-4 cursor-pointer transition-all duration-200 ease-in-out ${
+      className={`z-10 flex min-h-11 items-center gap-2 ${bgClass} rounded-xl px-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 ${
         disabled ? "pointer-events-none" : ""
       }`}
       role="button"
     >
-      <span className={`text-white text-center w-full ${choiceLanguage == "Baybayin" ? "font-baybayin" : ""}`}>{label}</span>
+      <span className={`script text-center w-full ${choiceLanguage == "Baybayin" ? "font-baybayin" : ""}`}>{label}</span>
     </div>
   );
 };
@@ -52,7 +52,7 @@ interface MultipleChoiceProps {
   onAnswer?: (selected: Option, isCorrect: boolean) => void;
 }
 
-const MultipleChoice = ({ options = [], onAnswer }: MultipleChoiceProps) => {
+const MultipleChoice = ({ options = [], choiceLanguage = "Tagalog", onAnswer }: MultipleChoiceProps) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const handleChoice = (index: number) => {
@@ -84,6 +84,7 @@ const MultipleChoice = ({ options = [], onAnswer }: MultipleChoiceProps) => {
               label={option.label}
               result={result}
               disabled={selectedIndex !== null}
+              choiceLanguage={choiceLanguage}
             />
           );
         })

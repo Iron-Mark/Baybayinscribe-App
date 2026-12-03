@@ -19,7 +19,7 @@ import { isSampleContent } from '@/lib/showcase-content';
 export const SubmitButton = () => {
   const { onSubmit } = useQuizTakeContext();
   return (
-    <Button className="z-10 bg-blue-500 w-1/2" onClick={onSubmit}>
+    <Button className="z-10 w-1/2" onClick={onSubmit}>
       Submit
     </Button>
   );
@@ -127,7 +127,7 @@ export const QuizTakeContent = () => {
     !quizContext.quiz || (isSketchQuestion && !quizContext.isModelReady);
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-full bg-gray-100">
+    <div className="flex flex-col items-center justify-center w-full h-full">
       <div className="flex flex-col h-screen w-full lg:px-20 md:px-14 px-10">
         {/* Show loading state */}
         {shouldShowLoading && !isQuizDone && (

@@ -1,8 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import StandaloneSketchpad from "@/components/sketchpad/StandaloneSketchpad";
-import { SketchpadProvider } from "@/app/contexts/SketchpadContext";
-import LocalModelNotice from "@/components/LocalModelNotice";
+import dynamic from "next/dynamic";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +11,16 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
+const SketchWorkspace = dynamic(() => import("@/components/sketchpad/SketchWorkspace"), {
+  ssr: false,
+  loading: () => (
+    <p role="status" className="p-6 text-blue-200">
+      Opening the sketchpad…
+    </p>
+  ),
+});
+
 const Sketchpad = () => {
-  // show accuracy notice once
   const [infoOpen, setInfoOpen] = useState(false);
 
   useEffect(() => {
@@ -47,11 +53,8 @@ const Sketchpad = () => {
         </DialogContent>
       </Dialog>
 
-      <LocalModelNotice />
-      <div className="w-full h-full min-h-screen bg-gradient-to-br from-[#e0e7ff] via-[#f0f4ff] to-[#c7d2fe] flex items-center justify-center">
-        <SketchpadProvider>
-          <StandaloneSketchpad />
-        </SketchpadProvider>
+      <div className="flex min-h-full w-full items-center justify-center py-4">
+        <SketchWorkspace />
       </div>
     </>
   );

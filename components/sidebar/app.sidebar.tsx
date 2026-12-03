@@ -10,6 +10,7 @@ import {
   BookOpenText,
   ListTodo,
   UserCog,
+  LogIn,
   Users,
   LogOut,
   ListChecks,
@@ -21,11 +22,15 @@ import { NavMain } from "./nav.main";
 import { NavProjects1, NavProjects } from "./nav.projects";
 import { authClient } from "@/app/lib/auth-client";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
   useSidebar,
 } from "../ui/sidebar";
@@ -243,7 +248,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const projects1 = [
     {
-      name: isGuest ? "Sign in" : "Profile",
+      name: "Profile",
       action: openProfileModal,
       icon: UserCog,
     },
@@ -262,9 +267,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
           {!sessionPending && isGuest ? (
-            <a href="/auth/login" className="rounded-md p-2 text-sm text-blue-100 hover:bg-blue-800">
-              Guest · Sign in
-            </a>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Sign in" size="lg">
+                  <Link href="/auth/login">
+                    <LogIn />
+                    <span className="group-data-[collapsible=icon]:hidden">Sign in</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
           ) : !isLoading && userData ? (
             <div className="flex items-center space-x-2 overflow-hidden">
               <div className="flex-shrink-0 ">
@@ -344,7 +356,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <>
               <NavMain items={data.navMain} />
               <NavProjects projects={data.projects} />
-              <NavProjects1 projects={projects1} />
+              {!isGuest && <NavProjects1 projects={projects1} />}
             </>
           )}
         </SidebarContent>

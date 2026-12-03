@@ -6,7 +6,11 @@ import {
   SwitchButton,
   TransliteratorHeader,
 } from "./components";
-import baybayifyWord, { baybayinToLatin } from "@/lib/baybayify";
+import baybayifyWord, {
+  baybayinToLatin,
+  baybayinUnicodeToEncoded,
+  latinToBaybayinUnicode,
+} from "@/lib/baybayify";
 import {
   Select,
   SelectTrigger,
@@ -89,7 +93,7 @@ function TransliterationContent() {
   };
 
   const handleBaybayinChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
+    const value = baybayinUnicodeToEncoded(e.target.value);
     setBaybayinText(value);
     if (latinLang !== "english") {
       setLatinText(value === "" ? "" : baybayinToLatin(value));
@@ -109,12 +113,12 @@ function TransliterationContent() {
           onValueChange={setLatinLang}
           disabled={loading}
         >
-          <SelectTrigger className="w-fit bg-neutral-white/25 backdrop-blur-sm text-blue-200 border-blue-300/20 focus:border-blue-500 ">
+          <SelectTrigger className="w-fit min-h-11 bg-blue-900 text-blue-200 border-blue-400 focus-visible:ring-blue-200">
             <SelectValue placeholder="Language" />
           </SelectTrigger>
-          <SelectContent className="bg-neutral-white/25 backdrop-blur-sm text-blue-200 border-blue-300/20 focus:border-blue-500">
+          <SelectContent className="bg-neutral-white text-blue-200 border-blue-400">
             <SelectItem
-              className="hover:bg-blue-900 flex items-center gap-2"
+              className="min-h-11 hover:bg-blue-800 hover:text-blue-200 focus:bg-blue-800 focus:text-blue-200 flex items-center gap-2"
               value="filipino"
             >
               <Image
@@ -126,7 +130,7 @@ function TransliterationContent() {
               Filipino
             </SelectItem>
             <SelectItem
-              className="hover:bg-blue-900 flex items-center gap-2"
+              className="min-h-11 hover:bg-blue-800 hover:text-blue-200 focus:bg-blue-800 focus:text-blue-200 flex items-center gap-2"
               value="english"
             >
               <Image
@@ -146,10 +150,10 @@ function TransliterationContent() {
   const baybayinInput = (
     <InputContainer
       title="Baybayin"
-      value={baybayinText}
+      value={latinToBaybayinUnicode(baybayinText)}
       onChange={handleBaybayinChange}
       placeholder="Ilgy+"
-      className="font-[Baybayin_Simple_TAWBID] text-xl sm:text-2xl md:text-3xl lg:text-4xl"
+      className="font-['Noto_Sans_Tagalog'] text-xl sm:text-2xl md:text-3xl lg:text-4xl"
     />
   );
 

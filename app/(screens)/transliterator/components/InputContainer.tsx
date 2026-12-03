@@ -79,9 +79,9 @@ const InputContainer = memo(function InputContainer({
   );
 
   return (
-    <Card className="flex-1 w-full relative bg-blue-900 border-2 border-blue-300/25 rounded-t-xl lg:rounded-xl shadow-md hover:shadow-xl transition-all duration-300">
+    <Card className="flex-1 w-full relative bg-neutral-white border border-blue-400 rounded-t-xl lg:rounded-xl">
       <CardHeader className="pb-2 px-3 sm:px-4 md:px-6 flex flex-row items-center justify-between">
-        <h2 className="text-lg sm:text-xl md:text-2xl font-semibold text-blue-300">
+        <h2 className="text-lg sm:text-xl md:text-2xl font-semibold text-blue-200">
           {title}
         </h2>
         {headerRight}
@@ -92,7 +92,7 @@ const InputContainer = memo(function InputContainer({
             value={value}
             onChange={handleChange}
             placeholder={placeholder}
-            className={`resize-none h-[150px] sm:h-[200px] md:h-[300px] lg:h-[400px] bg-neutral-white/25 backdrop-blur-sm border-blue-300/20 focus:border-blue-500 focus:ring-1 focus:ring-blue-300 transition-all duration-200 text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden ${className}`}
+            className={`resize-none h-[150px] sm:h-[200px] md:h-[300px] lg:h-[400px] bg-blue-900 border border-blue-400 text-blue-200 placeholder:text-blue-100 focus-visible:border-blue-200 focus-visible:ring-2 focus-visible:ring-blue-200 text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden ${className}`}
             style={{ wordBreak: "break-word" }}
           />
           <TooltipProvider>
@@ -103,9 +103,7 @@ const InputContainer = memo(function InputContainer({
                   size="icon"
                   onClick={handleCopy}
                   disabled={!value}
-                  className={`absolute bottom-2 sm:bottom-3 md:bottom-4 left-2 sm:left-3 md:left-4 hover:bg-blue-800 transition-all duration-200 ${
-                    !value ? "opacity-50 cursor-not-allowed" : "hover:scale-110"
-                  }`}
+                  className="absolute bottom-2 left-2 hover:bg-blue-800 sm:bottom-3 sm:left-3 md:bottom-4 md:left-4"
                 >
                   {copied ? (
                     <Check className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 text-success-600 animate-heartbeat" />

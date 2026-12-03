@@ -44,7 +44,7 @@ const QuizPlayerStatistics = ({
                 quizTakeContext.health! > index ? (
                   <Heart
                     key={index}
-                    className={`w-5 h-5 sm:w-6 sm:h-6 text-red-400 ${
+                    className={`w-5 h-5 sm:w-6 sm:h-6 text-danger-400 ${
                       quizTakeContext.health == 1 ? "animate-heartbeat" : ""
                     } `}
                     fill="oklch(0.704 0.191 22.216)"
@@ -52,15 +52,15 @@ const QuizPlayerStatistics = ({
                 ) : (
                   <Heart
                     key={index}
-                    className={`w-5 h-5 sm:w-6 sm:h-6 text-red-400 animate-shake `}
+                    className="w-5 h-5 sm:w-6 sm:h-6 text-danger-400 animate-shake"
                   />
                 )
               )
             : null}
         </div>
-        <div className="px-6 py-2 bg-violet-200 rounded-3xl flex justify-start items-center gap-6">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 relative rounded-full bg-blue-500 p-4">
-            <span className="absolute inset-0 flex items-center justify-center text-orange-200 text-xl sm:text-2xl font-bold font-['Work_Sans']">
+        <div className="flex items-center gap-4 rounded-md border border-blue-400 bg-blue-800 px-4 py-2">
+          <div className="relative flex size-12 items-center justify-center rounded-full bg-blue-300 sm:size-14">
+            <span className="text-xl font-medium text-blue-900 sm:text-2xl">
               {timeRemaining}
             </span>
           </div>
@@ -68,8 +68,8 @@ const QuizPlayerStatistics = ({
             <Hourglass
               className={`w-8 h-8 sm:w-9 sm:h-9 ${
                 timeRemaining <= 5
-                  ? "text-red-500 animate-heartbeat duration-[9000]"
-                  : ""
+                  ? "text-danger-400 animate-heartbeat"
+                  : "text-blue-200"
               }`}
             />
           </div>

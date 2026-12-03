@@ -134,3 +134,152 @@ function isVowel(c: string): boolean {
 function isConsonant(c: string): boolean {
   return /^[bcdfghjklmnpqrstvwxyz]$/.test(c);
 }
+
+const baybayinBases: Record<string, string> = {
+  k: "ᜃ",
+  g: "ᜄ",
+  ng: "ᜅ",
+  t: "ᜆ",
+  d: "ᜇ",
+  n: "ᜈ",
+  p: "ᜉ",
+  b: "ᜊ",
+  m: "ᜋ",
+  y: "ᜌ",
+  l: "ᜎ",
+  w: "ᜏ",
+  s: "ᜐ",
+  h: "ᜑ",
+  r: "ᜍ",
+  a: "ᜀ",
+  i: "ᜁ",
+  e: "ᜁ",
+  o: "ᜂ",
+  u: "ᜂ",
+};
+
+const kudlitI = "ᜒ";
+const kudlitU = "ᜓ";
+const virama = "᜔";
+
+function appendSyllable(base: string, vowel: string | undefined) {
+  if (vowel === "i" || vowel === "e") return base + kudlitI;
+  if (vowel === "o" || vowel === "u") return base + kudlitU;
+  return base;
+}
+
+// The transliterator stores a custom font encoding. This turns that encoding
+// into Unicode so the field can be copied as real Baybayin.
+export function latinToBaybayinUnicode(encoded: string): string {
+  const text = encoded.normalize("NFC").toLowerCase();
+  let result = "";
+  let i = 0;
+
+  while (i < text.length) {
+    const c = text[i];
+    const next = text[i + 1];
+
+    if (c === "n" && next === "g") {
+      const after = text[i + 2];
+      if (after === "+") {
+        result += baybayinBases.ng + virama;
+        i += 3;
+        continue;
+      }
+      result += appendSyllable(baybayinBases.ng, isVowel(after) ? after : undefined);
+      i += isVowel(after) ? 3 : 2;
+      continue;
+    }
+
+    if (isVowel(c) && (i === 0 || !isConsonant(text[i - 1]) || text[i - 1] === undefined)) {
+      result += baybayinBases[c];
+      i++;
+      continue;
+    }
+
+    if (isConsonant(c) && isVowel(next)) {
+      result += appendSyllable(baybayinBases[c], next);
+      i += 2;
+      continue;
+    }
+
+    if (isConsonant(c) && next === "+") {
+      result += baybayinBases[c] + virama;
+      i += 2;
+      continue;
+    }
+
+    if (isConsonant(c)) {
+      result += baybayinBases[c];
+      i++;
+      continue;
+    }
+
+    if (c === " " || c === "\n") {
+      result += c;
+      i++;
+      continue;
+    }
+
+    i++;
+  }
+
+  return result;
+}
+
+const encodedBases: Record<string, string> = {
+  "ᜀ": "a",
+  "ᜁ": "i",
+  "ᜂ": "o",
+  "ᜃ": "k",
+  "ᜄ": "g",
+  "ᜅ": "ng",
+  "ᜆ": "t",
+  "ᜇ": "d",
+  "ᜈ": "n",
+  "ᜉ": "p",
+  "ᜊ": "b",
+  "ᜋ": "m",
+  "ᜌ": "y",
+  "ᜍ": "r",
+  "ᜎ": "l",
+  "ᜏ": "w",
+  "ᜐ": "s",
+  "ᜑ": "h",
+};
+
+const independentVowels = new Set(["ᜀ", "ᜁ", "ᜂ"]);
+
+// Edits in the Baybayin field come back as Unicode. Store the font encoding
+// again so the Latin side can still be derived from it. Typed Latin codes
+// such as "bt" are kept as-is.
+export function baybayinUnicodeToEncoded(input: string): string {
+  const chars = Array.from(input.normalize("NFC").toLowerCase());
+  let result = "";
+
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    const next = chars[i + 1];
+    const base = encodedBases[c];
+
+    if (base) {
+      if (next === virama) {
+        result += independentVowels.has(c) ? base : `${base}+`;
+        i++;
+      } else if (next === kudlitI || next === kudlitU) {
+        result += independentVowels.has(c) ? base : base + (next === kudlitI ? "i" : "o");
+        i++;
+      } else {
+        result += base;
+      }
+      continue;
+    }
+
+    if (c === kudlitI || c === kudlitU || c === virama) continue;
+    if (c === " " || c === "\n" || c === "+" || isVowel(c) || isConsonant(c)) {
+      result += c;
+    }
+  }
+
+  return result;
+}

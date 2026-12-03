@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import remarkParse from "remark-parse";
 import remarkBaybayin from "@/app/lib/remark-baybayin";
 import Image from "next/image";
+import { authClient } from "@/app/lib/auth-client";
 
 type ChatBubbleProps = {
   text: string;
@@ -270,6 +271,7 @@ const ChatPageInput = ({
 
 const ChatPage = () => {
   const { response, status, sendPrompt } = useAiStore();
+  const { data: session } = authClient.useSession();
   const [messages, setMessages] = useState<{ text: string; isUser: boolean }[]>(
     []
   );
@@ -277,11 +279,23 @@ const ChatPage = () => {
   const [animating, setAnimating] = useState(false);
 
   const handleSend = async () => {
-    if (!input.trim()) return;
-    setMessages((m) => [...m, { text: input, isUser: true }]);
+    const text = input.trim();
+    if (!text) return;
     setInput("");
+    if (!session) {
+      setMessages((m) => [
+        ...m,
+        { text, isUser: true },
+        {
+          text: "This is the chat screen. Live replies stay off until you sign in.",
+          isUser: false,
+        },
+      ]);
+      return;
+    }
+    setMessages((m) => [...m, { text, isUser: true }]);
     setAnimating(true);
-    await sendPrompt(input);
+    await sendPrompt(text);
   };
 
   useEffect(() => {
@@ -321,11 +335,15 @@ const ChatPage = () => {
     }
     if (status === "Error") {
       setAnimating(false);
+      setMessages((m) => [
+        ...m,
+        { text: "Live chat is not available right now.", isUser: false },
+      ]);
     }
   }, [status, response]);
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex h-full min-h-0 flex-col">
       <ChatPageHeader />
       <ChatPageChatBody messages={messages} animating={animating} />
       <ChatPageInput

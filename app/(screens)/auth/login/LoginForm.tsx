@@ -113,9 +113,9 @@ export const LoginForm = ({
           </CardDescription>
         </CardHeader>
         <CardContent className="max-w-full">
-          <Link href="/" className="mb-4 block rounded-md border border-blue-400 px-4 py-3 text-center font-medium text-blue-900 hover:bg-blue-50">
-            Continue as guest
-          </Link>
+          <Button asChild variant="outline" className="mb-4 w-full">
+            <Link href="/">Continue as guest</Link>
+          </Button>
           <SocialLoginButtons {...memoizedSocialHandlers} />
 
           <ShadcnForm {...form}>

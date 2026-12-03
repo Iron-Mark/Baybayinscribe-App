@@ -60,26 +60,26 @@ export default function QuizPage() {
           {/* Header Section */}
           <div className="flex items-center gap-3 mb-2">
             <button
-              className="p-2 rounded-full bg-gray-100 hover:bg-blue-100 transition"
+              className="inline-flex size-11 items-center justify-center rounded-md border border-blue-300 bg-neutral-white text-blue-200 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
               onClick={() => router.back()}
               aria-label="Go Back"
             >
-              <ChevronLeft size={28} className="text-blue-600" />
+              <ChevronLeft size={28} />
             </button>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-bold text-blue-200 tracking-tight">
               {quizStore.quiz_details?.metadata?.quiz_name ?? "Untitled Quiz"}
             </h1>
             <span
               className={`ml-auto px-4 py-1 rounded-full text-sm font-semibold shadow transition
                 ${
                   quizStore.quiz_details?.metadata?.difficulty === "Easy"
-                    ? "bg-green-100 text-green-700"
+                    ? "bg-success-100 text-success-600"
                     : quizStore.quiz_details?.metadata?.difficulty ===
                       "Moderate"
-                    ? "bg-yellow-100 text-yellow-700"
+                    ? "bg-warning-100 text-warning-600"
                     : quizStore.quiz_details?.metadata?.difficulty === "Hard"
-                    ? "bg-red-100 text-red-700"
-                    : "bg-gray-200 text-gray-700"
+                    ? "bg-danger-100 text-danger-600"
+                    : "bg-blue-800 text-blue-200"
                 }
               `}
             >
@@ -88,12 +88,12 @@ export default function QuizPage() {
           </div>
 
           {/* Meta Section */}
-          <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-gray-500 text-sm mb-2">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-blue-100 text-sm mb-2">
             <div>
-              <span className="font-medium text-gray-700">By:</span> {isSampleContent(quizId) ? 'Bundled sample' : 'Butty AI'}
+              <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'Bundled sample' : 'Butty AI'}
             </div>
             <div>
-              <span className="font-medium text-gray-700">Created:</span>{" "}
+              <span className="font-medium text-blue-200">Created:</span>{" "}
               {quizStore.quiz_details?.metadata?.created_at
                 ? new Date(
                     quizStore.quiz_details.metadata.created_at
@@ -107,7 +107,7 @@ export default function QuizPage() {
           </div>
 
           {/* Quiz Info Section */}
-          <div className="w-full flex flex-col md:flex-row justify-between items-center gap-4 bg-gradient-to-r from-blue-50 to-indigo-100 rounded-xl shadow p-6 border border-blue-100">
+          <div className="w-full flex flex-col md:flex-row justify-between items-center gap-4 rounded-xl border border-blue-400 bg-neutral-white p-6">
             <div className="flex flex-row items-center gap-3">
               <div className="relative">
                 {/* Heart SVG */}
@@ -121,7 +121,7 @@ export default function QuizPage() {
                   />
                 </svg>
               </div>
-              <div className="text-lg font-semibold text-blue-700">
+              <div className="text-lg font-semibold text-blue-200">
                 {quizStore.quiz_details?.metadata?.difficulty === "Easy"
                   ? "3"
                   : quizStore.quiz_details?.metadata?.difficulty === "Moderate"
@@ -152,7 +152,7 @@ export default function QuizPage() {
                   />
                 </svg>
               </div>
-              <div className="text-lg font-semibold text-blue-700">
+              <div className="text-lg font-semibold text-blue-200">
                 {quizStore.quiz_details?.metadata?.difficulty === "Easy"
                   ? "30"
                   : quizStore.quiz_details?.metadata?.difficulty === "Moderate"
@@ -183,7 +183,7 @@ export default function QuizPage() {
                   />
                 </svg>
               </div>
-              <div className="text-lg font-semibold text-blue-700">
+              <div className="text-lg font-semibold text-blue-200">
                 {quizStore.quiz_details?.questions?.length ?? 0} Items
               </div>
             </div>
@@ -191,27 +191,27 @@ export default function QuizPage() {
 
           {/* Description Section */}
           <div className="w-full flex flex-col gap-2 py-4">
-            <div className="text-xl font-semibold text-gray-800 mb-1">
+            <div className="text-xl font-semibold text-blue-200 mb-1">
               Description
             </div>
-            <div className="text-gray-700 text-base bg-gray-50 rounded-lg p-4 border border-gray-100 shadow-sm">
+            <p className="text-blue-100 text-base">
               {quizStore.quiz_details?.metadata?.description ??
                 "There is no description available."}
-            </div>
+            </p>
           </div>
 
           {/* Previous Takes Section */}
-          <div className="text-xl font-semibold text-gray-800 mb-2">
+          <div className="text-xl font-semibold text-blue-200 mb-2">
             Previous Attempts
           </div>
-          <div className="overflow-x-auto rounded-lg shadow border border-gray-100 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-blue-400 bg-neutral-white">
             <table className="w-full min-w-[350px]">
-              <thead className="bg-blue-50">
+              <thead className="bg-blue-800">
                 <tr>
-                  <th className="px-4 py-3 text-left text-gray-700 text-base font-semibold">
+                  <th className="px-4 py-3 text-left text-blue-200 text-base font-semibold">
                     Attempt
                   </th>
-                  <th className="px-4 py-3 text-left text-gray-700 text-base font-semibold">
+                  <th className="px-4 py-3 text-left text-blue-200 text-base font-semibold">
                     Score
                   </th>
                   {/* <th className="px-4 py-3 text-left text-gray-700 text-base font-semibold">
@@ -219,11 +219,11 @@ export default function QuizPage() {
                   </th> */}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-blue-800 text-blue-200">
                 {quizStore.answerHistory &&
                 quizStore.answerHistory.length > 0 ? (
                   quizStore.answerHistory.map((answer, idx) => (
-                    <tr key={idx} className="hover:bg-blue-50 transition">
+                    <tr key={idx} className="hover:bg-blue-800">
                       <td className="px-4 py-2">Attempt #{answer.attempt}</td>
                       <td className="px-4 py-2">
                         {answer.score} /{" "}
@@ -235,7 +235,7 @@ export default function QuizPage() {
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-4 py-4 text-center text-gray-400"
+                      className="px-4 py-4 text-center text-blue-100"
                     >
                       No answer history!
                     </td>
@@ -246,7 +246,8 @@ export default function QuizPage() {
           </div>
           <div className="w-full flex flex-col items-center justify-center gap-2 py-4">
             <Button
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-lg font-semibold py-3 rounded-xl shadow-lg hover:from-blue-700 hover:to-indigo-700 transition"
+              className="w-full"
+              size="lg"
               onClick={() => router.push(`/quiz/take/${quizId}`)}
             >
               Start Quiz

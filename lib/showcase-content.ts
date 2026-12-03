@@ -32,7 +32,8 @@ export const sampleLesson = {
   id: SAMPLE_LESSON_ID,
   title: 'Sample: Introduction to Baybayin',
   description:
-    bundledLessonDescriptionPrefix + ' ' + mockLessons[0].description,
+    bundledLessonDescriptionPrefix +
+    ' Baybayin writes syllables. ᜀ is a, and ᜊ is ba, not the letter b.',
   preview: SAMPLE_PREVIEW_INTRODUCTION,
 };
 
@@ -49,7 +50,7 @@ export const sampleFile = {
 export const sampleModule = {
   id: 'sample-module-basics',
   module_id: sampleFile.id,
-  module_name: 'Sample: vowels and practice',
+  module_name: 'Sample: syllables and vowels',
   module_description: bundledModuleDescription,
   learning_resource_id: SAMPLE_LESSON_ID,
   createdAt: date,
@@ -69,7 +70,7 @@ export const sampleLessonKudlit = {
   title: 'Sample: Kudlit vowel marks',
   description:
     bundledLessonDescriptionPrefix +
-    ' A kudlit is a mark that changes the vowel on a consonant character. Practice in this visit is not saved to an account.',
+    ' A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_KUDLIT,
@@ -108,7 +109,7 @@ export const sampleLessonConsonants = {
   title: 'Sample: Consonant characters',
   description:
     bundledLessonDescriptionPrefix +
-    ' Each consonant character is normally read with an inherent a until a kudlit changes it. Practice in this visit is not saved to an account.',
+    ' Fourteen consonants with an inherent a. ᜅ is nga. ᜇ is da, and ᜍ is ra.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_CONSONANTS,
@@ -210,7 +211,7 @@ function makeMcqQuestion(
     display_text: null,
     correct_answer: String(correctIndex),
     character: null,
-    description: null,
+    description: '',
     pairs: null,
     created_at: date,
     updated_at: date,
@@ -228,13 +229,35 @@ export const sampleQuiz = {
     quiz_name: 'Sample: Baybayin Basics',
     description: bundledQuizDescription,
   },
-  questions: originalQuiz.questions.map((question, index) => ({
-    ...question,
-    id: `sample-question-${index + 1}`,
-    quiz_id: SAMPLE_QUIZ_ID,
-    display_text: null,
-    correct_answer: String(question.options.indexOf(question.correct_answer)),
-  })),
+  questions: [
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      1,
+      'sample-question-1',
+      'Which character is the vowel a?',
+      ['ᜀ', 'ᜁ', 'ᜂ', 'ᜃ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      2,
+      'sample-question-2',
+      'ᜊ with no kudlit is read as',
+      ['ba', 'be or bi', 'bo or bu', 'b'],
+      0,
+      { is_question_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      3,
+      'sample-question-3',
+      'bata (child) is written',
+      ['ᜊᜆ', 'ᜊᜀᜆᜀ', 'ᜊᜒᜆ', 'ᜆᜊ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+  ],
 };
 
 export const sampleQuizKudlit = {
@@ -267,7 +290,7 @@ export const sampleQuizKudlit = {
       2,
       'sample-question-kudlit-2',
       'A kudlit below ᜃ makes which reading?',
-      ['ka', 'ke or ki', 'ko or ku', 'nga'],
+      ['ka', 'ke or ki', 'ko or ku', 'k'],
       2,
       {}
     ),
@@ -276,7 +299,7 @@ export const sampleQuizKudlit = {
       3,
       'sample-question-kudlit-3',
       'In classical Baybayin, e and i are written',
-      ['as different characters', 'with the same kudlit', 'by removing the vowel', 'with ᜀ'],
+      ['with two different marks', 'with the same kudlit', 'by cancelling the vowel', 'as the separate character ᜀ'],
       1,
       {}
     ),
@@ -304,7 +327,7 @@ export const sampleQuizSyllables = {
       1,
       'sample-question-syllables-1',
       'ᜊ alone is read',
-      ['ba', 'bi', 'bu', 'a'],
+      ['ba', 'b', 'bi', 'bu'],
       0,
       { is_question_baybayin: true }
     ),
@@ -313,7 +336,7 @@ export const sampleQuizSyllables = {
       2,
       'sample-question-syllables-2',
       'ᜋᜓ is read',
-      ['ma', 'me or mi', 'mo or mu', 'nga'],
+      ['ma', 'me or mi', 'mo or mu', 'm'],
       2,
       { is_question_baybayin: true }
     ),
@@ -323,6 +346,15 @@ export const sampleQuizSyllables = {
       'sample-question-syllables-3',
       'Which character is nga?',
       ['ᜅ', 'ᜈ', 'ᜋ', 'ᜐ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_SYLLABLES_ID,
+      4,
+      'sample-question-syllables-4',
+      'Which character is ra, as distinct from da?',
+      ['ᜍ', 'ᜇ', 'ᜈ', 'ᜎ'],
       0,
       { is_options_baybayin: true }
     ),

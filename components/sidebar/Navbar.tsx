@@ -27,11 +27,11 @@ export default function TopNavbar() {
 
   return (
     //Fixed sidebar icon to leftside
-    <div className="bg-blue-500 border-b-2 border-blue-400 h-16 flex items-center pr-4 pl-2 shadow-md relative">
+    <div className="bg-blue-500 border-b border-blue-400 h-16 flex items-center pr-4 pl-2 relative">
       <div className="flex items-center">
         <button
           onClick={toggleSidebar}
-          className="flex items-center justify-center w-8 h-8 rounded-lg bg-neutral-white cursor-pointer text-blue-300 hover:bg-blue-800 transition-all duration-300 hover:scale-105 active:scale-95 border-blue-400 border-1.25"
+          className="flex items-center justify-center size-11 rounded-lg bg-blue-900 cursor-pointer text-blue-200 hover:bg-blue-800 border border-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-500"
         >
           <span className="sr-only">Toggle Sidebar</span>
           <Menu
@@ -46,15 +46,11 @@ export default function TopNavbar() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Image
-                src={
-                  pathname?.startsWith("/admin")
-                    ? "/images/BaybayInscribe-AppIcon-old.webp"
-                    : "/images/BaybayInscribe-AppIcon.webp"
-                }
+                src="/images/BaybayInscribe-AppIcon-old.webp"
                 alt="Logo"
                 width={42}
                 height={42}
-                className="rounded-lg shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] cursor-pointer hover:scale-105 transition-all duration-300 hover:animate-out"
+                className="rounded-lg cursor-pointer"
                 onClick={handleLogoClick}
               />
             </TooltipTrigger>

@@ -31,9 +31,9 @@ const QuizDoneDialog: React.FC<QuizDoneDialogProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="z-50 fixed inset-0 bg-black/50 backdrop-blur-md flex justify-center items-center">
-      <div className=" rounded-lg min-w-[70%] md:min-w-[50%] lg:min-w-[30%] flex flex-col gap-4">
-        <div className="flex flex-col gap-4 w-full p-10 rounded-xl bg-gradient-to-b from-[#BFCCF8] via-[#dbe3fa] via-[50%] to-[#C5D2FC]  to-[100%]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-black/40 p-4">
+      <div className="flex w-full max-w-md flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 border border-blue-400 bg-neutral-white p-6 text-blue-200">
           <div className="flex flex-row gap-4  h-20">
             <Image
               src={ButtyPhone.src}
@@ -57,7 +57,7 @@ const QuizDoneDialog: React.FC<QuizDoneDialogProps> = ({
             </span>
           </div>
 
-          <div className="px-4 h-16 border-2 flex flex-row justify-start items-center gap-4 rounded-xl border-[#3f5187] ">
+          <div className="flex h-16 flex-row items-center justify-start gap-4 border border-blue-400 px-4">
             <BarChart size={40} className="" />
             <div className="flex flex-col">
               <span className="text-sm">Score</span>
@@ -66,14 +66,14 @@ const QuizDoneDialog: React.FC<QuizDoneDialogProps> = ({
           </div>
 
           <div className="h-16 flex flex-row gap-4">
-            <div className="px-4 flex flex-row gap-4 items-center justify-evenly flex-1 bg-green-100 border-2 border-black rounded-xl">
+            <div className="flex flex-1 flex-row items-center justify-evenly gap-4 border border-success-600 bg-success-50 px-4 text-success-600">
               <CheckCircle size={40} />
               <div className="w-full flex flex-col">
                 <span>Correct</span>
                 <span>{correctAnswers}</span>
               </div>
             </div>
-            <div className="flex flex-row justify-start items-center gap-4 px-4 flex-1 bg-red-100 border-2 border-black rounded-xl ">
+            <div className="flex flex-1 flex-row items-center justify-start gap-4 border border-danger-400 bg-danger-50 px-4 text-danger-400">
               <XCircle size={40} />
               <div className="w-full flex flex-col">
                 <span>Incorrect</span>
@@ -85,7 +85,7 @@ const QuizDoneDialog: React.FC<QuizDoneDialogProps> = ({
 
         <Button
           onClick={onClose}
-          className="w-full bg-[#3f5187] h-10 hover:bg-blue-500 cursor-pointer transition-colors"
+          className="w-full"
         >
           Continue
         </Button>

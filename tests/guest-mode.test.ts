@@ -5,11 +5,11 @@ import test from 'node:test';
 import { transformSync } from 'esbuild';
 import { isGuestPage } from '../lib/auth/guest-routes';
 
-test('guest page allowlist includes showcase flows but excludes accounts, admin and paid chat', () => {
-  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/lesson/all', '/lesson/example', '/lesson/example/module/view', '/quiz', '/quiz/all', '/quiz/example/view', '/quiz/take/example']) {
+test('guest page allowlist includes showcase flows and the chat screen, and excludes accounts and admin', () => {
+  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/lesson/example', '/lesson/example/module/view', '/quiz', '/quiz/all', '/quiz/example/view', '/quiz/take/example']) {
     assert.equal(isGuestPage(path), true, path);
   }
-  for (const path of ['/admin', '/admin/users', '/auth/register/terms', '/ai/chat', '/api/quiz/save', '/lesson/example/edit', '/quiz/example/edit', '/transliterator-secret']) {
+  for (const path of ['/admin', '/admin/users', '/auth/register/terms', '/api/quiz/save', '/lesson/example/edit', '/quiz/example/edit', '/transliterator-secret']) {
     assert.equal(isGuestPage(path), false, path);
   }
 });
@@ -31,12 +31,12 @@ test('real middleware permits anonymous showcase/model assets but retains privat
     const url = new URL(path, 'https://app.invalid');
     return { response: await holder.exports.middleware({ url: url.href, nextUrl: url, headers: new Headers() }), checks };
   }
-  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin']) {
+  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin']) {
     const result = await run(path);
     assert.equal(result.response.status, 204, path);
     assert.equal(result.checks, 0);
   }
-  for (const path of ['/admin/users', '/ai/chat']) {
+  for (const path of ['/admin/users']) {
     assert.match((await run(path)).response.headers.get('location') ?? '', /\/auth\/login$/);
   }
   assert.match((await run('/lesson/all', true, 'incomplete')).response.headers.get('location') ?? '', /\/auth\/register\/userinfo\?/);
@@ -57,9 +57,11 @@ function loadAI(actor: Actor) {
     require: (name: string) => {
       if (name === 'next/headers') return { headers: async () => new Headers() };
       if (name === '@/app/lib/auth') return { auth: { api: { getSession: async () => actor } } };
-      if (name === '@google/generative-ai') return { GoogleGenerativeAI: class {
-        getGenerativeModel() { providerCalls++; return { generateContent: async () => ({ response: { text: () => '{"quiz":{}}' } }) }; }
-      } };
+      if (name === './ai/rate-limit') return { assertAIRateLimit: () => undefined };
+      if (name === './ai/provider') return {
+        extractJsonText: (raw: string) => raw,
+        generateTextWithFallback: async () => { providerCalls++; return '{"quiz":{}}'; },
+      };
       throw new Error(`Unexpected AI dependency ${name}`);
     },
   });

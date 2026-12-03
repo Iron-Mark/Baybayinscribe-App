@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
@@ -48,7 +49,7 @@ export function NavMain({
       <SidebarMenu>
         {items.map((item) => {
           const isActive = pathname === item.url;
-          const inactiveClass = !isActive ? "text-grey-300" : "";
+          const inactiveClass = !isActive ? "text-blue-200" : "";
 
           if (item.customComponent) {
             return (
@@ -104,9 +105,9 @@ export function NavMain({
                     {item.items.map((subItem) => (
                       <SidebarMenuSubItem key={subItem.title}>
                         <SidebarMenuSubButton asChild>
-                          <a href={subItem.url}>
+                          <Link href={subItem.url} prefetch>
                             <span>{subItem.title}</span>
-                          </a>
+                          </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
@@ -117,16 +118,17 @@ export function NavMain({
           ) : (
             // Render a simple button for items without sub-items
             <SidebarMenuItem key={item.title}>
-              <a href={item.url} aria-label={item.title}>
-                <SidebarMenuButton
-                  tooltip={item.title}
-                  className={`cursor-pointer ${inactiveClass}`}
-                  isActive={isActive}
-                >
+              <SidebarMenuButton
+                asChild
+                tooltip={item.title}
+                className={`cursor-pointer ${inactiveClass}`}
+                isActive={isActive}
+              >
+                <Link href={item.url} aria-label={item.title} prefetch>
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
-                </SidebarMenuButton>
-              </a>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           );
         })}

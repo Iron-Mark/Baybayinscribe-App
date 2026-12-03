@@ -5,6 +5,14 @@
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
+  font-family: "Noto Sans Tagalog";
+  src: url("/fonts/NotoSansTagalog-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Baybayin Simple TAWBID";
   src: url("/fonts/BaybayinSimpleTAWBID.woff2") format("woff2"),
        url("/fonts/BaybayinSimpleTAWBID.woff") format("woff"),
@@ -332,7 +340,13 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--color-blue-200);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;
@@ -343,4 +357,22 @@
   .font-baybayin {
     font-family: "Baybayin Simple TAWBID", serif;
   }
+  .script {
+    font-family: var(--font-geist-sans), "Noto Sans Tagalog", sans-serif;
+  }
+}
+
+/* Sonner's light theme hard-codes a white toast. These beat that rule. */
+html [data-sonner-toaster][data-sonner-theme="light"],
+html [data-sonner-toaster][data-sonner-theme="dark"] {
+  --normal-bg: var(--color-blue-300);
+  --normal-bg-hover: var(--color-blue-200);
+  --normal-border: var(--color-blue-400);
+  --normal-border-hover: var(--color-blue-200);
+  --normal-text: var(--color-blue-900);
+  --border-radius: 0.5rem;
+}
+
+html [data-sonner-toaster] [data-sonner-toast] [data-description] {
+  color: var(--color-blue-900);
 }

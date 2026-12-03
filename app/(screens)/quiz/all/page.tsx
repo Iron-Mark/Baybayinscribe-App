@@ -46,7 +46,7 @@ export default function AllQuizzesPage() {
   }, [quizzes, search, filter]);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen py-8 px-4">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-4">
           <ChevronLeft
@@ -102,12 +102,12 @@ export default function AllQuizzesPage() {
               filteredQuizzes.map((quiz) => (
                 <div
                   key={quiz.metadata.quiz_id}
-                  className="relative bg-gradient-to-br from-blue-50 via-white to-slate-100 rounded-xl shadow-lg p-6 flex flex-col group border border-muted/20 hover:border-blue-400 transition-all duration-200 hover:shadow-2xl hover:-translate-y-1"
+                  className="relative rounded-xl bg-neutral-white p-6 flex flex-col border border-blue-400"
                 >
-                  <h2 className="text-xl font-bold mb-1 text-black group-hover:text-blue-700 transition-colors line-clamp-2">
+                  <h2 className="text-xl font-bold mb-1 text-blue-200 line-clamp-2">
                     {quiz.metadata.quiz_name}
                   </h2>
-                  <p className="text-gray-600 mb-4 line-clamp-3 text-sm">
+                  <p className="text-blue-100 mb-4 line-clamp-3 text-sm">
                     {quiz.metadata.description}
                   </p>
                   <div className="flex items-center justify-between mt-auto pt-2">
@@ -120,7 +120,7 @@ export default function AllQuizzesPage() {
                         : "-"}
                     </span>
                     <button
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-blue-100 text-white font-medium text-xs shadow hover:bg-blue-200 transition"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-md bg-blue-300 px-3 text-sm font-medium text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
                       onClick={() => {
                         window.location.href = `/quiz/${quiz.metadata.quiz_id}/view`;
                       }}
@@ -140,15 +140,6 @@ export default function AllQuizzesPage() {
                         />
                       </svg>
                     </button>
-                  </div>
-                  <div className="absolute right-4 top-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <svg
-                      className="w-6 h-6 text-blue-300"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M13.293 2.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-9 9a1 1 0 01-.293.207l-4 2a1 1 0 01-1.316-1.316l2-4a1 1 0 01.207-.293l9-9z" />
-                    </svg>
                   </div>
                 </div>
               ))

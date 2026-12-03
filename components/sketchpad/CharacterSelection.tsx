@@ -83,10 +83,10 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
       <div
         className={`w-full aspect-square font-[Baybayin_Simple_TAWBID] rounded-xl shadow-xl 
                     flex items-center justify-center cursor-pointer transition duration-300 ease-in-out 
-                    ${props.bgClassName ?? "bg-blue-500"} 
+                    ${props.bgClassName ?? "bg-blue-300 text-blue-900"} 
                     ${
                       props.hoverBgClassName ??
-                      "hover:bg-[#6e81b9] hover:scale-95"
+                      "hover:bg-blue-200"
                     }`}
         onClick={handleClick}
         onDoubleClick={handleDoubleClick}

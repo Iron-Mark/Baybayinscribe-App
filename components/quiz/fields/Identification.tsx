@@ -21,12 +21,12 @@ const Identification = (props: IdentificationProps) => {
       <Textarea
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
-        className="bg-[#D3DDFD] border-2 border-[#31384D] w-full md:w-3/4 lg:w-1/2 h-20"
+        className="h-20 w-full border-blue-400 bg-neutral-white text-blue-200 placeholder:text-blue-100 md:w-3/4 lg:w-1/2"
         placeholder="Type your answer here..."
       />
       <Button
         onClick={handleSubmit}
-        className="bg-blue-500 w-full md:w-3/4 lg:w-1/2"
+        className="w-full md:w-3/4 lg:w-1/2"
       >
         Submit
       </Button>

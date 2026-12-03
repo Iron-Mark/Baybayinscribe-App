@@ -476,20 +476,19 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] " +
-    "hover:bg-[var(--color-blue-400)] hover:text-neutral-white focus-visible:ring-2 active:bg-[var(--color-blue-400)] active:text-neutral-white disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-[var(--color-blue-400)] data-[active=true]:font-medium data-[active=true]:text-neutral-white data-[state=open]:hover:bg-[var(--color-blue-400)] data-[state=open]:hover:text-neutral-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm text-blue-200 outline-none ring-blue-200 transition-[width,height,padding] duration-200 " +
+    "hover:bg-blue-300 hover:text-blue-900 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar)] active:bg-blue-200 active:text-blue-900 disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-blue-300 data-[active=true]:font-medium data-[active=true]:text-blue-900 data-[state=open]:hover:bg-blue-300 data-[state=open]:hover:text-blue-900 group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "hover:bg-[var(--color-blue-400)] hover:text-neutral-white duration-500 transition-all",
+        default: "hover:bg-blue-300 hover:text-blue-900",
         outline:
-          "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-[var(--color-blue-400)] hover:text-neutral-white hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "bg-neutral-white shadow-[0_0_0_1px_var(--color-blue-300)] hover:bg-blue-300 hover:text-blue-900",
       },
       size: {
-        default: "h-8 text-sm sm:text-base",
-        sm: "h-7 text-base",
-        lg: "h-12 text-base group-data-[collapsible=icon]:p-0!",
+        default: "h-11 text-sm",
+        sm: "h-11 text-sm",
+        lg: "h-12 text-base group-data-[collapsible=icon]:p-2!",
       },
     },
     defaultVariants: {
