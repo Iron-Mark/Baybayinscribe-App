@@ -157,10 +157,10 @@ const VisionScreen = () => {
   return (
     <>
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
-        <DialogContent>
+        <DialogContent className="rounded-md border-blue-400 bg-neutral-white text-blue-200 shadow-none">
           <DialogHeader>
-            <DialogTitle>Model Accuracy Notice</DialogTitle>
-            <DialogDescription className="text-blue-200">
+            <DialogTitle className="pr-12 text-blue-200">Model accuracy notice</DialogTitle>
+            <DialogDescription className="text-blue-300">
               The AI model may not be 100% accurate. Expect occasional misreads
               and always verify the output.
             </DialogDescription>

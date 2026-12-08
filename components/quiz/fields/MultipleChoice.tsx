@@ -29,15 +29,16 @@ const MultipleChoiceItem = ({
       ? "bg-danger-400 text-danger-50"
       : "bg-blue-300 text-blue-900 hover:bg-blue-200";
   return (
-    <div
+    <button
+      type="button"
       onClick={disabled ? undefined : onClick}
-      className={`z-10 flex min-h-11 items-center gap-2 ${bgClass} rounded-xl px-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 ${
+      disabled={disabled}
+      className={`z-10 flex min-h-11 w-full items-center gap-2 ${bgClass} rounded-md px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 ${
         disabled ? "pointer-events-none" : ""
       }`}
-      role="button"
     >
       <span className={`script text-center w-full ${choiceLanguage == "Baybayin" ? "font-baybayin" : ""}`}>{label}</span>
-    </div>
+    </button>
   );
 };
 
@@ -67,7 +68,6 @@ const MultipleChoice = ({ options = [], choiceLanguage = "Tagalog", onAnswer }: 
     <div className="w-full p-2 sm:p-4 rounded-lg lg:grid md:grid lg:grid-cols-2 md:grid-cols-2 flex flex-col gap-4">
       {options ? (
         options.map((option, index) => {
-          console.log(option);
           let result: "default" | "correct" | "wrong" = "default";
           if (selectedIndex !== null) {
             if (index === selectedIndex) {

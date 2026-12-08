@@ -79,7 +79,7 @@ const InputContainer = memo(function InputContainer({
   );
 
   return (
-    <Card className="flex-1 w-full relative bg-neutral-white border border-blue-400 rounded-t-xl lg:rounded-xl">
+    <Card className="relative w-full flex-1 rounded-md border border-blue-400 bg-neutral-white shadow-none">
       <CardHeader className="pb-2 px-3 sm:px-4 md:px-6 flex flex-row items-center justify-between">
         <h2 className="text-lg sm:text-xl md:text-2xl font-semibold text-blue-200">
           {title}

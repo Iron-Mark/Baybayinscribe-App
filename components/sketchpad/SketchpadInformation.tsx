@@ -1,4 +1,6 @@
 import React from "react";
+import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 
 // export the hook for external state control
 export const useSketchpadInfo = (): [
@@ -19,35 +21,29 @@ const SketchpadInformation = ({
     <>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0E1425]/95 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-blue-200/80 p-4"
           onClick={() => setOpen(false)}
         >
-          <div onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute top-20 right-10 text-white text-3xl hover:cursor-pointer sm:text-4xl"
-            >
-              &times;
-            </button>
-            <h1 className="mb-4 text-white font-semibold text-2xl sm:text-3xl md:text-4xl">
-              How to Use the Tracing Tool
-            </h1>
-            <h2 className="mt-2 flex items-center gap-2 text-lg sm:text-xl md:text-2xl font-semibold text-white">
-              🧑‍🏫 How to Use
-            </h2>
-            <ul className="mt-2 list-disc list-inside space-y-2 text-base sm:text-lg md:text-xl text-white">
-              <li>Tap a character to load it in your sketchpad for tracing.</li>
-              <li>Draw to get feedback; AI will score accuracy and strokes.</li>
-              <li>Use Explore Mode to practice multiple characters freely.</li>
-              <li>Filter with the dropdown: Essentials, Kudlit, Special. Default is All.</li>
-            </ul>
-            <h2 className="mt-4 flex items-center gap-2 text-lg sm:text-xl md:text-2xl font-semibold text-white">
-              💡 Quick Tips
-            </h2>
-            <ul className="mt-2 list-disc list-inside space-y-2 text-base sm:text-lg md:text-xl text-white">
-              <li>Scroll to view all characters.</li>
-              <li>Change filters anytime.</li>
-              <li>Greyed-out characters are disabled for the current mode.</li>
+          <div
+            className="w-full max-w-lg rounded-md border border-blue-400 bg-neutral-white p-6 text-blue-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-2xl font-semibold">How to use the sketchpad</h1>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setOpen(false)}
+                aria-label="Close guide"
+              >
+                <X />
+              </Button>
+            </div>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-blue-300">
+              <li>Choose a character, then draw it on the canvas.</li>
+              <li>Clear, undo, and the stroke control are with the canvas. Drag the stroke control up or down to change the line width.</li>
+              <li>Analyze Drawing names the ink on this device. The drawing is not saved.</li>
             </ul>
           </div>
         </div>

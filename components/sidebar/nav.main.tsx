@@ -74,7 +74,7 @@ export function NavMain({
                     aria-label={item.title}
                   >
                     {item.icon && <item.icon />}
-                    <span>{item.title}</span>
+                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                   </button>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -96,8 +96,8 @@ export function NavMain({
                     isActive={isActive}
                   >
                     {item.icon && <item.icon />}
-                    <span>{item.title}</span>
-                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -126,7 +126,7 @@ export function NavMain({
               >
                 <Link href={item.url} aria-label={item.title} prefetch>
                   {item.icon && <item.icon />}
-                  <span>{item.title}</span>
+                  <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

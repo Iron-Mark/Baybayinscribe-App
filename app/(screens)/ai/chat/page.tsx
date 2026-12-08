@@ -5,7 +5,10 @@ import AppLogo from "@/public/images/BaybayInscribe-AppIcon.webp";
 import { SendIcon, ChevronLeft } from "lucide-react";
 import Markdown from "react-markdown";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import remarkParse from "remark-parse";
 import remarkBaybayin from "@/app/lib/remark-baybayin";
 import Image from "next/image";
@@ -19,27 +22,29 @@ type ChatBubbleProps = {
 const ChatPageHeader = () => {
   const router = useRouter();
   return (
-    <div className="sticky top-0 z-20 w-full h-16 sm:h-20 bg-[#e7ecfe] border-b-2 border-black flex flex-row items-center justify-start px-3 sm:px-4 gap-2 sm:gap-4">
-      <button
-        className="p-1.5 sm:p-2 rounded-full hover:bg-[#d3ddfd] transition-colors"
+    <div className="sticky top-0 z-20 flex h-16 w-full items-center gap-3 border-b border-blue-400 bg-neutral-white px-3 sm:px-4">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         onClick={() => router.back()}
         aria-label="Back"
       >
-        <ChevronLeft size={24} className="text-[#122254] sm:w-7 sm:h-7" />
-      </button>
-      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gray-300 flex items-center justify-center">
+        <ChevronLeft />
+      </Button>
+      <div className="size-11 shrink-0 overflow-hidden rounded-md border border-blue-400">
         <Image
           src={AppLogo.src}
-          alt="Baybayin"
-          className="w-full h-full rounded-full"
-          width={64}
-          height={64}
+          alt=""
+          className="size-full object-cover"
+          width={44}
+          height={44}
         />
       </div>
-      <div className="flex flex-col items-start justify-start min-w-0 flex-1">
-        <h1 className="text-base sm:text-lg font-bold truncate">Baybayin AI</h1>
-        <p className="text-xs text-gray-500 truncate">
-          Powered by Google Gemini 2.0
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h1 className="truncate text-base font-semibold text-blue-200">Chat</h1>
+        <p className="truncate text-sm text-blue-300">
+          This demo keeps live replies off.
         </p>
       </div>
     </div>
@@ -91,22 +96,11 @@ const ChatBubble = (props: ChatBubbleProps) => {
       } px-3 sm:px-4 lg:px-6`}
     >
       <div
-        className={`max-w-[85%] sm:max-w-[75%] md:max-w-[65%] lg:max-w-[60%] xl:max-w-[50%] p-3 sm:p-4 shadow-lg transition-colors text-sm sm:text-base
-        ${
-          props.isUser
-            ? "bg-blue-500 text-white rounded-bl-lg rounded-tl-lg rounded-tr-lg"
-            : "bg-white text-gray-800 rounded-br-lg rounded-tr-lg rounded-tl-lg"
+        className={`max-w-[85%] rounded-md border border-blue-400 p-3 text-sm leading-relaxed sm:max-w-[75%] sm:p-4 md:max-w-[65%] ${
+          props.isUser ? "bg-blue-300 text-blue-900" : "bg-neutral-white text-blue-200"
         }`}
       >
-        <span
-          className={`${props.isUser ? "text-white text-right" : "text-white"}`}
-        ></span>
-
-        <div
-          className={`prose prose-sm sm:prose-base max-w-none ${
-            props.isUser ? "text-white" : "text-left"
-          }`}
-        >
+        <div className="script max-w-none [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_a]:underline">
           <Markdown remarkPlugins={[remarkParse, remarkBaybayin]}>
             {displayText}
           </Markdown>
@@ -120,7 +114,8 @@ const ChatBubble = (props: ChatBubbleProps) => {
                 key={`${cmd.type}-${index}`}
                 data-navigate={cmd.type}
                 data-keyword={cmd.keyword}
-                className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded text-xs sm:text-sm whitespace-nowrap"
+                variant="blue"
+                className="w-full sm:w-auto"
                 onClick={() => {
                   if (cmd.type === "sketch") {
                     const url = cmd.keyword
@@ -152,19 +147,16 @@ const ChatBubble = (props: ChatBubbleProps) => {
 // Loading placeholder with bouncing dots
 const LoadingBubble = () => (
   <div className="w-full h-auto flex flex-row items-start justify-start px-3 sm:px-4 lg:px-6">
-    <div className="p-3 sm:p-4 rounded-xl w-full max-w-[85%] sm:max-w-[60%] md:max-w-[50%] flex items-center gap-2 bg-[#e7ecfc] border-[0.5px] border-[#3f5187]">
+    <div className="flex w-full max-w-[85%] items-center gap-2 rounded-md border border-blue-400 bg-neutral-white p-3 sm:max-w-[60%] sm:p-4 md:max-w-[50%]">
       <span className="flex space-x-1">
+        <span className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce" />
         <span
-          className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-          style={{ animationDelay: "0s" }}
+          className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
+          style={{ animationDelay: "0.15s" }}
         />
         <span
-          className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-          style={{ animationDelay: "0.2s" }}
-        />
-        <span
-          className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-          style={{ animationDelay: "0.4s" }}
+          className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
+          style={{ animationDelay: "0.3s" }}
         />
       </span>
     </div>
@@ -180,49 +172,39 @@ const ChatPageChatBody = ({
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [messages, animating]);
 
   return (
     <div
       ref={scrollRef}
-      className="flex-1 overflow-y-auto p-2 sm:p-4 space-y-3 sm:space-y-4 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4"
     >
       {messages.map((m, i) => (
         <ChatBubble key={i} text={m.text} isUser={m.isUser} />
       ))}
       {messages.length === 0 && !animating && (
-        <div className="h-full flex flex-col lg:flex-row items-center justify-center w-full py-4 sm:py-8 px-4">
-          <div className="flex flex-col items-center lg:items-start justify-center text-center lg:text-left order-2 lg:order-1">
-            <span className="text-xl sm:text-2xl md:text-3xl font-semibold mb-1 text-[#122254]">
-              Kamusta! Ako si
-            </span>
-            <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-2 sm:mb-4 text-blue-600 drop-shadow-lg font-sans">
-              Butty
-            </span>
-            <span className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-600 font-medium max-w-sm sm:max-w-md lg:max-w-xl leading-relaxed">
-              Isa akong maliit, pero matalinong butanding na handa kang tulungan
-              sa iyong mga katanungan tungkol sa{" "}
-              <span className="font-bold text-blue-700">Baybayin</span> at iba
-              pang mga paksa.
-              <br />
-              <span className="block mt-2 sm:mt-3">
-                Ano ang maitutulong ko sa iyo ngayon?
-              </span>
-            </span>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
+          <Image
+            src="/images/ButtyWave.webp"
+            className="h-28 w-auto sm:h-36"
+            alt="Butty waving"
+            width={160}
+            height={160}
+          />
+          <div className="flex max-w-sm flex-col gap-2">
+            <p className="text-xl font-semibold text-blue-200">Butty</p>
+            <p className="text-sm leading-relaxed text-blue-300">
+              This is the chat screen. Live replies stay off in this demo.
+            </p>
           </div>
-          <div className="order-1 lg:order-2 mb-4 lg:mb-0 lg:ml-8">
-            <Image
-              src="/images/ButtyWave.webp"
-              className="h-32 sm:h-40 md:h-48 lg:h-64 w-auto"
-              alt="Butty waving"
-              width={256}
-              height={256}
-            />
-          </div>
+          <Button variant="blue" className="max-w-xs whitespace-normal" asChild>
+            <Link href="/transliterator">Open the transliterator</Link>
+          </Button>
         </div>
       )}
       {animating && <LoadingBubble />}
@@ -241,32 +223,36 @@ const ChatPageInput = ({
   onSend: () => void;
   disabled: boolean;
 }) => (
-  <div className="sticky bottom-0 p-3 sm:p-4 flex justify-center bg-gradient-to-t from-white via-white to-transparent">
-    <div className="relative w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl">
-      <input
-        type="text"
+  <form
+    className="border-t border-blue-400 bg-blue-900 px-3 py-3 sm:px-4"
+    onSubmit={(event) => {
+      event.preventDefault();
+      if (!disabled && input.trim()) onSend();
+    }}
+  >
+    <div className="mx-auto flex w-full max-w-3xl items-center gap-2">
+      <Label htmlFor="chat-message" className="sr-only">
+        Message
+      </Label>
+      <Input
+        id="chat-message"
         value={input}
-        onChange={(e) => setInput(e.target.value)}
-        // send on Enter
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !disabled) {
-            e.preventDefault();
-            onSend();
-          }
-        }}
+        onChange={(event) => setInput(event.target.value)}
         disabled={disabled}
-        placeholder="Ilagay ang mensahe mo dito..."
-        className="w-full h-12 sm:h-14 border border-gray-600 rounded-full px-4 sm:px-6 pr-12 sm:pr-14 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition bg-transparent"
+        placeholder="Write a message"
+        autoComplete="off"
+        className="h-11 border-blue-400 bg-neutral-white text-base text-blue-200 placeholder:text-blue-300"
       />
-      <button
-        onClick={onSend}
-        disabled={disabled}
-        className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 transition p-1"
+      <Button
+        type="submit"
+        size="icon"
+        aria-label="Send message"
+        disabled={disabled || input.trim().length === 0}
       >
-        <SendIcon size={20} className="sm:w-6 sm:h-6" />
-      </button>
+        <SendIcon />
+      </Button>
     </div>
-  </div>
+  </form>
 );
 
 const ChatPage = () => {

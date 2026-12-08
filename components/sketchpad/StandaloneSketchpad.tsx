@@ -1,14 +1,8 @@
 "use client";
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import { Pencil, Undo, Trash, ChevronDown, InfoIcon } from "lucide-react";
+import { Undo, Trash, InfoIcon } from "lucide-react";
 import { useInferenceStore, InferenceState, InferenceStatus } from "@/app/store/store.inference";
 import baybayify, { baybayinToLatin } from "@/lib/baybayify";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import {
   CharacterSelectionDrawer,
@@ -283,26 +277,8 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-4">
-      <div className="flex flex-row flex-nowrap items-center gap-4 w-full md:w-3/4 h-14">
-        <div className="w-56 flex-shrink-0">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="w-full justify-between">
-                <span className="text-start w-full">AI Model</span>{" "}
-                <ChevronDown size={20} />{" "}
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent>
-              <DropdownMenuItem textValue="hi">Hello</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <div className="w-[1px] h-full bg-blue-400 flex-shrink-0"></div>
-
-        <div className="w-full h-36 flex flex-row gap-4 overflow-x-auto">
+    <div className="relative flex h-full w-full max-w-5xl flex-col items-center gap-4 px-4">
+      <div className="flex w-full gap-2 overflow-x-auto">
           {sketchpadContext.selectedCharacters.map((label, index) => (
             <CharacterSelectionItem
               key={index}
@@ -319,53 +295,56 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
             onClick={() => {
               sketchpadContext.setBaybayinCharacterDrawerOpen(true);
             }}
-            className="aspect-square h-full"
+            aria-label="Add a character"
             label={""}
             character={""}
             arrow={sketchpadContext.selectedCharacters.length > 0}
           />
-        </div>
       </div>
       <CharacterSelectionDrawer />
-      <div className="flex flex-col-reverse md:flex-row items-start gap-4 w-full md:w-3/4">
-        <div className="flex flex-row px-10 md:px-0 md:flex-col space-x-2 md:space-x-0 md:space-y-2">
-          <button
-            onClick={clear}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
-          >
-            <Trash size={20} className="text-blue-900" />
-          </button>
-          <button
-            onClick={undo}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
-          >
-            <Undo size={20} className="text-blue-900" />
-          </button>
-          <button className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2">
-            <Pencil size={20} className="text-blue-900" />
-          </button>
-          <div className="h-full w-[1px] md:w-full md:h-[1px] my-0 md:my-4 bg-blue-400"></div>
+      <div className="flex w-full flex-col items-stretch gap-3 md:flex-row md:items-start">
+        <div className="flex flex-row flex-wrap gap-2 md:flex-col">
+          <Button type="button" size="icon" onClick={clear} aria-label="Clear canvas">
+            <Trash />
+          </Button>
+          <Button type="button" size="icon" onClick={undo} aria-label="Undo stroke">
+            <Undo />
+          </Button>
           <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Stroke width"
+            aria-valuemin={1}
+            aria-valuemax={50}
+            aria-valuenow={strokeWidth}
+            onKeyDown={(event) => {
+              const next =
+                event.key === "ArrowUp" || event.key === "ArrowRight"
+                  ? Math.min(50, strokeWidth + 1)
+                  : event.key === "ArrowDown" || event.key === "ArrowLeft"
+                  ? Math.max(1, strokeWidth - 1)
+                  : null;
+              if (next === null) return;
+              event.preventDefault();
+              strokeWidthRef.current = next;
+              setStrokeWidth(next);
+            }}
             onMouseDown={handleWidthMouseDown}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 cursor-ns-resize"
+            className="inline-flex size-11 cursor-ns-resize items-center justify-center rounded-md bg-blue-300 text-blue-900"
           >
             <div
-              className="bg-yellow-200 rounded-full transition-all duration-200"
+              className="rounded-full bg-blue-900"
               style={{
                 width: `${Math.max(4, strokeWidth)}px`,
                 height: `${Math.max(4, strokeWidth)}px`,
               }}
             />
           </div>
-
-          <button
-            onClick={() => setOpenGuide(true)}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-blue-300 text-blue-900 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
-          >
-            <InfoIcon size={20} className="text-blue-900" />
-          </button>
+          <Button type="button" size="icon" onClick={() => setOpenGuide(true)} aria-label="Drawing guide">
+            <InfoIcon />
+          </Button>
         </div>
-        <div className="relative h-[62vh] min-h-80 w-full">
+        <div className="relative h-[min(62dvh,32rem)] min-h-64 w-full">
           <canvas
             ref={canvasRef}
             className="h-full w-full cursor-crosshair touch-none border border-blue-400 bg-neutral-white"
@@ -381,7 +360,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           {sketchpadContext.selectedCharacters.length > 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
               <span
-                className="text-gray-400 whitespace-pre font-[Baybayin_Simple_TAWBID]"
+                className="whitespace-pre font-[Baybayin_Simple_TAWBID] text-blue-300"
                 style={{
                   fontSize: `${
                     Math.min(
@@ -400,7 +379,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       </div>
 
       {/* submit button below canvas */}
-      <div className="mt-4 w-full px-10 lg:w-3/4 lg:px-2">
+      <div className="w-full">
         <Button
           onClick={handleSubmit}
           className="w-full"
@@ -412,12 +391,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
 
       {/* No detection dialog */}
       <Dialog open={showNoDetectionDialog} onOpenChange={setShowNoDetectionDialog}>
-        <DialogContent>
+        <DialogContent className="rounded-md border-blue-400 bg-neutral-white text-blue-200 shadow-none">
           <DialogHeader>
-            <DialogTitle>No Baybayin Detected</DialogTitle>
+            <DialogTitle className="pr-12 text-blue-200">No Baybayin detected</DialogTitle>
           </DialogHeader>
-          <div className="py-4 text-center">
-            Please trace the character carefully.
+          <div className="py-4 text-center text-blue-300">
+            Draw the character again, then analyze it.
           </div>
           <div className="flex justify-end">
             <Button onClick={() => setShowNoDetectionDialog(false)}>
@@ -429,51 +408,35 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
 
       {/* Results Drawer using shadcn/ui */}
       <Sheet open={showResultDrawer} onOpenChange={setShowResultDrawer}>
-        <SheetContent side="right" className="sm:max-w-md w-full">
+        <SheetContent side="right" className="w-full border-blue-400 bg-neutral-white text-blue-200 shadow-none sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Recognition Results</SheetTitle>
-            <SheetDescription>
-              Feedback for each detected character.
+            <SheetTitle className="text-blue-200">Recognition results</SheetTitle>
+            <SheetDescription className="text-blue-300">
+              Each detected character and how sure the model is.
             </SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-4 mt-2">
+          <div className="flex flex-col gap-3">
             {inference.localInferenceResult &&
             inference.localInferenceResult.length > 0 ? (
               inference.localInferenceResult.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-4 p-3 rounded-md bg-muted border"
+                  className="flex items-center gap-4 rounded-md border border-blue-400 bg-neutral-white p-3"
                 >
-                  <span className="text-3xl font-[Baybayin_Simple_TAWBID]">
+                  <span className="font-[Baybayin_Simple_TAWBID] text-3xl text-blue-200">
                     {baybayify(item.className)}
                   </span>
-                  <span className="text-lg text-muted-foreground">
+                  <span className="text-lg text-blue-300">
                     {baybayinToLatin(item.className)}
                   </span>
-                  <span className="ml-auto text-xs text-gray-500">
-                    {(item.confidence * 100).toFixed(1)}%
+                  <span className="ml-auto text-sm text-blue-300">
+                    {(item.confidence * 100).toFixed(0)}%
                   </span>
                 </div>
               ))
             ) : (
-              <div className="text-muted-foreground text-center">
-                No results
-              </div>
+              <p className="text-center text-sm text-blue-300">No characters detected.</p>
             )}
-            {inference.localInferenceResult &&
-              inference.localInferenceResult.length > 0 && (
-                <div className="mt-2 text-xs text-muted-foreground">
-                  <b>Bounding Boxes:</b>
-                  <ul className="list-disc ml-5">
-                    {inference.localInferenceResult.map((item, idx) => (
-                      <li key={idx}>
-                        x: {item.x.toFixed(1)}, y: {item.y.toFixed(1)}, w:{" "}
-                        {item.width.toFixed(1)}, h: {item.height.toFixed(1)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
           </div>
         </SheetContent>
       </Sheet>

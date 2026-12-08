@@ -35,12 +35,16 @@ export const LessonProvider: React.FC<{
 
   useEffect(() => {
     (async () => {
-      const session = await authClient.getSession();
-      setIsGuest(!session.data || isSampleContent(currentLessonId));
-      setSessionReady(true);
-      if (session.data) setGuestFinished([]);
-      if (currentLessonId) {
-        getLesson(currentLessonId, session.data?.user.id);
+      try {
+        const session = await authClient.getSession();
+        setIsGuest(!session.data || isSampleContent(currentLessonId));
+        if (session.data) setGuestFinished([]);
+        if (currentLessonId) getLesson(currentLessonId, session.data?.user.id);
+      } catch {
+        setIsGuest(true);
+        if (currentLessonId) getLesson(currentLessonId);
+      } finally {
+        setSessionReady(true);
       }
     })();
 

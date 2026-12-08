@@ -128,18 +128,18 @@ export const QuizTakeContent = () => {
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full">
-      <div className="flex flex-col h-screen w-full lg:px-20 md:px-14 px-10">
+      <div className="flex h-full min-h-0 w-full flex-col px-4 sm:px-8 lg:px-16">
         {/* Show loading state */}
         {shouldShowLoading && !isQuizDone && (
           <div className="flex flex-col items-center justify-center h-full">
             <div className="text-center">
-              <p className="text-xl font-semibold mb-4">
-                {!quizContext.quiz ? "Loading quiz..." : "Preparing AI model..."}
+              <p className="mb-4 text-xl font-semibold text-blue-200">
+                {!quizContext.quiz ? "Loading quiz..." : "Preparing the model..."}
               </p>
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+              <div className="mx-auto size-11 animate-spin rounded-full border-4 border-blue-800 border-t-blue-300 motion-reduce:animate-none"></div>
               {isSketchQuestion && (
-                <p className="text-sm text-gray-600 mt-2">
-                  This may take a moment for sketch questions
+                <p className="mt-2 text-sm text-blue-300">
+                  Sketch questions need a moment to get ready.
                 </p>
               )}
             </div>
@@ -237,7 +237,7 @@ export const QuizTakeContent = () => {
             {quizContext.currentQuestion && quizContext.quiz ? (
               <div className="w-full flex items-center justify-center py-10">
                 <Progress
-                  className="w-full md:w-3/4 lg:w-1/2"
+                  className="h-2 w-full bg-blue-800 md:w-3/4 lg:w-1/2"
                   value={
                     (quizContext.progress / quizContext.quiz.questions.length) *
                     100

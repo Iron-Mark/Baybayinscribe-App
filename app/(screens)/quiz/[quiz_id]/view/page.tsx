@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import useQuizStore from "@/app/store/store.quiz";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Clock, Heart, ListChecks } from "lucide-react";
 import { authClient } from "@/app/lib/auth-client";
 import { isSampleContent } from '@/lib/showcase-content';
 
@@ -22,11 +22,14 @@ export default function QuizPage() {
 
   useEffect(() => {
     (async () => {
-      const session = await authClient.getSession();
-      if (session.data) {
-        setUserId(session.data.user.id);
+      try {
+        const session = await authClient.getSession();
+        if (session.data) setUserId(session.data.user.id);
+      } catch {
+        setUserId(null);
+      } finally {
+        setSessionLoading(false);
       }
-      setSessionLoading(false);
     })();
   }, []);
 
@@ -42,15 +45,15 @@ export default function QuizPage() {
 
   if (quizStore.status !== "Loading" && !quizStore.quiz_details) {
     return (
-      <div className="p-8 text-center text-red-600 bg-red-50 rounded-xl shadow-lg mt-10 max-w-lg mx-auto">
-        <div className="text-2xl font-semibold mb-2">Error</div>
-        <div>Quiz details not found.</div>
+      <div className="mx-auto mt-6 max-w-lg rounded-md border border-blue-400 bg-neutral-white p-6 text-center">
+        <p className="text-xl font-semibold text-blue-200">Quiz unavailable</p>
+        <p className="mt-2 text-sm text-blue-300">This quiz could not be opened.</p>
       </div>
     );
   }
 
   return (
-    <div className="z-30 max-w-2xl md:max-w-3xl lg:max-w-4xl px-4 md:px-10 py-10 w-full mx-auto flex flex-col gap-6 mt-10">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6">
       {quizStore.status === "Loading" || quizStore.status === "Idle" ? (
         <div className="flex justify-center items-center min-h-[300px]">
           <LoadingSpinner />
@@ -58,37 +61,38 @@ export default function QuizPage() {
       ) : (
         <>
           {/* Header Section */}
-          <div className="flex items-center gap-3 mb-2">
-            <button
-              className="inline-flex size-11 items-center justify-center rounded-md border border-blue-300 bg-neutral-white text-blue-200 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2"
-              onClick={() => router.back()}
-              aria-label="Go Back"
-            >
-              <ChevronLeft size={28} />
-            </button>
-            <h1 className="text-3xl md:text-4xl font-bold text-blue-200 tracking-tight">
-              {quizStore.quiz_details?.metadata?.quiz_name ?? "Untitled Quiz"}
-            </h1>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => router.back()}
+                aria-label="Go back"
+                className="shrink-0"
+              >
+                <ChevronLeft />
+              </Button>
+              <h1 className="min-w-0 text-2xl font-semibold text-blue-200 sm:text-3xl">
+                {quizStore.quiz_details?.metadata?.quiz_name ?? "Untitled Quiz"}
+              </h1>
+            </div>
             <span
-              className={`ml-auto px-4 py-1 rounded-full text-sm font-semibold shadow transition
-                ${
-                  quizStore.quiz_details?.metadata?.difficulty === "Easy"
-                    ? "bg-success-100 text-success-600"
-                    : quizStore.quiz_details?.metadata?.difficulty ===
-                      "Moderate"
-                    ? "bg-warning-100 text-warning-600"
-                    : quizStore.quiz_details?.metadata?.difficulty === "Hard"
-                    ? "bg-danger-100 text-danger-600"
-                    : "bg-blue-800 text-blue-200"
-                }
-              `}
+              className={`inline-flex h-8 w-fit items-center rounded-md border px-3 text-sm font-medium ${
+                quizStore.quiz_details?.metadata?.difficulty === "Easy"
+                  ? "border-success-600 bg-success-100 text-success-600"
+                  : quizStore.quiz_details?.metadata?.difficulty === "Moderate"
+                  ? "border-warning-600 bg-warning-100 text-warning-600"
+                  : quizStore.quiz_details?.metadata?.difficulty === "Hard"
+                  ? "border-danger-600 bg-danger-100 text-danger-600"
+                  : "border-blue-400 bg-blue-800 text-blue-200"
+              }`}
             >
               {quizStore.quiz_details?.metadata?.difficulty ?? "Unknown"}
             </span>
           </div>
 
-          {/* Meta Section */}
-          <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-blue-100 text-sm mb-2">
+          <div className="flex flex-col gap-2 text-sm text-blue-300 sm:flex-row sm:justify-between">
             <div>
               <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'Bundled sample' : 'Butty AI'}
             </div>
@@ -107,21 +111,10 @@ export default function QuizPage() {
           </div>
 
           {/* Quiz Info Section */}
-          <div className="w-full flex flex-col md:flex-row justify-between items-center gap-4 rounded-xl border border-blue-400 bg-neutral-white p-6">
-            <div className="flex flex-row items-center gap-3">
-              <div className="relative">
-                {/* Heart SVG */}
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M19 14C20.49 12.54 22 10.79 22 8.5C22 7.04131 21.4205 5.64236 20.3891 4.61091C19.3576 3.57946 17.9587 3 16.5 3C14.74 3 13.5 3.5 12 5C10.5 3.5 9.26 3 7.5 3C6.04131 3 4.64236 3.57946 3.61091 4.61091C2.57946 5.64236 2 7.04131 2 8.5C2 10.8 3.5 12.55 5 14L12 21L19 14Z"
-                    stroke="#2563eb"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="text-lg font-semibold text-blue-200">
+          <div className="flex w-full flex-col gap-4 rounded-md border border-blue-400 bg-neutral-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <Heart className="size-6 text-blue-300" aria-hidden="true" />
+              <div className="text-base font-semibold text-blue-200">
                 {quizStore.quiz_details?.metadata?.difficulty === "Easy"
                   ? "3"
                   : quizStore.quiz_details?.metadata?.difficulty === "Moderate"
@@ -132,27 +125,9 @@ export default function QuizPage() {
                 Lives
               </div>
             </div>
-            <div className="flex flex-row items-center gap-3">
-              <div className="relative">
-                {/* Clock SVG */}
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M10 2H14M12 14L15 11"
-                    stroke="#2563eb"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12 22C16.4183 22 20 18.4183 20 14C20 9.58172 16.4183 6 12 6C7.58172 6 4 9.58172 4 14C4 18.4183 7.58172 22 12 22Z"
-                    stroke="#2563eb"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="text-lg font-semibold text-blue-200">
+            <div className="flex items-center gap-3">
+              <Clock className="size-6 text-blue-300" aria-hidden="true" />
+              <div className="text-base font-semibold text-blue-200">
                 {quizStore.quiz_details?.metadata?.difficulty === "Easy"
                   ? "30"
                   : quizStore.quiz_details?.metadata?.difficulty === "Moderate"
@@ -163,27 +138,9 @@ export default function QuizPage() {
                 Seconds
               </div>
             </div>
-            <div className="flex flex-row items-center gap-3">
-              <div className="relative">
-                {/* Items SVG */}
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M2 16V4C2 3.46957 2.21071 2.96086 2.58579 2.58579C2.96086 2.21071 3.46957 2 4 2H15"
-                    stroke="#2563eb"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M22 18H11C10.4696 18 9.96086 18.2107 9.58579 18.5858C9.21071 18.9609 9 19.4696 9 20M9 20C9 20.5304 9.21071 21.0391 9.58579 21.4142C9.96086 21.7893 10.4696 22 11 22H21.5C21.6326 22 21.7598 21.9473 21.8536 21.8536C21.9473 21.7598 22 21.6326 22 21.5V6.5C22 6.36739 21.9473 6.24021 21.8536 6.14645C21.7598 6.05268 21.6326 6 21.5 6H11C10.4696 6 9.96086 6.21071 9.58579 6.58579C9.21071 6.96086 9 7.46957 9 8V20ZM5 14H4C3.46957 14 2.96086 14.2107 2.58579 14.5858C2.21071 14.9609 2 15.4696 2 16C2 16.5304 2.21071 17.0391 2.58579 17.4142C2.96086 17.7893 3.46957 18 4 18H5"
-                    stroke="#2563eb"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="text-lg font-semibold text-blue-200">
+            <div className="flex items-center gap-3">
+              <ListChecks className="size-6 text-blue-300" aria-hidden="true" />
+              <div className="text-base font-semibold text-blue-200">
                 {quizStore.quiz_details?.questions?.length ?? 0} Items
               </div>
             </div>
@@ -194,18 +151,19 @@ export default function QuizPage() {
             <div className="text-xl font-semibold text-blue-200 mb-1">
               Description
             </div>
-            <p className="text-blue-100 text-base">
+            <p className="text-base leading-relaxed text-blue-300">
               {quizStore.quiz_details?.metadata?.description ??
                 "There is no description available."}
             </p>
           </div>
 
           {/* Previous Takes Section */}
-          <div className="text-xl font-semibold text-blue-200 mb-2">
-            Previous Attempts
+          <div className="text-xl font-semibold text-blue-200">
+            Previous attempts
           </div>
-          <div className="overflow-x-auto rounded-lg border border-blue-400 bg-neutral-white">
-            <table className="w-full min-w-[350px]">
+          {quizStore.answerHistory && quizStore.answerHistory.length > 0 ? (
+          <div className="overflow-x-auto rounded-md border border-blue-400 bg-neutral-white">
+            <table className="w-full min-w-[20rem]">
               <thead className="bg-blue-800">
                 <tr>
                   <th className="px-4 py-3 text-left text-blue-200 text-base font-semibold">
@@ -220,30 +178,22 @@ export default function QuizPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-blue-800 text-blue-200">
-                {quizStore.answerHistory &&
-                quizStore.answerHistory.length > 0 ? (
-                  quizStore.answerHistory.map((answer, idx) => (
-                    <tr key={idx} className="hover:bg-blue-800">
-                      <td className="px-4 py-2">Attempt #{answer.attempt}</td>
-                      <td className="px-4 py-2">
-                        {answer.score} /{" "}
-                        {quizStore.quiz_details?.questions.length}
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={3}
-                      className="px-4 py-4 text-center text-blue-100"
-                    >
-                      No answer history!
+                {quizStore.answerHistory.map((answer, idx) => (
+                  <tr key={idx} className="hover:bg-blue-800">
+                    <td className="px-4 py-3">Attempt {answer.attempt}</td>
+                    <td className="px-4 py-3">
+                      {answer.score} / {quizStore.quiz_details?.questions.length}
                     </td>
                   </tr>
-                )}
+                ))}
               </tbody>
             </table>
           </div>
+          ) : (
+            <p className="text-sm text-blue-300">
+              Scores stay in this visit and are not saved.
+            </p>
+          )}
           <div className="w-full flex flex-col items-center justify-center gap-2 py-4">
             <Button
               className="w-full"

@@ -21,18 +21,18 @@ export const CharacterSelectionDrawer = () => {
       open={sketchpadContext.baybayinCharacterDrawerOpen}
       onOpenChange={sketchpadContext.setBaybayinCharacterDrawerOpen}
     >
-      <DrawerContent className="h-[60%] flex flex-col items-center">
+      <DrawerContent className="flex h-[70%] flex-col bg-neutral-white text-blue-200">
         <DrawerHeader>
           <DrawerTitle className="flex flex-col items-center justify-center gap-2">
-            <span className="text-2xl font-bold">
+            <span className="text-2xl font-semibold text-blue-200">
               Select Baybayin Characters
             </span>
-            <span className="text-stone-400">
+            <span className="text-sm font-normal text-blue-300">
               This will guide you in sketching.
             </span>
           </DrawerTitle>
         </DrawerHeader>
-        <div className="h-full grid grid-cols-6 gap-2 place-items-center overflow-y-auto pb-6">
+        <div className="grid h-full w-full grid-cols-4 justify-items-center gap-2 overflow-y-auto px-4 pb-6 sm:grid-cols-6">
           {baybayinCharacters.map((label, index) => (
             <CharacterSelectionItem
               key={index}
@@ -79,10 +79,15 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
   };
 
   return (
-    <div className="w-20 grid place-items-center">
+    <div className="grid w-20 shrink-0 place-items-center">
       <div
-        className={`w-full aspect-square font-[Baybayin_Simple_TAWBID] rounded-xl shadow-xl 
-                    flex items-center justify-center cursor-pointer transition duration-300 ease-in-out 
+        role="button"
+        tabIndex={0}
+        aria-label={
+          props["aria-label"] ||
+          (props.character ? `Select ${props.character}` : "Add a character")
+        }
+        className={`flex size-20 cursor-pointer items-center justify-center rounded-md font-[Baybayin_Simple_TAWBID] shadow-none transition-colors duration-200
                     ${props.bgClassName ?? "bg-blue-300 text-blue-900"} 
                     ${
                       props.hoverBgClassName ??
@@ -90,6 +95,11 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
                     }`}
         onClick={handleClick}
         onDoubleClick={handleDoubleClick}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          props.onClick?.();
+        }}
         onMouseDown={start}
         onMouseUp={end}
         onTouchStart={start}
@@ -97,7 +107,7 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
       >
         {!props.arrow && (
           <p
-            className={`text-center text-yellow-200 font-bold text-2xl ${
+            className={`text-center text-2xl font-semibold text-blue-900 ${
               showLatin ? "font-[Poppins]" : "font-[Baybayin_Simple_TAWBID]"
             }`}
           >
@@ -108,9 +118,9 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
               : props.character}
           </p>
         )}
-        {props.arrow && <ChevronDown size={40} className="text-yellow-200" />}
+        {props.arrow && <ChevronDown size={32} className="text-blue-900" />}
         {!props.character && !props.arrow && (
-          <Plus size={40} className="text-yellow-200" />
+          <Plus size={32} className="text-blue-900" />
         )}
       </div>
     </div>

@@ -23,11 +23,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { isSampleContent } from "@/lib/showcase-content";
 
 function ProgressBar({ value, max }: { value: number; max: number }) {
   const percent = max === 0 ? 0 : Math.round((value / max) * 100);
   return (
-    <div className="w-full h-3 bg-muted rounded-full overflow-hidden mb-6">
+    <div className="mb-6 h-3 w-full overflow-hidden rounded-md bg-blue-800">
       <div
         className="h-full bg-blue-300"
         style={{ width: `${percent}%` }}
@@ -60,7 +61,7 @@ function LessonContent() {
       <div className="min-h-screen pb-20">
         <div className="sticky top-0 z-10 bg-blue-900 border-b border-blue-400 mb-8">
           <div className="max-w-4xl mx-auto px-4 pt-8">
-            <div className="shadow-lg border border-muted/30 bg-white/90 rounded-xl">
+            <div className="rounded-md border border-blue-400 bg-neutral-white">
               <div className="p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
@@ -93,7 +94,7 @@ function LessonContent() {
             {[...Array(2)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white/95 rounded-xl border border-muted/30 shadow-md p-6 flex flex-col gap-3"
+                className="flex flex-col gap-3 rounded-md border border-blue-400 bg-neutral-white p-6"
               >
                 <Skeleton className="h-6 w-40 mb-2" />
                 <Skeleton className="h-4 w-3/4 mb-2" />
@@ -110,8 +111,8 @@ function LessonContent() {
   if (status === "Error" || !lesson) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <h2 className="text-2xl font-semibold mb-2">Lesson Not Found</h2>
-        <p className="text-muted-foreground">
+        <h2 className="mb-2 text-2xl font-semibold text-blue-200">Lesson Not Found</h2>
+        <p className="text-blue-200">
           {error || "The lesson you are looking for does not exist."}
         </p>
       </div>
@@ -149,10 +150,7 @@ function LessonContent() {
             </Button>
           </div>
           
-          <Card className={cn(
-            "shadow-lg border border-muted/30 bg-white/90 transition-all duration-300",
-            isHeaderCollapsed && "shadow-md"
-          )}>
+          <Card className="rounded-md border border-blue-400 bg-neutral-white text-blue-200 shadow-none">
             <CardHeader className={cn("transition-all duration-300", isHeaderCollapsed && "pb-3")}>
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -166,7 +164,7 @@ function LessonContent() {
                   {/* Description with expand/collapse */}
                   {lesson.learning_resource.description && (
                     <div className={cn("mt-2 transition-all duration-300", isHeaderCollapsed && "hidden md:block")}>
-                      <CardDescription className="text-base md:text-lg text-muted-foreground leading-relaxed">
+                      <CardDescription className="text-base leading-relaxed text-blue-200 md:text-lg">
                         {isDescriptionLong && !isDescriptionExpanded 
                           ? `${lesson.learning_resource.description.substring(0, 150)}...`
                           : lesson.learning_resource.description || "No description available."
@@ -202,23 +200,17 @@ function LessonContent() {
                   "flex flex-col gap-1 transition-all duration-300",
                   isHeaderCollapsed ? "md:items-end text-xs" : "md:items-end text-xs md:text-sm"
                 )}>
-                  <span className="text-muted-foreground whitespace-nowrap">
+                  <span className="whitespace-nowrap text-blue-200">
                     Updated{" "}
-                    {new Date(lesson.learning_resource.createdAt).toLocaleDateString()}
+                    {new Date(
+                      lesson.learning_resource.updatedAt ||
+                        lesson.learning_resource.createdAt
+                    ).toLocaleDateString()}
                   </span>
-                  <span className="text-muted-foreground">
-                    Created by{" "}
-                    <span className="font-medium text-foreground">
-                      {lesson.learning_resource.created_by
-                        ? (lesson.learning_resource.created_by as unknown as Record<string, string>).name
-                        : "Unknown"}
-                    </span>
-                  </span>
-                  <span className="text-muted-foreground whitespace-nowrap">
-                    Created{" "}
-                    <span className="font-medium text-foreground">
-                      {new Date(lesson.learning_resource.createdAt).toLocaleDateString()}
-                    </span>
+                  <span className="text-blue-200">
+                    {isSampleContent(lesson.learning_resource.id)
+                      ? "Bundled sample"
+                      : "From the course"}
                   </span>
                 </div>
               </div>
@@ -227,13 +219,13 @@ function LessonContent() {
             <CardContent className={cn("transition-all duration-300", isHeaderCollapsed && "pt-0 pb-4")}>
               <Separator className="my-4" />
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-3">
-                <span className="font-semibold text-sm text-muted-foreground whitespace-nowrap">
+                <span className="whitespace-nowrap text-sm font-semibold text-blue-200">
                   Progress:
                 </span>
-                <span className="font-semibold text-foreground text-sm">
-                  {completedCount}/{modules.length} modules completed.{" "}
-                  {completedCount === modules.length && (
-                    <span className="text-green-600">🎉 Course completed!</span>
+                <span className="text-sm font-semibold text-blue-200">
+                  {completedCount}/{modules.length} modules read.
+                  {completedCount === modules.length && modules.length > 0 && (
+                    <span className="text-success-600"> All read for this visit.</span>
                   )}
                 </span>
               </div>
@@ -243,8 +235,8 @@ function LessonContent() {
         </div>
       </div>      <div className="max-w-4xl mx-auto px-4">
         <div className="flex items-center gap-2 mb-4">
-          <h2 className="text-xl md:text-2xl font-bold">Modules</h2>
-          <span className="text-muted-foreground text-sm">
+          <h2 className="text-xl font-bold text-blue-200 md:text-2xl">Modules</h2>
+          <span className="text-sm text-blue-200">
             ({modules.length})
           </span>
         </div>
@@ -253,7 +245,7 @@ function LessonContent() {
         <TooltipProvider>
           <div className="grid gap-4 md:gap-6 lg:gap-8 sm:grid-cols-1 md:grid-cols-2">
             {modules.length === 0 && (
-              <div className="text-muted-foreground text-center col-span-full py-12">
+              <div className="col-span-full py-12 text-center text-blue-200">
                 <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p className="text-lg font-medium mb-2">No modules yet</p>
                 <p className="text-sm">This lesson doesn&apos;t have any modules yet.</p>
@@ -287,19 +279,19 @@ function LessonContent() {
                         <div className="flex items-start gap-3">
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="rounded-full bg-muted p-2 shrink-0 mt-1">
+                              <div className="mt-1 shrink-0 rounded-md bg-blue-800 p-2">
                                 {mod.is_finished ? (
                                   <CheckCircle2
-                                    className="text-green-500"
+                                    className="text-success-600"
                                     size={20}
                                   />
                                 ) : canView ? (
                                   <FileText
-                                    className="text-blue-500"
+                                    className="text-blue-300"
                                     size={20}
                                   />
                                 ) : (
-                                  <Lock className="text-gray-400" size={20} />
+                                  <Lock className="text-blue-300" size={20} />
                                 )}
                               </div>
                             </TooltipTrigger>
@@ -333,7 +325,7 @@ function LessonContent() {
                                 </Tooltip>
                               )}
                             </div>
-                            <CardDescription className="mt-2 text-sm text-muted-foreground line-clamp-3">
+                            <CardDescription className="mt-2 line-clamp-3 text-sm text-blue-200">
                               {mod.module_description}
                             </CardDescription>
                           </div>
@@ -374,7 +366,7 @@ function LessonContent() {
                             </Button>
                           )
                         ) : (
-                          <span className="text-xs text-muted-foreground block">
+                          <span className="block text-xs text-blue-200">
                             No file attached
                           </span>
                         )}
@@ -382,7 +374,7 @@ function LessonContent() {
                       
                       {mod.is_finished && (
                         <div className="absolute top-3 right-3">
-                          <Badge variant="secondary" className="text-green-700 bg-green-100 border-green-300">
+                          <Badge variant="secondary" className="border-blue-400 bg-blue-800 text-blue-200">
                             <CheckCircle2 size={12} className="mr-1" />
                             <span className="hidden sm:inline">Completed</span>
                             <span className="sm:hidden">✓</span>
