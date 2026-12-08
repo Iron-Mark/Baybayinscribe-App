@@ -65,7 +65,7 @@ try {
       await page.goto(`${baseURL}/lesson/${lesson.id}`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'View Module', exact: true }).click();
       await page.getByRole('heading', { name: 'Synthetic module content' }).waitFor();
-      await page.getByRole('button', { name: signedIn ? 'Complete Module' : 'Complete Module (guest)', exact: true }).click();
+      await page.getByRole('button', { name: 'Complete Module', exact: true }).click();
       await page.getByRole('heading', { name: 'Congratulations!' }).waitFor();
       if (!signedIn) assert.equal(writes.length, 0);
       await page.goto(`${baseURL}/quiz/${metadata.quiz_id}/view`, { waitUntil: 'networkidle' });

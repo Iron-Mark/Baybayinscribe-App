@@ -209,7 +209,7 @@ function LessonContent() {
                   </span>
                   <span className="text-blue-200">
                     {isSampleContent(lesson.learning_resource.id)
-                      ? "Bundled sample"
+                      ? "BaybayInscribe"
                       : "From the course"}
                   </span>
                 </div>

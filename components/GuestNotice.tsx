@@ -25,7 +25,7 @@ export default function GuestNotice() {
         className="rounded-none border-x-0 border-t-0 border-blue-400 bg-blue-800 text-blue-200 shadow-none"
       >
         <Info />
-        <AlertTitle className="text-blue-200">Guest showcase</AlertTitle>
+        <AlertTitle className="text-blue-200">BaybayInscribe</AlertTitle>
         <AlertDescription className="text-blue-200">
           Lessons, quizzes, and the practice tools work without an account. Results stay in this visit. Live chat needs a sign-in.
         </AlertDescription>

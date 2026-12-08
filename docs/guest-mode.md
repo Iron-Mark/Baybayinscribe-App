@@ -1,9 +1,9 @@
-# Guest showcase mode
+# Public app mode
 
 This reuses the existing app, without guest accounts, new database tables,
 anonymous server writes, or an authentication bypass flag.
 
-Public showcase: https://baybayinscribe.vercel.app
+Public app: https://baybayinscribe.vercel.app
 
 The shorter address is a verified production domain on the same Vercel project,
 not a second project. Production site/auth URL settings use this canonical host
@@ -16,8 +16,7 @@ The isolated Vercel project uses Next.js, Node 24, `npm ci --ignore-scripts` and
 `npm run build`. Its three public API/site/auth URL settings are scoped to this
 showcase; its newly generated auth secret is a sensitive production variable,
 not a key copied from another app. Local `.env` files are excluded from uploads.
-The original database, mail and paid AI services remain unconfigured: this is a
-sample-backed guest showcase, not a restoration of production account services.
+The original database, mail, and paid AI services remain unconfigured. The lessons, quizzes, and on-device tools are the app. Account saves are not restored.
 
 ## Available without signing in
 
@@ -61,14 +60,12 @@ rejects anonymous/banned callers. Quiz generation requires administrator access
 even when invoked directly as a server action. This does not provide a global
 AI usage quota. No paid provider call is made by the guest checks.
 
-Original published lessons/quizzes still need the existing database and file
-storage. When unavailable or empty, the lists show a clearly labelled bundled
-sample lesson and quiz. They reuse the existing public example metadata/questions,
-with a small static vowel/practice module, separate `sample-` IDs and valid MCQ
-answer indexes. This is not recovered original curriculum or a replacement DB.
-Sample pages do not query account progress/history or submit scores, even for a
-signed-in user. Unknown sample IDs do not fall through to real/private content.
-The local tools remain available and the home page explains sample provenance.
+Original published lessons still need the existing database and file storage.
+When that store is empty or unavailable, the app serves the included lessons
+and quizzes. Their public titles are the lesson names. Internal IDs stay
+prefixed with `sample-` so they never fall through to private content. Practice
+stays in the visit and is not uploaded. This is the app's included curriculum,
+not a recovered database.
 With the real local database unavailable, `node tests/showcase-browser.mjs`
 checks the actual fallback catalog, static lesson/module, two-question sample
 quiz and absence of account writes at desktop/mobile sizes without content or

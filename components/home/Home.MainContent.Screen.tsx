@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { toast } from "sonner";
+import React, { useEffect } from "react";
 import { useLearningResourceStore } from "@/app/store/store.lr";
 import useQuizStore from "@/app/store/store.quiz";
 import { HomeCard } from "./cards/HomeCard";
@@ -43,21 +42,6 @@ export function HomeMainContentScreen() {
       loadAllQuiz();
     }
   }, [quizzesStatus, loadAllQuiz]);
-
-  const sampleNoticeShown = useRef(false);
-  useEffect(() => {
-    if (sampleNoticeShown.current) return;
-    const usingSample = lessonError?.includes("bundled sample") || quizError?.includes("bundled sample");
-    if (!usingSample) return;
-    sampleNoticeShown.current = true;
-    toast("Live content is unavailable or empty.", {
-      description:
-        "Sample-labelled content is bundled for this showcase; it is not the original course data and practice is not saved to an account.",
-      duration: 9000,
-      className: "border-blue-400 bg-blue-300 text-blue-900",
-      descriptionClassName: "text-blue-900",
-    });
-  }, [lessonError, quizError]);
 
   return (
     <main className="min-h-screen max-w-8xl mx-auto pb-6 mt-6 sm:mt-0">

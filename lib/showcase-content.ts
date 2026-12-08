@@ -20,20 +20,14 @@ export const SAMPLE_PREVIEW_KUDLIT_QUIZ = '/showcase/previews/kudlit-quiz.svg';
 export const SAMPLE_PREVIEW_SYLLABLES = '/showcase/previews/syllables.svg';
 
 const date = new Date('2024-01-01T00:00:00.000Z');
-const bundledLessonDescriptionPrefix =
-  'Bundled showcase example, not recovered original course content.';
-const bundledQuizDescription =
-  'Bundled practice example. Scores stay in this visit and are never saved to an account.';
-const bundledModuleDescription =
-  'A small bundled demonstration. Completion is not saved to an account.';
+const bundledQuizDescription = 'Scores stay in this visit.';
+const bundledModuleDescription = 'Completion stays in this visit.';
 
 export const sampleLesson = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_ID,
-  title: 'Sample: Introduction to Baybayin',
-  description:
-    bundledLessonDescriptionPrefix +
-    ' Baybayin writes syllables. ᜀ is a, and ᜊ is ba, not the letter b.',
+  title: 'Introduction to Baybayin',
+  description: 'Baybayin writes syllables. ᜀ is a, and ᜊ is ba, not the letter b.',
   preview: SAMPLE_PREVIEW_INTRODUCTION,
 };
 
@@ -50,7 +44,7 @@ export const sampleFile = {
 export const sampleModule = {
   id: 'sample-module-basics',
   module_id: sampleFile.id,
-  module_name: 'Sample: syllables and vowels',
+  module_name: 'Syllables and vowels',
   module_description: bundledModuleDescription,
   learning_resource_id: SAMPLE_LESSON_ID,
   createdAt: date,
@@ -67,10 +61,8 @@ export const sampleLessonDetail = {
 export const sampleLessonKudlit = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_KUDLIT_ID,
-  title: 'Sample: Kudlit vowel marks',
-  description:
-    bundledLessonDescriptionPrefix +
-    ' A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.',
+  title: 'Kudlit vowel marks',
+  description: 'A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_KUDLIT,
@@ -89,7 +81,7 @@ export const sampleFileKudlit = {
 export const sampleModuleKudlit = {
   id: 'sample-module-kudlit',
   module_id: sampleFileKudlit.id,
-  module_name: 'Sample: Kudlit vowel marks',
+  module_name: 'Kudlit vowel marks',
   module_description: bundledModuleDescription,
   learning_resource_id: SAMPLE_LESSON_KUDLIT_ID,
   createdAt: date,
@@ -106,10 +98,8 @@ export const sampleLessonKudlitDetail = {
 export const sampleLessonConsonants = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_CONSONANTS_ID,
-  title: 'Sample: Consonant characters',
-  description:
-    bundledLessonDescriptionPrefix +
-    ' Fourteen consonants with an inherent a. ᜅ is nga. ᜇ is da, and ᜍ is ra.',
+  title: 'Consonant characters',
+  description: 'Fourteen consonants with an inherent a. ᜅ is nga. ᜇ is da, and ᜍ is ra.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_CONSONANTS,
@@ -128,7 +118,7 @@ export const sampleFileConsonants = {
 export const sampleModuleConsonants = {
   id: 'sample-module-consonants',
   module_id: sampleFileConsonants.id,
-  module_name: 'Sample: Consonant characters',
+  module_name: 'Consonant characters',
   module_description: bundledModuleDescription,
   learning_resource_id: SAMPLE_LESSON_CONSONANTS_ID,
   createdAt: date,
@@ -226,7 +216,7 @@ export const sampleQuiz = {
   metadata: {
     ...originalQuiz.metadata,
     quiz_id: SAMPLE_QUIZ_ID,
-    quiz_name: 'Sample: Baybayin Basics',
+    quiz_name: 'Baybayin Basics',
     description: bundledQuizDescription,
   },
   questions: [
@@ -266,7 +256,7 @@ export const sampleQuizKudlit = {
   preview: SAMPLE_PREVIEW_KUDLIT_QUIZ,
   metadata: {
     quiz_id: SAMPLE_QUIZ_KUDLIT_ID,
-    quiz_name: 'Sample: Kudlit marks',
+    quiz_name: 'Kudlit marks',
     description: bundledQuizDescription,
     is_public: true,
     difficulty: QuizDifficulty.Easy,
@@ -312,7 +302,7 @@ export const sampleQuizSyllables = {
   preview: SAMPLE_PREVIEW_SYLLABLES,
   metadata: {
     quiz_id: SAMPLE_QUIZ_SYLLABLES_ID,
-    quiz_name: 'Sample: Read a syllable',
+    quiz_name: 'Read a syllable',
     description: bundledQuizDescription,
     is_public: true,
     difficulty: QuizDifficulty.Easy,

@@ -331,7 +331,7 @@ export const QuizTakeContent = () => {
           correctAnswers={
             quizContext.answerHistory.filter((a) => a.is_correct).length
           }
-          authorName={isSampleContent(quiz?.metadata.quiz_id) ? 'Bundled sample' : 'Sebby Siazon'}
+          authorName={isSampleContent(quiz?.metadata.quiz_id) ? 'BaybayInscribe' : 'Sebby Siazon'}
           correctPercentage={
             (quizContext.answerHistory.filter((a) => a.is_correct).length /
               quizContext.answerHistory.length) *

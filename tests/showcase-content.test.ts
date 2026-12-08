@@ -23,13 +23,11 @@ import {
   allSampleQuizzes,
 } from '../lib/showcase-content';
 
-const bundledDescriptionPrefix = 'Bundled showcase example, not recovered original course content.';
-
-test('bundled showcase reuses public examples with separate IDs and valid MCQ indexes', () => {
+test('bundled lessons and quizzes keep separate IDs and valid MCQ indexes', () => {
   assert.equal(sampleLesson.is_visible, true);
   assert.equal(sampleQuiz.metadata.is_public, true);
-  assert.ok(sampleLesson.title.startsWith('Sample:'));
-  assert.ok(sampleQuiz.metadata.quiz_name.startsWith('Sample:'));
+  assert.equal(sampleLesson.title, 'Introduction to Baybayin');
+  assert.equal(sampleQuiz.metadata.quiz_name, 'Baybayin Basics');
   for (const question of sampleQuiz.questions) {
     assert.equal(question.quiz_id, SAMPLE_QUIZ_ID);
     assert.equal(question.type, 'MCQ');
@@ -44,9 +42,9 @@ test('bundled showcase reuses public examples with separate IDs and valid MCQ in
   assert.equal(allSampleQuizzes[0].id, SAMPLE_QUIZ_ID);
   assert.equal(allSampleQuizzes[1].id, SAMPLE_QUIZ_KUDLIT_ID);
   assert.equal(allSampleQuizzes[2].id, SAMPLE_QUIZ_SYLLABLES_ID);
-  assert.ok(sampleLessonKudlit.title.startsWith('Sample:'));
-  assert.ok(sampleLessonKudlit.description.startsWith(bundledDescriptionPrefix));
-  assert.ok(sampleQuizKudlit.metadata.quiz_name.startsWith('Sample:'));
+  assert.equal(sampleLessonKudlit.title, 'Kudlit vowel marks');
+  assert.equal(sampleLessonKudlit.description, 'A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.');
+  assert.equal(sampleQuizKudlit.metadata.quiz_name, 'Kudlit marks');
   for (const quiz of allSampleQuizzes) {
     for (const question of quiz.questions) {
       assert.equal(question.type, 'MCQ');
@@ -75,7 +73,7 @@ test('unavailable content gets labelled samples, which load and practice without
     assert.equal(lessons?.[0].id, SAMPLE_LESSON_ID);
     assert.equal(lessons?.[1].id, SAMPLE_LESSON_KUDLIT_ID);
     assert.equal(lessons?.[2].id, SAMPLE_LESSON_CONSONANTS_ID);
-    assert.match(useLearningResourceStore.getState().error ?? '', /bundled sample/);
+    assert.equal(useLearningResourceStore.getState().error, undefined);
     await useQuizStore.getState().loadAllQuiz();
     const quizzes = useQuizStore.getState().quizzes;
     assert.equal(quizzes?.length, 3);

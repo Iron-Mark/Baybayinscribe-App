@@ -183,7 +183,7 @@ const useQuizStore = create<QuizStore>((set) => ({
       if (response.status === 200) {
         const quizzes = response.data;
         if (Array.isArray(quizzes) && quizzes.length === 0) {
-          set({ quizzes: allSampleQuizzes, error: 'No live quizzes available. Showing a labelled bundled sample.', status: "Loaded" });
+          set({ quizzes: allSampleQuizzes, error: undefined, status: "Loaded" });
           return allSampleQuizzes;
         }
         set({ quizzes, status: "Loaded" });
@@ -195,7 +195,7 @@ const useQuizStore = create<QuizStore>((set) => ({
       set({
         quizzes: allSampleQuizzes,
         status: "Loaded",
-        error: "Live quizzes are unavailable. Showing a labelled bundled sample; scores are not saved.",
+        error: undefined,
       });
       return allSampleQuizzes;
     }

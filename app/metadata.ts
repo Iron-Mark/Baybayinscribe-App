@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 export const siteConfig = {
   name: "BaybayInscribe",
   description:
-    "Guest showcase for learning Baybayin. Bundled sample lesson and quiz, plus on-device transliteration. Practice is not saved to an account.",
+    "BaybayInscribe teaches Baybayin with lessons, quizzes, transliteration, scanning, and on-device character recognition.",
   themeColor: "#4F68B1",
 };
 

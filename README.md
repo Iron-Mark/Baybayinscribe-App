@@ -1,18 +1,12 @@
-# BaybayinScribe Client
+# BaybayInscribe
 
 [![Verification](https://img.shields.io/badge/verification-local_only-lightgrey)](docs/security-maintenance.md)
 [![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/UMak-Gilas-Tech/baybayinscribe-client/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-BaybayinScribe is an application for working with the ancient Philippine script called Baybayin. This client application provides a user-friendly interface for interacting with Baybayin.
+BaybayInscribe is the app for learning and translating Baybayin. Lessons, quizzes, transliteration, scanning, and on-device character recognition are in the app. Practice in a visit stays on this device.
 
-This revival fork keeps the legacy app usable as a guest showcase. If the original
-content service is unavailable, clearly labelled bundled samples demonstrate a
-lesson and quiz without creating accounts or saving scores. They are not a
-recovery of the original course database. See [guest mode](docs/guest-mode.md)
-for scope, verification and the separate production migration/provider gates.
-
-[View Showcase](https://baybayinscribe.vercel.app) · [Report Bug](https://github.com/Iron-Mark/baybayinscribe-client-showcase/issues) · [Original Project](https://github.com/UMak-Gilas-Tech/baybayinscribe-client)
+[View the app](https://baybayinscribe.vercel.app) · [Report Bug](https://github.com/Iron-Mark/baybayinscribe-client-showcase/issues) · [Original Project](https://github.com/UMak-Gilas-Tech/baybayinscribe-client)
 
 ## Table of Contents
 
@@ -54,7 +48,7 @@ BaybayinScribe is dedicated to preserving and promoting the ancient Filipino wri
 - Cross-platform support (Web and Mobile)
 - Push notifications for practice reminders (Android)
 - Offline capability for learning on the go
-- [Guest showcase mode](docs/guest-mode.md) for public learning and local practice without login; account saves and live AI remain protected.
+- [Public app mode](docs/guest-mode.md) for lessons and local practice without login; account saves and live AI remain protected.
 
 ### Built With
 

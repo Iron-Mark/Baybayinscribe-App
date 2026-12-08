@@ -94,7 +94,7 @@ export default function QuizPage() {
 
           <div className="flex flex-col gap-2 text-sm text-blue-300 sm:flex-row sm:justify-between">
             <div>
-              <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'Bundled sample' : 'Butty AI'}
+              <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'BaybayInscribe' : 'Butty AI'}
             </div>
             <div>
               <span className="font-medium text-blue-200">Created:</span>{" "}

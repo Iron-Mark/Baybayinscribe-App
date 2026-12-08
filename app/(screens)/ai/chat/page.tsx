@@ -44,7 +44,7 @@ const ChatPageHeader = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="truncate text-base font-semibold text-blue-200">Chat</h1>
         <p className="truncate text-sm text-blue-300">
-          This demo keeps live replies off.
+          This is the chat screen. Live replies stay off until you sign in.
         </p>
       </div>
     </div>
@@ -199,7 +199,7 @@ const ChatPageChatBody = ({
           <div className="flex max-w-sm flex-col gap-2">
             <p className="text-xl font-semibold text-blue-200">Butty</p>
             <p className="text-sm leading-relaxed text-blue-300">
-              This is the chat screen. Live replies stay off in this demo.
+              This is the chat screen. Live replies stay off until you sign in.
             </p>
           </div>
           <Button variant="blue" className="max-w-xs whitespace-normal" asChild>

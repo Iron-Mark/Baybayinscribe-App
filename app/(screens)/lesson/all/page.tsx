@@ -63,7 +63,7 @@ export default function AllLessonsPage() {
   const countLabel =
     status === "Loaded"
       ? `${filteredLessons.length} ${filteredLessons.length === 1 ? "lesson" : "lessons"}`
-      : "Bundled samples for this visit.";
+      : "Loading lessons.";
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-8">

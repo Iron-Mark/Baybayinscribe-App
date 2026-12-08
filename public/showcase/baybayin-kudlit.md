@@ -2,7 +2,7 @@
 
 A **kudlit** changes the vowel that is already inside a consonant. It is a mark, not a new letter.
 
-This is a bundled practice lesson. Completing it is not saved to an account.
+Completing this lesson stays in this visit.
 
 ## One character, three readings
 

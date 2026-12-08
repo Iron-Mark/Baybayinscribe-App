@@ -135,7 +135,7 @@ export default function ViewModule() {
             size="lg"
             className="relative overflow-hidden"
           >
-            {lessonContext.isGuest ? 'Complete Module (guest)' : 'Complete Module'}
+            Complete Module
           </Button>
         </div>
         <Dialog open={showCongrats} onOpenChange={setShowCongrats}>
@@ -145,7 +145,7 @@ export default function ViewModule() {
             </DialogHeader>
             <div className="py-2">
               You have completed this module. Great job!
-              {lessonContext.isGuest && <p>Guest practice only — this is not saved to an account.</p>}
+              {lessonContext.isGuest && <p>This completion stays in this visit.</p>}
             </div>
             <DialogFooter>
               <Button onClick={() => setShowCongrats(false)}>
