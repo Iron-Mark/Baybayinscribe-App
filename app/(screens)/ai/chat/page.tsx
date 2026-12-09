@@ -144,31 +144,98 @@ const ChatBubble = (props: ChatBubbleProps) => {
   );
 };
 
-// Loading placeholder with bouncing dots
-const LoadingBubble = () => (
-  <div className="w-full h-auto flex flex-row items-start justify-start px-3 sm:px-4 lg:px-6">
-    <div className="flex w-full max-w-[85%] items-center gap-2 rounded-md border border-blue-400 bg-neutral-white p-3 sm:max-w-[60%] sm:p-4 md:max-w-[50%]">
-      <span className="flex space-x-1">
-        <span className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce" />
-        <span
-          className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
-          style={{ animationDelay: "0.15s" }}
-        />
-        <span
-          className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
-          style={{ animationDelay: "0.3s" }}
-        />
-      </span>
+const WAITING_TIPS = [
+  "A consonant already includes a vowel, so ba is one character and bata is ᜊᜆ.",
+  "With no kudlit, the vowel stays a. ᜊ is ba.",
+  "A kudlit above changes that vowel to i or e.",
+  "A kudlit below changes that vowel to u or o.",
+  "E is read on ᜁ, the same character as i. O is read on ᜂ, the same character as u.",
+  "Nga is one character, ᜅ.",
+  "Do not write ᜀ inside a syllable. Bata is ᜊᜆ.",
+  "ᜇ is da. The later ra is ᜍ.",
+  "The krus-kudlit drops a vowel. It is a later mark, and these lessons do not use it.",
+  "This chat answers questions about Baybayin characters, kudlit, and how a word is written.",
+  "Each character stands for a syllable, not one Latin letter.",
+  "The vowel characters are ᜀ, ᜁ, and ᜂ.",
+  "ᜆ is ta, not the letter t.",
+  "ᜊᜒ is bi or be. The kudlit sits above.",
+  "ᜊᜓ is bu or bo. The kudlit sits below.",
+  "The word chooses between i and e, and between u and o.",
+  "ᜋᜆ is mata: ma, then ta.",
+  "ᜊᜒᜎᜒ is bili: bi, then li.",
+  "ᜊᜓᜎ is bula. The same characters can also be read bola.",
+  "ᜀᜅ reads anga, not ang.",
+  "A kudlit is a mark, not a new letter.",
+  "A kudlit changes the vowel already inside the consonant.",
+  "ᜐᜋ is sama: sa, then ma.",
+  "Nga is ᜅ. It is not na followed by ga.",
+  "These lessons teach Tagalog Baybayin. Hanunoo, Buhid, and Tagbanwa are separate scripts.",
+  "The 1593 Doctrina prints ᜇ and has no separate ra.",
+  "ka is ᜃ, ga is ᜄ, and na is ᜈ.",
+  "pa is ᜉ, ma is ᜋ, and ya is ᜌ.",
+  "la is ᜎ, wa is ᜏ, and sa is ᜐ.",
+  "ᜀ is a. ᜁ is i. ᜂ is u.",
+  "ᜊᜆ is bata, the word for child.",
+  "ᜋᜆ is mata, the word for eye.",
+  "ᜊᜒᜎᜒ is bili, to buy.",
+  "ᜊᜓᜎ is bula, foam. It can also be read bola.",
+  "ᜐᜋ is sama, to accompany.",
+  "Sama is two characters, ᜐᜋ. Do not spell it as s, a, m, a.",
+  "These characters cannot cancel a vowel.",
+  "ᜀ, ᜁ, and ᜂ can stand alone.",
+  "ᜃᜒ is ki or ke. The kudlit sits above.",
+  "ᜄᜓ is gu or go. The kudlit sits below.",
+];
+
+const LoadingBubble = () => {
+  const [index, setIndex] = useState(
+    () => Math.floor(Math.random() * WAITING_TIPS.length)
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % WAITING_TIPS.length);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex w-full items-start justify-start px-3 sm:px-4 lg:px-6">
+      <div className="flex w-full max-w-[85%] flex-col gap-2 rounded-md border border-blue-400 bg-neutral-white p-3 sm:max-w-md sm:p-4">
+        <span className="flex space-x-1" aria-hidden="true">
+          <span className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce" />
+          <span
+            className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
+            style={{ animationDelay: "0.15s" }}
+          />
+          <span
+            className="block size-2 rounded-full bg-blue-300 motion-safe:animate-bounce"
+            style={{ animationDelay: "0.3s" }}
+          />
+        </span>
+        <p className="text-xs font-medium text-blue-300">While you wait</p>
+        <p
+          className="script text-sm leading-relaxed text-blue-200"
+          data-waiting-tip=""
+          aria-live="polite"
+        >
+          {WAITING_TIPS[index]}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ChatPageChatBody = ({
   messages,
   animating,
+  waiting,
 }: {
   messages: { text: string; isUser: boolean }[];
   animating: boolean;
+  waiting: boolean;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -177,7 +244,7 @@ const ChatPageChatBody = ({
       top: scrollRef.current.scrollHeight,
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [messages, animating]);
+  }, [messages, animating, waiting]);
 
   return (
     <div
@@ -207,7 +274,7 @@ const ChatPageChatBody = ({
           </Button>
         </div>
       )}
-      {animating && <LoadingBubble />}
+      {waiting && <LoadingBubble />}
     </div>
   );
 };
@@ -317,7 +384,11 @@ const ChatPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ChatPageHeader />
-      <ChatPageChatBody messages={messages} animating={animating} />
+      <ChatPageChatBody
+        messages={messages}
+        animating={animating}
+        waiting={status === "Loading"}
+      />
       <ChatPageInput
         input={input}
         setInput={setInput}
