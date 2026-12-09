@@ -34,28 +34,43 @@ function TransliterationContent() {
   const params = useSearchParams();
   const latinRef = useRef(latinText);
   const baybayinRef = useRef(baybayinText);
+  const langRef = useRef(latinLang);
+  const orderRef = useRef(switchOrder);
+  const appliedLanguage = useRef(false);
   latinRef.current = latinText;
   baybayinRef.current = baybayinText;
+  langRef.current = latinLang;
+  orderRef.current = switchOrder;
 
   useEffect(() => {
-    if (params.get("s")) {
-      setLatinText(params.get("s") || "");
+    const incoming = params.get("s")?.trim() || "";
+    if (!incoming) return;
+    setNotice("");
+    setGloss("");
+    setLoading(false);
+    setLatinText(incoming);
+    if (langRef.current !== "english" && !orderRef.current) {
+      setBaybayinText(baybayifyWord(incoming));
     }
   }, [params]);
 
   useEffect(() => {
+    if (!appliedLanguage.current) {
+      appliedLanguage.current = true;
+      return;
+    }
     if (latinLang !== "filipino") return;
     setNotice("");
     setGloss("");
     setLoading(false);
-    if (switchOrder) {
-      setLatinText(baybayinText ? baybayinToLatin(baybayinText) : "");
+    const script = baybayinRef.current.trim();
+    if (script) {
+      setLatinText(baybayinToLatin(script));
       return;
     }
-    setBaybayinText(latinText ? baybayifyWord(latinText) : "");
-    // Language changes rebuild the local script. Typing stays in the handlers.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latinLang, switchOrder]);
+    setLatinText("");
+    setBaybayinText("");
+  }, [latinLang]);
 
   useEffect(() => {
     if (latinLang !== "english" || switchOrder) return;
@@ -106,12 +121,16 @@ function TransliterationContent() {
       return;
     }
     const source = baybayinToLatin(encoded);
-    if (!source.trim()) return;
+    if (!source.trim()) {
+      setLoading(false);
+      return;
+    }
     setGloss("");
     let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);
       setNotice("");
+      setLatinText("");
       try {
         const result = await translateForScript(source, "tl-en");
         if (cancelled || baybayinRef.current.trim() !== encoded) return;

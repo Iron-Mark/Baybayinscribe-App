@@ -230,11 +230,9 @@ const LoadingBubble = () => {
 
 const ChatPageChatBody = ({
   messages,
-  animating,
   waiting,
 }: {
   messages: { text: string; isUser: boolean }[];
-  animating: boolean;
   waiting: boolean;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -244,7 +242,7 @@ const ChatPageChatBody = ({
       top: scrollRef.current.scrollHeight,
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [messages, animating, waiting]);
+  }, [messages, waiting]);
 
   return (
     <div
@@ -254,7 +252,7 @@ const ChatPageChatBody = ({
       {messages.map((m, i) => (
         <ChatBubble key={i} text={m.text} isUser={m.isUser} />
       ))}
-      {messages.length === 0 && !animating && (
+      {messages.length === 0 && !waiting && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
           <Image
             src="/images/ButtyWave.webp"
@@ -328,72 +326,41 @@ const ChatPage = () => {
     []
   );
   const [input, setInput] = useState("");
-  const [animating, setAnimating] = useState(false);
+  const [sending, setSending] = useState(false);
+  const pendingReply = useRef(false);
 
   const handleSend = async () => {
     const text = input.trim();
-    if (!text) return;
+    if (!text || sending) return;
     setInput("");
     setMessages((m) => [...m, { text, isUser: true }]);
-    setAnimating(true);
+    pendingReply.current = true;
+    setSending(true);
     await sendPrompt(text);
   };
 
   useEffect(() => {
-    if (status === "Loaded") {
-      const words = response
-        .split(" ")
-        .filter((w) => w.trim() !== "" && w !== "undefined");
-      if (words.length === 0) {
-        setAnimating(false);
-        return;
-      }
-
-      let idx = 1;
-      setMessages((m) => [...m, { text: words[0], isUser: false }]);
-      if (words.length === 1) {
-        setAnimating(false);
-        return;
-      }
-
-      const iv = setInterval(() => {
-        if (idx >= words.length) {
-          clearInterval(iv);
-          setAnimating(false);
-          return;
-        }
-        const word = words[idx];
-        idx += 1;
-        setMessages((m) => {
-          const prev = m.slice(0, -1);
-          const last = m[m.length - 1];
-          return [...prev, { ...last, text: last.text + " " + word }];
-        });
-      }, 80);
-      return () => clearInterval(iv);
-    }
-    if (status === "Error") {
-      setAnimating(false);
-      setMessages((m) => [
-        ...m,
-        { text: publicChatError(error), isUser: false },
-      ]);
-    }
+    if (!pendingReply.current) return;
+    if (status !== "Loaded" && status !== "Error") return;
+    pendingReply.current = false;
+    setSending(false);
+    const text =
+      status === "Loaded" ? response.trim() : publicChatError(error);
+    if (!text) return;
+    setMessages((m) => [...m, { text, isUser: false }]);
   }, [status, response, error]);
+
+  const waiting = sending;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ChatPageHeader />
-      <ChatPageChatBody
-        messages={messages}
-        animating={animating}
-        waiting={status === "Loading"}
-      />
+      <ChatPageChatBody messages={messages} waiting={waiting} />
       <ChatPageInput
         input={input}
         setInput={setInput}
         onSend={handleSend}
-        disabled={animating || status === "Loading"}
+        disabled={waiting}
       />
     </div>
   );
