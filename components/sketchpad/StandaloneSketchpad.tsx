@@ -35,6 +35,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
   const [openGuide, setOpenGuide] = useState(false);
   const [showResultDrawer, setShowResultDrawer] = useState(false);
   const [showNoDetectionDialog, setShowNoDetectionDialog] = useState(false);
+  const [pendingAnalysis, setPendingAnalysis] = useState(false);
   const widthDragRef = useRef<{ startY: number; startWidth: number; dot: HTMLDivElement | null } | null>(
     null
   );
@@ -132,12 +133,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo]);
 
-  // inference result watcher
   useEffect(() => {
-    if (inference.localInferenceResult?.length) {
-      setShowResultDrawer(true); // open drawer when results are available
-    }
-  }, [inference.localInferenceResult]);
+    if (!pendingAnalysis || inference.isInferring || !inference.localInferenceResult) return;
+    setPendingAnalysis(false);
+    if (inference.localInferenceResult.length > 0) setShowResultDrawer(true);
+    else setShowNoDetectionDialog(true);
+  }, [pendingAnalysis, inference.isInferring, inference.localInferenceResult]);
 
   const handleWidthMouseMove = (e: MouseEvent) => {
     if (!widthDragRef.current) return;
@@ -223,17 +224,10 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
 
   // add submit handler
   const handleSubmit = () => {
-    inference.inferLocal(undefined, canvasRef.current!, false, true);
-    // After inference result updates, check if no detection and user has selected characters
-    setTimeout(() => {
-      if (
-        sketchpadContext.selectedCharacters.length > 0 &&
-        (!inference.localInferenceResult ||
-          inference.localInferenceResult.length === 0)
-      ) {
-        setShowNoDetectionDialog(true);
-      }
-    }, 300); // delay to allow inference result to update
+    if (!canvasRef.current) return;
+    setPendingAnalysis(true);
+    inference.clearResults();
+    inference.inferLocal(undefined, canvasRef.current, false, true);
   };
 
   // Touch event handlers for mobile

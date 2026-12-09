@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { SectionNavigation } from "./Home.Sect.Navigation";
 import { SkeletonCard } from "./cards/SkeletonCard";
 import { NoContentCard } from "./cards/NoContentCard";
-import { HomeCard } from "./cards/HomeCard";
 
 interface ContentSectionProps<
   T extends { id?: string; metadata?: { quiz_id: string } }
@@ -56,18 +55,6 @@ export function ContentSection<
                       Math.random().toString();
                     return <div key={key}>{renderItem(item)}</div>;
                   })}
-                  {items.length <= 4 && ( // 4 is the number of cards in the row
-                    <article className="w-full sm:min-w-[300px] sm:max-w-[300px] flex-shrink-0 h-full">
-                      <HomeCard
-                        title="More coming soon!"
-                        description="We're working on new lessons and quizzes to help you learn Baybayin better. Check back soon!"
-                        href="#"
-                        isComingSoon={true}
-                        buttonText="Coming Soon"
-                        className="opacity-80"
-                      />
-                    </article>
-                  )}
                 </>
               ) : (
                 <NoContentCard

@@ -5,6 +5,7 @@ import { useLearningResourceStore } from "@/app/store/store.lr";
 import { authClient } from "@/app/lib/auth-client";
 import type { LessonDetails } from "@/types/type.lessons";
 import { isSampleContent } from '@/lib/showcase-content';
+import { readFinishedModules, rememberFinishedModule } from '@/lib/device-progress';
 
 type LessonContextType = {
   lesson: LessonDetails | undefined;
@@ -29,6 +30,8 @@ export const LessonProvider: React.FC<{
   const [isGuest, setIsGuest] = useState(true);
   const [sessionReady, setSessionReady] = useState(false);
   const [guestFinished, setGuestFinished] = useState<string[]>([]);
+
+  useEffect(() => { setGuestFinished(readFinishedModules()); }, []);
 
   // The /lesson layout persists when navigating from the list to a lesson.
   useEffect(() => { setCurrentLessonId(lessonId); }, [lessonId]);
@@ -59,7 +62,7 @@ export const LessonProvider: React.FC<{
           ...module, is_finished: guestFinished.includes(module.id),
         })) } : lesson,
         status: sessionReady ? status : 'Loading', error: error || null, setLessonId, isGuest,
-        completeGuestModule: (id) => setGuestFinished((finished) => finished.includes(id) ? finished : [...finished, id]),
+        completeGuestModule: (id) => setGuestFinished(rememberFinishedModule(id)),
       }}
     >
       {children}

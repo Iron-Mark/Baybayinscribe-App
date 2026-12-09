@@ -20,8 +20,8 @@ export const SAMPLE_PREVIEW_KUDLIT_QUIZ = '/showcase/previews/kudlit-quiz.svg';
 export const SAMPLE_PREVIEW_SYLLABLES = '/showcase/previews/syllables.svg';
 
 const date = new Date('2024-01-01T00:00:00.000Z');
-const bundledQuizDescription = 'Scores stay in this visit.';
-const bundledModuleDescription = 'Completion stays in this visit.';
+const bundledQuizDescription = 'Scores stay on this device.';
+const bundledModuleDescription = 'Progress stays on this device.';
 
 export const sampleLesson = {
   ...mockLessons[0],

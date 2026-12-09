@@ -2,7 +2,7 @@
 
 Each character below is a syllable with the vowel **a**. A kudlit changes that vowel. **nga** is one character, not na followed by ga.
 
-Completing this lesson stays in this visit.
+Progress on this lesson stays on this device.
 
 ## Inherent a
 

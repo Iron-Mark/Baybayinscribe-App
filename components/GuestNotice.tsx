@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, Languages, LogIn, Pencil, ScanLine } from "lucide-react";
+import { Info, Languages, Pencil, ScanLine } from "lucide-react";
 import { authClient } from "@/app/lib/auth-client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export default function GuestNotice() {
         <Info />
         <AlertTitle className="text-blue-200">BaybayInscribe</AlertTitle>
         <AlertDescription className="text-blue-200">
-          Lessons, quizzes, and the practice tools work without an account. Results stay in this visit. Live chat needs a sign-in.
+          Lessons, quizzes, transliteration, scanning, and sketching are ready. Progress stays on this device.
         </AlertDescription>
         <div className="col-start-2 flex flex-wrap gap-2 pt-2">
           {tools
@@ -49,12 +49,6 @@ export default function GuestNotice() {
                 </Button>
               );
             })}
-          <Button asChild size="sm" className="focus-visible:ring-offset-blue-800">
-            <Link href="/auth/login">
-              <LogIn />
-              Sign in
-            </Link>
-          </Button>
         </div>
       </Alert>
     </aside>

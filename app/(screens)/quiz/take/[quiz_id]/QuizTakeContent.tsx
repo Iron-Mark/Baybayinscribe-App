@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import useQuizStore from "@/app/store/store.quiz";
 import { authClient } from "@/app/lib/auth-client";
 import { isSampleContent } from '@/lib/showcase-content';
+import { rememberQuizAttempt } from '@/lib/device-progress';
 
 export const SubmitButton = () => {
   const { onSubmit } = useQuizTakeContext();
@@ -115,6 +116,18 @@ export const QuizTakeContent = () => {
     quizContext.quiz &&
     (quizContext.progress >= quizContext.quiz.questions.length ||
       quizContext.health === 0);
+  const savedDeviceAttempt = useRef(false);
+
+  useEffect(() => {
+    const quiz = quizContext.quiz;
+    if (!quiz || !isQuizDone || savedDeviceAttempt.current) return;
+    if (!isSampleContent(quiz.metadata.quiz_id)) return;
+    const finishedByProgress = quizContext.progress >= quiz.questions.length;
+    if (finishedByProgress && quizContext.answerHistory.length < quiz.questions.length) return;
+    savedDeviceAttempt.current = true;
+    const correct = quizContext.answerHistory.filter((answer) => answer.is_correct).length;
+    rememberQuizAttempt(quiz.metadata.quiz_id, correct, quiz.questions.length);
+  }, [isQuizDone, quizContext.quiz, quizContext.answerHistory, quizContext.progress]);
 
   // Check if current question is a sketch question
   const isSketchQuestion =

@@ -67,6 +67,51 @@ export interface InferenceState {
 
 let localModelInitialization: Promise<void> | undefined;
 
+function sketchInputCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+  const size = 640;
+  const out = document.createElement('canvas');
+  out.width = size;
+  out.height = size;
+  const outCtx = out.getContext('2d');
+  const sourceCtx = source.getContext('2d');
+  if (!outCtx) return source;
+  outCtx.fillStyle = '#ffffff';
+  outCtx.fillRect(0, 0, size, size);
+  if (!sourceCtx || source.width < 1 || source.height < 1) return out;
+
+  const { data, width, height } = sourceCtx.getImageData(0, 0, source.width, source.height);
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+      const alpha = data[index + 3];
+      const ink = data[index] < 245 || data[index + 1] < 245 || data[index + 2] < 245;
+      if (alpha > 20 && ink) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX) return out;
+
+  const pad = 12;
+  const sx = Math.max(0, minX - pad);
+  const sy = Math.max(0, minY - pad);
+  const sw = Math.min(width - sx, maxX - minX + 1 + pad * 2);
+  const sh = Math.min(height - sy, maxY - minY + 1 + pad * 2);
+  const margin = size * 0.14;
+  const scale = Math.min((size - margin * 2) / sw, (size - margin * 2) / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  outCtx.drawImage(source, sx, sy, sw, sh, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  return out;
+}
+
 export const useInferenceStore = create<InferenceState>()((set, get) => ({
   status: InferenceStatus.IDLE,
   modelWorkerId: undefined,
@@ -112,21 +157,7 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
           throw new Error("Cannot get canvas context");
         }
         
-        // Create a temporary canvas with white background
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = canvas.width;
-        tempCanvas.height = canvas.height;
-        const tempCtx = tempCanvas.getContext('2d');
-        if (!tempCtx) {
-          throw new Error("Cannot get temp canvas context");
-        }
-        
-        // Fill with white background
-        tempCtx.fillStyle = 'white';
-        tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-        
-        // Draw the original canvas content
-        tempCtx.drawImage(canvas, 0, 0);
+        const tempCanvas = sketchInputCanvas(canvas);
         
         input = tf.tidy(() => {
           return tf.browser
@@ -223,7 +254,7 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
 
     } catch (err) {
       console.error("Inference error:", err);
-      set({ status: InferenceStatus.ERROR });
+      set({ status: InferenceStatus.ERROR, localInferenceResult: [] });
     } finally {
       input?.dispose();
       if (Array.isArray(output)) output.forEach((tensor) => tensor.dispose());

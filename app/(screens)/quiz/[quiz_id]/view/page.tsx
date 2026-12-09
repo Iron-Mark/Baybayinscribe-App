@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, Clock, Heart, ListChecks } from "lucide-react";
 import { authClient } from "@/app/lib/auth-client";
 import { isSampleContent } from '@/lib/showcase-content';
+import { readQuizAttempts } from '@/lib/device-progress';
 
 export default function QuizPage() {
   const [mounted, setMounted] = useState(false);
@@ -37,8 +38,9 @@ export default function QuizPage() {
     if (sessionLoading) return;
     setMounted(true);
     loadQuizDetails(quizId);
-    if (userId) loadQuizAnswerHistory(quizId, userId);
-    else useQuizStore.setState({ answerHistory: undefined });
+    if (isSampleContent(quizId) || !userId) {
+      useQuizStore.setState({ answerHistory: readQuizAttempts(quizId) });
+    } else loadQuizAnswerHistory(quizId, userId);
   }, [quizId, userId, sessionLoading, loadQuizDetails, loadQuizAnswerHistory]);
 
   if (sessionLoading || !mounted) return null;
@@ -191,7 +193,7 @@ export default function QuizPage() {
           </div>
           ) : (
             <p className="text-sm text-blue-300">
-              Scores stay in this visit and are not saved.
+              Scores from this device show up here after you finish a quiz.
             </p>
           )}
           <div className="w-full flex flex-col items-center justify-center gap-2 py-4">

@@ -145,7 +145,7 @@ export default function ViewModule() {
             </DialogHeader>
             <div className="py-2">
               You have completed this module. Great job!
-              {lessonContext.isGuest && <p>This completion stays in this visit.</p>}
+              {lessonContext.isGuest && <p>This progress stays on this device.</p>}
             </div>
             <DialogFooter>
               <Button onClick={() => setShowCongrats(false)}>

@@ -44,7 +44,7 @@ const ChatPageHeader = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="truncate text-base font-semibold text-blue-200">Chat</h1>
         <p className="truncate text-sm text-blue-300">
-          This is the chat screen. Live replies stay off until you sign in.
+          This is the chat screen.
         </p>
       </div>
     </div>
@@ -199,7 +199,7 @@ const ChatPageChatBody = ({
           <div className="flex max-w-sm flex-col gap-2">
             <p className="text-xl font-semibold text-blue-200">Butty</p>
             <p className="text-sm leading-relaxed text-blue-300">
-              This is the chat screen. Live replies stay off until you sign in.
+              This is the chat screen.
             </p>
           </div>
           <Button variant="blue" className="max-w-xs whitespace-normal" asChild>
@@ -273,7 +273,7 @@ const ChatPage = () => {
         ...m,
         { text, isUser: true },
         {
-          text: "This is the chat screen. Live replies stay off until you sign in.",
+          text: "This is the chat screen.",
           isUser: false,
         },
       ]);

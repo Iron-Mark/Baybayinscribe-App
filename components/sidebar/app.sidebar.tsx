@@ -10,7 +10,6 @@ import {
   BookOpenText,
   ListTodo,
   UserCog,
-  LogIn,
   Users,
   LogOut,
   ListChecks,
@@ -22,15 +21,10 @@ import { NavMain } from "./nav.main";
 import { NavProjects1, NavProjects } from "./nav.projects";
 import { authClient } from "@/app/lib/auth-client";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarRail,
   useSidebar,
 } from "../ui/sidebar";
@@ -267,16 +261,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
           {!sessionPending && isGuest ? (
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Sign in" size="lg">
-                  <Link href="/auth/login">
-                    <LogIn />
-                    <span className="group-data-[collapsible=icon]:hidden">Sign in</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+            <div className="px-2 py-1.5 text-sm font-semibold text-blue-200 group-data-[collapsible=icon]:sr-only">
+              BaybayInscribe
+            </div>
           ) : !isLoading && userData ? (
             <div className="flex items-center space-x-2 overflow-hidden">
               <div className="flex-shrink-0 ">

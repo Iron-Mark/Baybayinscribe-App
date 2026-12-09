@@ -36,6 +36,12 @@ try {
     });
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: 'Introduction to Baybayin' }).first().waitFor();
+    if (viewport.width >= 768) {
+      await page.getByText('BaybayInscribe', { exact: true }).first().waitFor();
+    }
+    assert.equal(await page.getByRole('link', { name: 'Sign in', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0);
+    assert.equal(await page.getByText('Coming Soon', { exact: true }).count(), 0);
     const sampleLesson = page.locator('a[href="/lesson/sample-baybayin-introduction"]');
     await sampleLesson.first().click();
     await page.waitForURL('**/lesson/sample-baybayin-introduction', { waitUntil: 'commit' });
@@ -46,6 +52,17 @@ try {
     await congrats.getByRole('heading', { name: 'Congratulations!' }).waitFor();
     await congrats.getByRole('button', { name: 'Close', exact: true }).first().click({ force: true });
     await congrats.waitFor({ state: 'hidden' });
+    const finishedModules = await page.evaluate(() => {
+      const raw = localStorage.getItem('baybayinscribe.device-progress');
+      return raw ? JSON.parse(raw).modules : [];
+    });
+    assert.ok(finishedModules.length > 0, 'completing a lesson stores progress on this device');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const modulesAfterReload = await page.evaluate(() => {
+      const raw = localStorage.getItem('baybayinscribe.device-progress');
+      return raw ? JSON.parse(raw).modules : [];
+    });
+    assert.deepEqual(modulesAfterReload, finishedModules, 'lesson progress survives a reload');
     await page.getByRole('link', { name: 'Try the quiz', exact: true }).click();
     const startQuiz = page.getByRole('button', { name: 'Start Quiz', exact: true });
     const vowelQuestion = page.getByText('Which character is the vowel a?');
@@ -62,17 +79,25 @@ try {
     await page.getByRole('button', { name: 'ᜊᜆ', exact: true }).click();
     assert.ok(transitionMs < 10000, 'text-only question transition should not wait for a recognition model');
     await page.getByRole('button', { name: 'Continue', exact: true }).waitFor();
-    await page.getByText('BaybayInscribe', { exact: false }).waitFor();
+    await page.getByText('By: BaybayInscribe').waitFor();
+    await page.waitForFunction(() => {
+      const raw = localStorage.getItem('baybayinscribe.device-progress');
+      const quizzes = raw ? JSON.parse(raw).quizzes : null;
+      const rows = quizzes && quizzes['sample-baybayin-basics'];
+      return Array.isArray(rows) && rows.some((row) => row.score === 3 && row.total === 3);
+    });
     await page.goto(`${baseURL}/transliterator`, { waitUntil: 'domcontentloaded' });
     const latin = page.getByPlaceholder('Type Latin...');
     await latin.fill('bata');
     await page.getByPlaceholder('Ilgy+').waitFor();
     const baybayinValue = await page.getByPlaceholder('Ilgy+').inputValue();
     assert.equal(baybayinValue, 'ᜊᜆ', 'Filipino transliteration stays on device and shows Unicode');
+    await page.goto(`${baseURL}/ai/chat`, { waitUntil: 'domcontentloaded' });
+    await page.getByText('This is the chat screen.').first().waitFor();
+    assert.equal(await page.getByText('until you sign in').count(), 0);
     assert.deepEqual(writes, [], 'sample reading/practice must never write account records');
     assert.deepEqual(errors, []);
-    // The shell prefetches the recognition model after idle. The quiz timer above is what
-    // proves a text-only question does not wait for that download.
+    assert.deepEqual(modelRequests, [], 'lesson, quiz, and transliterator pages must not download the recognition model');
     results.push({ viewport, accountWrites: writes.length, pageErrors: errors.length, modelRequests: modelRequests.length, transitionMs, sampleLesson: 'read + completed locally', sampleQuiz: 'three answers + result', transliteration: baybayinValue });
     await context.close();
   }
