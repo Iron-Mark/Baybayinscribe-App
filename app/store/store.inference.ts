@@ -1,12 +1,12 @@
 "use client"
 
-import * as tf from "@tensorflow/tfjs";
 import { create } from "zustand";
-import { LABELS } from "@/constants";
 
 import { InferenceResult } from "@/types/type.inference";
-import "@tensorflow/tfjs-backend-webgl"
-import { InferenceEngine, CVImage } from "inferencejs";
+import { InferenceStatus } from "@/lib/recognition-runtime";
+import { inferRecognition, initRecognition, terminateRecognition } from "@/lib/recognition-worker-client";
+
+export { InferenceStatus };
 
 interface WorkerPrediction {
   color: string;
@@ -30,19 +30,11 @@ function isWorkerPredictions(value: unknown): value is WorkerPrediction[] {
   });
 }
 
-export enum InferenceStatus {
-  IDLE,
-  LOADING,
-  WARMING_UP,
-  READY,
-  ERROR,
-}
-
 export interface InferenceState {
   status: InferenceStatus;
   modelWorkerId: string | undefined;
-  inferEngine: InferenceEngine | undefined;
-  localModel: tf.GraphModel | undefined;
+  inferEngine: import("inferencejs").InferenceEngine | undefined;
+  localModel: { dispose: () => void } | undefined;
   localInferenceResult: InferenceResult[] | undefined;
   isInferring: boolean;
   init: () => void;
@@ -112,6 +104,29 @@ function sketchInputCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
   return out;
 }
 
+function frameFrom(source: CanvasImageSource): ImageData | undefined {
+  const media = source as HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
+  const width = "videoWidth" in media && media.videoWidth
+    ? media.videoWidth
+    : "naturalWidth" in media && media.naturalWidth
+      ? media.naturalWidth
+      : media.width;
+  const height = "videoHeight" in media && media.videoHeight
+    ? media.videoHeight
+    : "naturalHeight" in media && media.naturalHeight
+      ? media.naturalHeight
+      : media.height;
+  if (!width || !height) return undefined;
+  const scale = Math.min(1, 640 / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return undefined;
+  ctx.drawImage(media, 0, 0, canvas.width, canvas.height);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
 export const useInferenceStore = create<InferenceState>()((set, get) => ({
   status: InferenceStatus.IDLE,
   modelWorkerId: undefined,
@@ -122,186 +137,51 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
   
   inferLocal: async (image, canvas, renderToCanvas = false, isSketch = false) => {
     const state = get();
-    
-    // Prevent concurrent inference calls
-    if (state.isInferring) {
-      console.log("Inference already in progress, skipping...");
-      return;
-    }
-    
-    if (!state.localModel) {
+    if (state.isInferring) return;
+    if (state.status !== InferenceStatus.READY) {
       console.error("Model not initialized. Call initLocalModel() first.");
-      return;
-    }
-    
-    if (!state.localModel.inputs[0].shape) {
-      console.error("Model input shape is undefined!");
       return;
     }
 
     set({ isInferring: true });
-    let input: tf.Tensor | undefined;
-    let output: tf.Tensor | tf.Tensor[] | undefined;
-
     try {
-      // Ensure TensorFlow is ready
-      await tf.ready();
-
-      const [modelWidth, modelHeight] = state.localModel.inputs[0].shape.slice(1, 3);
-      console.log("Model input dimensions:", modelWidth, modelHeight);
-
-      if (isSketch) {
-        // For sketches, handle canvas preprocessing
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          throw new Error("Cannot get canvas context");
-        }
-        
-        const tempCanvas = sketchInputCanvas(canvas);
-        
-        input = tf.tidy(() => {
-          return tf.browser
-            .fromPixels(tempCanvas)
-            .resizeBilinear([modelWidth, modelHeight])
-            .mean(2) // Convert to grayscale
-            .expandDims(2) // Add channel dimension back
-            .tile([1, 1, 3]) // Convert back to 3 channels
-            .div(255.0)
-            .expandDims(0);
-        });
-      } else {
-        input = tf.tidy(() => {
-          return tf.browser
-            .fromPixels(image ? image : canvas)
-            .resizeBilinear([modelWidth, modelHeight])
-            .div(255.0)
-            .expandDims(0);
-        });
-      }
-
-      console.log("Input tensor shape:", input.shape);
-      
-      // Execute model
-      output = await state.localModel.executeAsync(input);
-      const resultTensor = Array.isArray(output) ? output[0] : output;
-      if (!resultTensor) throw new Error("Model returned no output tensor");
-      
-      console.log("Raw model output shape:", resultTensor.shape);
-      
-      // Get the data and dispose the result tensor immediately after
-      const inferenceData: number[][][] = await resultTensor.data().then(data => {
-        const shape = resultTensor.shape;
-        const result = Array.from(data);
-        // Reshape the flat array based on the tensor shape
-        const reshaped: number[][][] = [];
-        const batchSize = shape[0];
-        const numDetections = shape[1];
-        const numClasses = shape[2];
-        if (shape.length !== 3 || batchSize === undefined || batchSize < 1 ||
-            numDetections === undefined || numClasses === undefined || numClasses < 6 ||
-            result.length !== batchSize * numDetections * numClasses) {
-          throw new Error("Expected model output shaped [batch, detections, at least 6 values]");
-        }
-        
-        for (let b = 0; b < batchSize; b++) {
-          const batch = [];
-          for (let d = 0; d < numDetections; d++) {
-            const detection = [];
-            for (let c = 0; c < numClasses; c++) {
-              const index = b * numDetections * numClasses + d * numClasses + c;
-              detection.push(result[index]);
-            }
-            batch.push(detection);
-          }
-          reshaped.push(batch);
-        }
-        return reshaped;
+      const source = isSketch ? sketchInputCanvas(canvas) : (image ?? canvas);
+      const frame = frameFrom(source);
+      if (!frame) return;
+      const filteredResult = await inferRecognition({
+        pixels: frame.data,
+        width: frame.width,
+        height: frame.height,
+        isSketch,
       });
-      
-      console.log("Raw inference result:", inferenceData[0]);
-      
-      // Lower confidence threshold for sketches
-      const confidenceThreshold = isSketch ? 0.3 : 0.5;
-      
-      const filteredResult = inferenceData[0]
-        .filter((item, index) => {
-          console.log(`Detection ${index}: confidence=${item[4]}, class=${item[5]}`);
-          return item[4] > confidenceThreshold;
-        })
-        .map((item) => {
-          const className = LABELS[Math.floor(item[5])] || `Unknown_${Math.floor(item[5])}`;
-          console.log(`Mapped class: ${className} (index: ${Math.floor(item[5])})`);
-
-          return {
-            x: item[0],
-            y: item[1],
-            width: item[2],
-            height: item[3],
-            confidence: item[4],
-            className: className,
-          } as InferenceResult;
-        })
-        .sort((a, b) => {
-          return a.x - b.x;
-        });
-
-      console.log("Filtered results:", filteredResult);
       set({ localInferenceResult: filteredResult });
-
-      if (renderToCanvas) {
-        get().renderToCanvas(filteredResult, canvas);
-      }
-
+      if (renderToCanvas) get().renderToCanvas(filteredResult, canvas);
     } catch (err) {
       console.error("Inference error:", err);
       set({ status: InferenceStatus.ERROR, localInferenceResult: [] });
     } finally {
-      input?.dispose();
-      if (Array.isArray(output)) output.forEach((tensor) => tensor.dispose());
-      else output?.dispose();
       set({ isInferring: false });
     }
   },
-  
+
   initLocalModel: () => {
     if (get().status === InferenceStatus.READY && get().localModel) return Promise.resolve();
     if (localModelInitialization) return localModelInitialization;
     localModelInitialization = (async () => {
-      let model: tf.GraphModel | undefined;
-      set({ status: InferenceStatus.LOADING });
+      get().localModel?.dispose();
+      set({ status: InferenceStatus.LOADING, localModel: undefined });
       try {
-        get().localModel?.dispose();
-        set({ localModel: undefined });
-        await tf.ready();
-        try {
-          await tf.setBackend("webgl");
-          await tf.ready();
-        } catch (webglError) {
-          console.warn("WebGL backend failed, falling back to CPU:", webglError);
-          await tf.setBackend("cpu");
-          await tf.ready();
-        }
-
-        model = await tf.loadGraphModel("/models/model.json");
-        set({ status: InferenceStatus.WARMING_UP });
-        if (model.inputs[0].shape) {
-          const dummy = tf.ones(model.inputs[0].shape);
-          let response: tf.Tensor | tf.Tensor[] | undefined;
-          try {
-            response = await model.executeAsync(dummy);
-          } finally {
-            dummy.dispose();
-            if (Array.isArray(response)) response.forEach(tensor => tensor.dispose());
-            else response?.dispose();
-          }
-        }
-
-        set({ status: InferenceStatus.READY, localModel: model });
+        await initRecognition((phase) => {
+          if (phase === InferenceStatus.WARMING_UP) set({ status: InferenceStatus.WARMING_UP });
+        });
+        set({
+          status: InferenceStatus.READY,
+          localModel: { dispose: terminateRecognition },
+        });
         console.log("Model ready for inference!");
       } catch (error) {
-        model?.dispose();
         console.error("Failed to initialize model:", error);
-        set({ status: InferenceStatus.ERROR });
+        set({ status: InferenceStatus.ERROR, localModel: undefined });
       }
     })().finally(() => { localModelInitialization = undefined; });
     return localModelInitialization;
@@ -325,6 +205,7 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
   },
   init: async () => {
     set({ status: InferenceStatus.LOADING });
+    const { InferenceEngine } = await import("inferencejs");
     const inferEngine = new InferenceEngine();
 
     const modelWorkerId = await inferEngine.startWorker(
@@ -340,6 +221,7 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
       return;
     }
     set({ status: InferenceStatus.LOADING });
+    const { CVImage } = await import("inferencejs");
     const result = await inferEngine.infer(modelWorkerId, new CVImage(image));
     console.log(result);
     set({ status: InferenceStatus.READY });
@@ -352,6 +234,7 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
         return;
       }
       if (!video || !canvas) return;
+      const { CVImage } = await import("inferencejs");
       const img = new CVImage(video);
       const inferEngine = get().inferEngine;
       if (inferEngine) {

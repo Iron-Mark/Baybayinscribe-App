@@ -45,22 +45,37 @@ test('real middleware permits anonymous showcase/model assets but retains privat
   assert.equal(signedIn.checks, 1);
 });
 
+import { resetChatCache } from '../lib/ai/chat-cache';
+import * as chatCache from '../lib/ai/chat-cache';
+import * as chatGuard from '../lib/ai/chat-guard';
+import { resetChatLimits } from '../lib/ai/chat-limit';
+import * as chatLimit from '../lib/ai/chat-limit';
+
 type Actor = { user: { id: string; role: string; banned?: boolean } } | null;
-function loadAI(actor: Actor) {
+type PublicChatReply = { ok: true; text: string } | { ok: false; text: string };
+function loadAI(actor: Actor, sessionError = false) {
   let providerCalls = 0;
   const holder = { exports: {} as {
     generateQuiz: (count: number, topic: string, difficulty: string) => Promise<unknown>;
-    promptGemini: (prompt: string) => Promise<string>;
+    promptGemini: (prompt: string) => Promise<PublicChatReply>;
   } };
   runInNewContext(transformSync(readFileSync('lib/genai.ts', 'utf8'), { loader: 'ts', format: 'cjs' }).code, {
-    module: holder, process: { env: { GOOGLE_GENAI_API_KEY: 'synthetic-only' } }, console: { log() {}, error() {} },
+    module: holder, process: { env: { GOOGLE_GENAI_API_KEY: 'synthetic-only', PANDEV_API_KEY: 'synthetic-pandev-key' } }, console: { log() {}, error() {} },
     require: (name: string) => {
       if (name === 'next/headers') return { headers: async () => new Headers() };
-      if (name === '@/app/lib/auth') return { auth: { api: { getSession: async () => actor } } };
+      if (name === '@/app/lib/auth') return { auth: { api: { getSession: async () => {
+          if (sessionError) throw new Error('DATABASE_URL is required for database access.');
+          return actor;
+        } } } };
       if (name === './ai/rate-limit') return { assertAIRateLimit: () => undefined };
+      if (name === './ai/chat-guard') return chatGuard;
+      if (name === './ai/chat-cache') return chatCache;
+      if (name === './ai/chat-limit') return chatLimit;
       if (name === './ai/provider') return {
         extractJsonText: (raw: string) => raw,
         generateTextWithFallback: async () => { providerCalls++; return '{"quiz":{}}'; },
+        generateWithPanDev: async () => { providerCalls++; return '||kudlit||'; },
+        isTransientAIError: (error: { name?: string }) => error?.name === 'TimeoutError' || error?.name === 'AbortError',
       };
       throw new Error(`Unexpected AI dependency ${name}`);
     },
@@ -68,17 +83,38 @@ function loadAI(actor: Actor) {
   return { api: holder.exports, providerCalls: () => providerCalls };
 }
 
-test('direct AI server actions deny guest/banned calls before touching a paid provider', async () => {
-  for (const actor of [null, { user: { id: 'banned', role: 'admin', banned: true } }]) {
-    const loaded = loadAI(actor);
-    await assert.rejects(loaded.api.promptGemini('synthetic'), /Sign in/);
-    await assert.rejects(loaded.api.generateQuiz(1, 'synthetic', 'Easy'), /Administrator/);
-    assert.equal(loaded.providerCalls(), 0);
-  }
+test('public chat can ask about Baybayin without a session, and still blocks abuse before PanDev', async () => {
+  resetChatCache();
+  resetChatLimits();
+  const guest = loadAI(null);
+  const weather = await guest.api.promptGemini('what is the weather in manila');
+  assert.equal(weather.ok, false);
+  if (!weather.ok) assert.match(weather.text, /Ask a Baybayin question/);
+  await assert.rejects(guest.api.generateQuiz(1, 'synthetic', 'Easy'), /Administrator/);
+  assert.equal(guest.providerCalls(), 0);
+  const kudlit = await guest.api.promptGemini('kudlit');
+  assert.equal(kudlit.ok, true);
+  if (kudlit.ok) assert.equal(kudlit.text, '||kudlit||');
+  assert.equal(guest.providerCalls(), 1);
+  const offline = loadAI(null, true);
+  const sulat = await offline.api.promptGemini('sulat');
+  assert.equal(sulat.ok, true);
+  if (sulat.ok) assert.equal(sulat.text, '||kudlit||');
+  assert.equal(offline.providerCalls(), 1);
+
+  const banned = loadAI({ user: { id: 'banned', role: 'admin', banned: true } });
+  const bannedReply = await banned.api.promptGemini('kudlit');
+  assert.equal(bannedReply.ok, false);
+  if (!bannedReply.ok) assert.match(bannedReply.text, /Sign in/);
+  await assert.rejects(banned.api.generateQuiz(1, 'synthetic', 'Easy'), /Administrator/);
+  assert.equal(banned.providerCalls(), 0);
+
   const learner = loadAI({ user: { id: 'learner', role: 'user' } });
   await assert.rejects(learner.api.generateQuiz(1, 'synthetic', 'Easy'), /Administrator/);
   assert.equal(learner.providerCalls(), 0);
-  await learner.api.promptGemini('synthetic');
+  const syllable = await learner.api.promptGemini('baybayin syllable');
+  assert.equal(syllable.ok, true);
+  if (syllable.ok) assert.equal(syllable.text, '||kudlit||');
   assert.equal(learner.providerCalls(), 1);
   const administrator = loadAI({ user: { id: 'admin', role: 'admin' } });
   await administrator.api.generateQuiz(1, 'synthetic', 'Easy');

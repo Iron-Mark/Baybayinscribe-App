@@ -8,15 +8,22 @@ import {
   assertAIRateLimit,
   createSlidingWindowRateLimiter,
 } from "../lib/ai/rate-limit";
+import { resetChatCache } from "../lib/ai/chat-cache";
+import * as chatGuard from "../lib/ai/chat-guard";
+import { resetChatLimits } from "../lib/ai/chat-limit";
+import * as chatLimit from "../lib/ai/chat-limit";
+import * as chatCache from "../lib/ai/chat-cache";
 import {
   DEFAULT_PANDEV_API_BASE,
   PANDEV_MODEL,
   extractJsonText,
   generateTextWithFallback,
+  isTransientAIError,
 } from "../lib/ai/provider";
 
+type PublicChatReply = { ok: true; text: string } | { ok: false; text: string };
 type GenAIModule = {
-  promptGemini: (userQuery: string) => Promise<string>;
+  promptGemini: (userQuery: string) => Promise<PublicChatReply>;
   generateQuiz: (
     question_count: number,
     topic: string,
@@ -40,6 +47,7 @@ function loadGenAIAction(options: {
   runInNewContext(transformSync(source, { loader: "ts", format: "cjs" }).code, {
     module: holder,
     exports: holder.exports,
+    process: { env: { PANDEV_API_KEY: "synthetic-pandev-key" } },
     console: { error: () => undefined, log: () => undefined },
     require: (specifier: string) => {
       if (specifier === "next/headers") {
@@ -60,11 +68,16 @@ function loadGenAIAction(options: {
             assertAIRateLimit(userId, limiter),
         };
       }
+      if (specifier === "./ai/chat-guard") return chatGuard;
+      if (specifier === "./ai/chat-cache") return chatCache;
+      if (specifier === "./ai/chat-limit") return chatLimit;
       if (specifier === "./ai/provider") {
         return {
           extractJsonText,
           generateTextWithFallback:
             options.generateText ?? (async () => "||bahay||"),
+          generateWithPanDev: options.generateText ?? (async () => "||bahay||"),
+          isTransientAIError,
         };
       }
       throw new Error(`Unexpected genai dependency: ${specifier}`);
@@ -94,25 +107,74 @@ test("sliding-window rate limiter enforces per-user limits, isolates users, and 
   assert.equal(limiter.check("user-a", 11_001).allowed, true);
 });
 
-test("promptGemini and generateQuiz enforce auth and per-user rate limit", async () => {
-  const anon = loadGenAIAction({ session: null });
-  await assert.rejects(() => anon.promptGemini("bahay"), /Sign in to use live AI chat/);
+test("public chat filters before PanDev, caches a repeat, and rate-limits the model", async () => {
+  resetChatCache();
+  resetChatLimits();
+  let calls = 0;
+  const anon = loadGenAIAction({
+    session: null,
+    generateText: async () => {
+      calls += 1;
+      return "||bahay||";
+    },
+  });
+  const weather = await anon.promptGemini("what is the weather in manila");
+  const slur = await anon.promptGemini("fuck");
+  assert.equal(weather.ok, false);
+  assert.equal(slur.ok, false);
+  if (!weather.ok) assert.match(weather.text, /Ask a Baybayin question/);
+  if (!slur.ok) assert.match(slur.text, /can't be sent/);
+  assert.equal(calls, 0);
+  for (const question of ["bahay", "  Bahay ", "araw", "gabi", "tubig"]) {
+    const reply = await anon.promptGemini(question);
+    assert.equal(reply.ok, true);
+    if (reply.ok) assert.equal(reply.text, "||bahay||");
+  }
+  assert.equal(calls, 4);
+  const limited = await anon.promptGemini("ina");
+  assert.equal(limited.ok, false);
+  if (!limited.ok) assert.match(limited.text, /Too many AI requests/);
+  assert.equal(calls, 4);
 
-  const nonAdmin = loadGenAIAction({
+  const banned = loadGenAIAction({
+    session: { user: { id: "banned", role: "user", banned: true } },
+  });
+  const bannedReply = await banned.promptGemini("kudlit");
+  assert.equal(bannedReply.ok, false);
+  if (!bannedReply.ok) assert.match(bannedReply.text, /Sign in to use live AI chat/);
+  assert.equal(calls, 4);
+});
+
+test("public chat retries one stalled PanDev response", async () => {
+  resetChatCache();
+  resetChatLimits();
+  let calls = 0;
+  const anon = loadGenAIAction({
+    session: null,
+    generateText: async () => {
+      calls += 1;
+      if (calls === 1) {
+        const error = new Error("The operation was aborted due to timeout");
+        error.name = "TimeoutError";
+        throw error;
+      }
+      return "||kudlit||";
+    },
+  });
+  const reply = await anon.promptGemini("kudlit");
+  assert.equal(reply.ok, true);
+  if (reply.ok) assert.equal(reply.text, "||kudlit||");
+  assert.equal(calls, 2);
+});
+
+test("generateQuiz stays limited to an administrator", async () => {
+  const learner = loadGenAIAction({
     session: { user: { id: "user-1", role: "user" } },
-    maxRequests: 2,
   });
   await assert.rejects(
-    () => nonAdmin.generateQuiz(3, "Common Words", "Easy"),
+    () => learner.generateQuiz(3, "Common Words", "Easy"),
     /Administrator access required/
   );
-
-  // Authenticated user gets 2 calls, 3rd call is rate-limited.
-  assert.equal(await nonAdmin.promptGemini("bahay"), "||bahay||");
-  assert.equal(await nonAdmin.promptGemini("araw"), "||bahay||");
-  await assert.rejects(() => nonAdmin.promptGemini("gabi"), /Too many AI requests/);
-
-  // Admin shares the per-user limiter across generateQuiz and promptGemini.
   const admin = loadGenAIAction({
     session: { user: { id: "admin-1", role: "admin" } },
     maxRequests: 1,
@@ -123,7 +185,10 @@ test("promptGemini and generateQuiz enforce auth and per-user rate limit", async
     metadata: { quiz_name: string };
   };
   assert.equal(quiz.metadata.quiz_name, "Test");
-  await assert.rejects(() => admin.promptGemini("kubo"), /Too many AI requests/);
+  await assert.rejects(
+    () => admin.generateQuiz(1, "Common Words", "Easy"),
+    /Too many AI requests/
+  );
 });
 
 test("Gemini primary takes precedence over PanDev when GOOGLE_GENAI_API_KEY is set", async () => {

@@ -12,7 +12,7 @@ import Link from "next/link";
 import remarkParse from "remark-parse";
 import remarkBaybayin from "@/app/lib/remark-baybayin";
 import Image from "next/image";
-import { authClient } from "@/app/lib/auth-client";
+import { publicChatError } from "@/lib/ai/chat-guard";
 
 type ChatBubbleProps = {
   text: string;
@@ -256,8 +256,7 @@ const ChatPageInput = ({
 );
 
 const ChatPage = () => {
-  const { response, status, sendPrompt } = useAiStore();
-  const { data: session } = authClient.useSession();
+  const { response, status, error, sendPrompt } = useAiStore();
   const [messages, setMessages] = useState<{ text: string; isUser: boolean }[]>(
     []
   );
@@ -268,17 +267,6 @@ const ChatPage = () => {
     const text = input.trim();
     if (!text) return;
     setInput("");
-    if (!session) {
-      setMessages((m) => [
-        ...m,
-        { text, isUser: true },
-        {
-          text: "This is the chat screen.",
-          isUser: false,
-        },
-      ]);
-      return;
-    }
     setMessages((m) => [...m, { text, isUser: true }]);
     setAnimating(true);
     await sendPrompt(text);
@@ -294,11 +282,8 @@ const ChatPage = () => {
         return;
       }
 
-      let idx = 0;
-      // Initialize with the first word
+      let idx = 1;
       setMessages((m) => [...m, { text: words[0], isUser: false }]);
-      idx = 1;
-
       if (words.length === 1) {
         setAnimating(false);
         return;
@@ -308,25 +293,26 @@ const ChatPage = () => {
         if (idx >= words.length) {
           clearInterval(iv);
           setAnimating(false);
-        } else {
-          setMessages((m) => {
-            const prev = m.slice(0, -1);
-            const last = m[m.length - 1];
-            const updated = last.text + " " + words[idx];
-            return [...prev, { ...last, text: updated }];
-          });
-          idx++;
+          return;
         }
+        const word = words[idx];
+        idx += 1;
+        setMessages((m) => {
+          const prev = m.slice(0, -1);
+          const last = m[m.length - 1];
+          return [...prev, { ...last, text: last.text + " " + word }];
+        });
       }, 80);
+      return () => clearInterval(iv);
     }
     if (status === "Error") {
       setAnimating(false);
       setMessages((m) => [
         ...m,
-        { text: "Live chat is not available right now.", isUser: false },
+        { text: publicChatError(error), isUser: false },
       ]);
     }
-  }, [status, response]);
+  }, [status, response, error]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">

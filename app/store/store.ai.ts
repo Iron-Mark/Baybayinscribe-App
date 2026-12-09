@@ -17,8 +17,12 @@ export const useAiStore = create<AiStore>((set) => ({
   sendPrompt: async (prompt) => {
     set({ status: "Loading", error: null, response: "" });
     try {
-      const text = await promptGemini(prompt);
-      set({ status: "Loaded", response: text });
+      const result = await promptGemini(prompt);
+      if (!result.ok) {
+        set({ status: "Error", error: result.text });
+        return;
+      }
+      set({ status: "Loaded", response: result.text });
     } catch (e: unknown) {
       set({ status: "Error", error: (e as Error).message || "Unknown error" });
     }

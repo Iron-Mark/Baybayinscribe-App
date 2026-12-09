@@ -133,6 +133,7 @@ export async function generateWithPanDev(
       "Content-Type": "application/json",
       Authorization: `Bearer ${options.apiKey}`,
     },
+    signal: AbortSignal.timeout(55_000),
     body: JSON.stringify({
       model: PANDEV_MODEL,
       messages: [{ role: "user", content: promptText }],

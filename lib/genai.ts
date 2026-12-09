@@ -3,8 +3,15 @@
 import { Quiz, QuizDifficulty } from "../types/type.quiz";
 import { headers } from "next/headers";
 import { auth } from "@/app/lib/auth";
+import { readChatCache, writeChatCache } from "./ai/chat-cache";
+import {
+  CHAT_UNAVAILABLE_MESSAGE,
+  publicChatError,
+  screenChatQuestion,
+} from "./ai/chat-guard";
+import { assertChatAttempt, assertChatModelBudget, chatActorKey } from "./ai/chat-limit";
 import { assertAIRateLimit } from "./ai/rate-limit";
-import { extractJsonText, generateTextWithFallback } from "./ai/provider";
+import { extractJsonText, generateTextWithFallback, generateWithPanDev, isTransientAIError } from "./ai/provider";
 
 async function requireAIActor(adminOnly = false) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -197,15 +204,71 @@ export const generateQuiz = async (
   }
 };
 
-// New helper to prompt Gemini directly under that constraint
-export const promptGemini = async (userQuery: string): Promise<string> => {
-  const actor = await requireAIActor();
-  assertAIRateLimit(actor.id);
+export type PublicChatReply =
+  | { ok: true; text: string }
+  | { ok: false; text: string };
+
+function chatFailure(error: unknown): PublicChatReply {
+  const message =
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+      ? error.message
+      : "";
+  return { ok: false, text: publicChatError(message) };
+}
+
+// Returned, not thrown, so the public wording still reaches the browser in production.
+export const promptGemini = async (userQuery: string): Promise<PublicChatReply> => {
+  const headerList = await headers();
+  let session: { user?: { id?: string; banned?: boolean | null } } | null = null;
   try {
-    const fullPrompt = baybayinInstruction.replace("{query}", userQuery);
-    return await generateTextWithFallback(fullPrompt);
+    session = await auth.api.getSession({ headers: headerList });
+  } catch {
+    session = null;
+  }
+  if (session?.user?.banned) {
+    return { ok: false, text: "Sign in to use live AI chat" };
+  }
+  const actorKey = chatActorKey(headerList, session?.user?.id);
+  try {
+    assertChatAttempt(actorKey);
+  } catch (error) {
+    return chatFailure(error);
+  }
+  const screened = screenChatQuestion(userQuery);
+  if (!screened.ok) return { ok: false, text: screened.message };
+
+  const cacheKey = screened.normalized.toLowerCase();
+  const cached = readChatCache(cacheKey);
+  if (cached) return { ok: true, text: cached };
+
+  const apiKey = process.env.PANDEV_API_KEY?.trim() || "";
+  if (!apiKey) return { ok: false, text: CHAT_UNAVAILABLE_MESSAGE };
+  try {
+    assertChatModelBudget(actorKey);
+  } catch (error) {
+    return chatFailure(error);
+  }
+  const fullPrompt = baybayinInstruction.replace("{query}", () => screened.normalized);
+  const request = () =>
+    generateWithPanDev(fullPrompt, {
+      apiKey,
+      apiBase: process.env.PANDEV_API_BASE,
+    });
+  try {
+    let answer: string;
+    try {
+      answer = await request();
+    } catch (error) {
+      if (!isTransientAIError(error)) throw error;
+      answer = await request();
+    }
+    writeChatCache(cacheKey, answer);
+    return { ok: true, text: answer };
   } catch (error) {
     console.error("Error in promptGemini:", error instanceof Error ? error.message : "Unknown error");
-    throw error;
+    return { ok: false, text: CHAT_UNAVAILABLE_MESSAGE };
   }
 };
