@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { publicChatError, screenChatQuestion } from "../lib/ai/chat-guard";
+import { publicChatError, screenChatQuestion, screenTranslatablePhrase } from "../lib/ai/chat-guard";
 
 test("chat guard allows a Baybayin question and a single word", () => {
   assert.equal(screenChatQuestion("  What is a kudlit? ").ok, true);
@@ -22,6 +22,17 @@ test("chat guard stops slurs, injection, and unrelated questions before a model 
   if (!weather.ok) assert.match(weather.message, /Ask a Baybayin question/);
   assert.equal(screenChatQuestion("hello").ok, false);
   assert.equal(screenChatQuestion("https://example.com baybayin").ok, false);
+});
+
+test("translation screen blocks slurs and links, and allows an ordinary phrase", () => {
+  const phrase = screenTranslatablePhrase("  good morning ");
+  assert.equal(phrase.ok, true);
+  if (phrase.ok) assert.equal(phrase.normalized, "good morning");
+  const slur = screenTranslatablePhrase("gago");
+  assert.equal(slur.ok, false);
+  if (!slur.ok) assert.match(slur.message, /can't be sent/);
+  assert.equal(screenTranslatablePhrase("https://example.com").ok, false);
+  assert.equal(screenTranslatablePhrase("a".repeat(201)).ok, false);
 });
 
 test("public chat errors stay on the safe list", () => {

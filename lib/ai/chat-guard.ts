@@ -80,6 +80,19 @@ function containsBlockedWord(text: string): boolean {
   });
 }
 
+export function screenTranslatablePhrase(input: string): ChatScreen {
+  const normalized = input.replace(/\s+/g, " ").trim();
+  if (!normalized) return { ok: false, message: CHAT_OFF_TOPIC_MESSAGE };
+  if (normalized.length > 200) return { ok: false, message: CHAT_TOO_LONG_MESSAGE };
+  if (containsBlockedWord(normalized) || INJECTION.test(normalized)) {
+    return { ok: false, message: CHAT_BLOCKED_MESSAGE };
+  }
+  if (/https?:\/\/|www\./i.test(normalized)) {
+    return { ok: false, message: CHAT_BLOCKED_MESSAGE };
+  }
+  return { ok: true, normalized };
+}
+
 export function screenChatQuestion(input: string): ChatScreen {
   const normalized = input.replace(/\s+/g, " ").trim();
   if (!normalized) return { ok: false, message: CHAT_OFF_TOPIC_MESSAGE };

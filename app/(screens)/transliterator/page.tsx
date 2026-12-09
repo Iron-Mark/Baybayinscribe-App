@@ -19,7 +19,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import Image from "next/image";
-import { useTranslate } from "@/app/store/store.translate";
+import { translateForScript } from "@/lib/translate-public";
 import { useSearchParams } from "next/navigation";
 
 function TransliterationContent() {
@@ -28,11 +28,14 @@ function TransliterationContent() {
   const [switchOrder, setSwitchOrder] = useState(false);
   const [latinLang, setLatinLang] = useState("filipino");
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [gloss, setGloss] = useState("");
 
   const params = useSearchParams();
-  const translate = useTranslate((s) => s.translate);
-  const translateFilToEng = useTranslate((s) => s.translateFilToEng);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const latinRef = useRef(latinText);
+  const baybayinRef = useRef(baybayinText);
+  latinRef.current = latinText;
+  baybayinRef.current = baybayinText;
 
   useEffect(() => {
     if (params.get("s")) {
@@ -40,48 +43,94 @@ function TransliterationContent() {
     }
   }, [params]);
 
-  // Debounced translation effect for English and Filipino-to-English
   useEffect(() => {
-    if (latinLang === "filipino") {
+    if (latinLang !== "filipino") return;
+    setNotice("");
+    setGloss("");
+    setLoading(false);
+    if (switchOrder) {
+      setLatinText(baybayinText ? baybayinToLatin(baybayinText) : "");
+      return;
+    }
+    setBaybayinText(latinText ? baybayifyWord(latinText) : "");
+    // Language changes rebuild the local script. Typing stays in the handlers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latinLang, switchOrder]);
+
+  useEffect(() => {
+    if (latinLang !== "english" || switchOrder) return;
+    const source = latinText.trim();
+    if (!source) {
+      setBaybayinText("");
+      setNotice("");
+      setGloss("");
       setLoading(false);
       return;
     }
-    if (switchOrder) {
-      // Baybayin -> Latin (baybayinText to latinText)
-      if (latinLang === "english" && baybayinText) {
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-        debounceRef.current = setTimeout(async () => {
-          setLoading(true);
-          const latin = baybayinToLatin(baybayinText);
-          setLatinText(latin);
-          if (latin) {
-            const translated = await translateFilToEng(latin);
-            setLatinText(translated ?? latin);
-          }
-          setLoading(false);
-        }, 1000);
-        return () => {
-          if (debounceRef.current) clearTimeout(debounceRef.current);
-        };
+    setGloss("");
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setNotice("");
+      setBaybayinText("");
+      try {
+        const result = await translateForScript(source, "en-tl");
+        if (cancelled || latinRef.current.trim() !== source) return;
+        if (!result.ok) {
+          setBaybayinText("");
+          setNotice(result.text);
+          return;
+        }
+        setBaybayinText(baybayifyWord(result.text));
+        setGloss(result.text);
+      } catch {
+        if (!cancelled) setNotice("Translation is not available right now.");
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } else {
-      // Latin -> Baybayin (latinText to baybayinText)
-      if (latinLang === "english" && latinText) {
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-        debounceRef.current = setTimeout(async () => {
-          setLoading(true);
-          const translated = await translate(latinText);
-          setBaybayinText(translated ? baybayifyWord(translated) : "");
-          setLoading(false);
-        }, 1000);
-        return () => {
-          if (debounceRef.current) clearTimeout(debounceRef.current);
-        };
-      }
+    }, 1000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [latinText, latinLang, switchOrder]);
+
+  useEffect(() => {
+    if (latinLang !== "english" || !switchOrder) return;
+    const encoded = baybayinText.trim();
+    if (!encoded) {
+      setLatinText("");
+      setNotice("");
+      setGloss("");
+      setLoading(false);
+      return;
     }
-    if (!latinText && !baybayinText) setLoading(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latinText, baybayinText, latinLang, switchOrder]);
+    const source = baybayinToLatin(encoded);
+    if (!source.trim()) return;
+    setGloss("");
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setNotice("");
+      try {
+        const result = await translateForScript(source, "tl-en");
+        if (cancelled || baybayinRef.current.trim() !== encoded) return;
+        if (!result.ok) {
+          setNotice(result.text);
+          return;
+        }
+        setLatinText(result.text);
+      } catch {
+        if (!cancelled) setNotice("Translation is not available right now.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 1000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [baybayinText, latinLang, switchOrder]);
 
   const handleLatinChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -111,7 +160,6 @@ function TransliterationContent() {
         <Select
           value={latinLang}
           onValueChange={setLatinLang}
-          disabled={loading}
         >
           <SelectTrigger className="w-fit min-h-11 bg-blue-900 text-blue-200 border-blue-400 focus-visible:ring-blue-200">
             <SelectValue placeholder="Language" />
@@ -157,6 +205,16 @@ function TransliterationContent() {
     />
   );
 
+  const status = notice
+    ? notice
+    : loading
+      ? switchOrder
+        ? "Translating into English…"
+        : "Translating into Tagalog…"
+      : gloss && latinLang === "english" && !switchOrder
+        ? `Tagalog: ${gloss}`
+        : "";
+
   const switchBtn = (
     <SwitchButton
       onClick={() => setSwitchOrder(!switchOrder)}
@@ -178,17 +236,15 @@ function TransliterationContent() {
         </div>
 
         <div className="flex flex-col md:flex-row gap-2 sm:gap-3 md:gap-4 items-center relative">
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-neutral-900/30 z-10 pointer-events-none">
-              <span className="text-blue-200 text-sm animate-pulse bg-neutral-800/80 px-4 py-2 rounded">
-                Translating...
-              </span>
-            </div>
-          )}
-          {switchOrder
-            ? [baybayinInput, switchBtn, latinInput]
-            : [latinInput, switchBtn, baybayinInput]}
+          <div className="contents">{switchOrder ? baybayinInput : latinInput}</div>
+          <div className="contents">{switchBtn}</div>
+          <div className="contents">{switchOrder ? latinInput : baybayinInput}</div>
         </div>
+        {status ? (
+          <p className="mt-3 text-center text-sm text-blue-200" role="status">
+            {status}
+          </p>
+        ) : null}
       </section>
     </main>
   );
