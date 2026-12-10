@@ -81,9 +81,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     if (!ctx) return;
     let frame = 0;
     const applySize = () => {
-      const width = parent.clientWidth;
-      const height = parent.clientHeight;
-      if (width < 2 || height < 2) return;
+      const cssWidth = parent.clientWidth;
+      const cssHeight = parent.clientHeight;
+      if (cssWidth < 2 || cssHeight < 2) return;
+      const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+      const width = Math.max(1, Math.round(cssWidth * pixelRatio));
+      const height = Math.max(1, Math.round(cssHeight * pixelRatio));
       if (canvas.width === width && canvas.height === height) return;
       const previousWidth = canvas.width;
       const previousHeight = canvas.height;
@@ -92,10 +95,11 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
         : null;
       canvas.width = width;
       canvas.height = height;
+      const pen = strokeWidthRef.current * (width / cssWidth);
       ctx.strokeStyle = "#000000";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = strokeWidthRef.current;
+      ctx.lineWidth = pen;
       if (!previous) return;
       const copy = document.createElement("canvas");
       copy.width = previousWidth;
@@ -105,7 +109,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       ctx.strokeStyle = "#000000";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = strokeWidthRef.current;
+      ctx.lineWidth = pen;
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -179,14 +183,14 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     setHistory((h) => [...h, ctx.getImageData(0, 0, c.width, c.height)]);
-    ctx.lineWidth = strokeWidthRef.current;
     ctx.strokeStyle = "#000000";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     setDrawing(true);
     const r = c.getBoundingClientRect();
-    const scaleX = c.width / r.width;
-    const scaleY = c.height / r.height;
+    const scaleX = r.width > 0 ? c.width / r.width : 1;
+    const scaleY = r.height > 0 ? c.height / r.height : 1;
+    ctx.lineWidth = strokeWidthRef.current * scaleX;
     const x = (e.clientX - r.left) * scaleX;
     const y = (e.clientY - r.top) * scaleY;
     ctx.beginPath();
@@ -237,14 +241,14 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     setHistory((h) => [...h, ctx.getImageData(0, 0, c.width, c.height)]);
-    ctx.lineWidth = strokeWidthRef.current;
     ctx.strokeStyle = "#000000";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     setDrawing(true);
     const r = c.getBoundingClientRect();
-    const scaleX = c.width / r.width;
-    const scaleY = c.height / r.height;
+    const scaleX = r.width > 0 ? c.width / r.width : 1;
+    const scaleY = r.height > 0 ? c.height / r.height : 1;
+    ctx.lineWidth = strokeWidthRef.current * scaleX;
     const touch = e.touches[0];
     const x = (touch.clientX - r.left) * scaleX;
     const y = (touch.clientY - r.top) * scaleY;
@@ -358,9 +362,9 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
                 style={{
                   fontSize: `${
                     Math.min(
-                      (canvasRef.current?.width || 0) /
+                      (canvasRef.current?.clientWidth || 0) /
                         sketchpadContext.selectedCharacters.length,
-                      canvasRef.current?.height || 0
+                      canvasRef.current?.clientHeight || 0
                     ) * 0.8 || 60
                   }px`,
                 }}

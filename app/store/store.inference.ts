@@ -5,6 +5,8 @@ import { create } from "zustand";
 import { InferenceResult } from "@/types/type.inference";
 import { InferenceStatus } from "@/lib/recognition-runtime";
 import { inferRecognition, initRecognition, terminateRecognition } from "@/lib/recognition-worker-client";
+import { prepareSketchPixels } from "@/lib/sketch-ink";
+import { selectReadings } from "@/lib/sketch-readings";
 
 export { InferenceStatus };
 
@@ -101,6 +103,9 @@ function sketchInputCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
   const dw = sw * scale;
   const dh = sh * scale;
   outCtx.drawImage(source, sx, sy, sw, sh, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  const painted = outCtx.getImageData(0, 0, size, size);
+  painted.data.set(prepareSketchPixels(painted.data, size, size));
+  outCtx.putImageData(painted, 0, 0);
   return out;
 }
 
@@ -148,12 +153,12 @@ export const useInferenceStore = create<InferenceState>()((set, get) => ({
       const source = isSketch ? sketchInputCanvas(canvas) : (image ?? canvas);
       const frame = frameFrom(source);
       if (!frame) return;
-      const filteredResult = await inferRecognition({
+      const filteredResult = selectReadings(await inferRecognition({
         pixels: frame.data,
         width: frame.width,
         height: frame.height,
         isSketch,
-      });
+      }), { sketch: isSketch });
       set({ localInferenceResult: filteredResult });
       if (renderToCanvas) get().renderToCanvas(filteredResult, canvas);
     } catch (err) {
