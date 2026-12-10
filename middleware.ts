@@ -22,7 +22,10 @@ export async function middleware(request: NextRequest) {
     pathname.includes(".otf") ||
     pathname === "/privacypolicy" ||
     pathname === "/tos" ||
-    pathname === "/datadeletion"
+    pathname === "/datadeletion" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/llms.txt"
   ) {
     return NextResponse.next();
   }

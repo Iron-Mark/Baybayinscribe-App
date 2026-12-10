@@ -3,7 +3,6 @@
 import { privacyPolicyContent } from "@/components/auth/TermsServicesContent";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import Head from "next/head";
 import Image from "next/image";
 import { Background } from "../auth/components/Background";
 
@@ -29,28 +28,6 @@ export default function PrivacyPolicy() {
 
   return (
     <>
-      <Head>
-        <title>Privacy Policy | BaybayInscribe</title>
-        <meta
-          name="description"
-          content="Read BaybayInscribe's Privacy Policy. Learn about how we collect, use, and protect your personal information in accordance with the Data Privacy Act of 2012."
-        />
-        <meta
-          name="keywords"
-          content="BaybayInscribe, Privacy Policy, Data Protection, Personal Information, Data Privacy Act, User Rights"
-        />
-        <meta property="og:title" content="Privacy Policy | BaybayInscribe" />
-        <meta
-          property="og:description"
-          content="Read BaybayInscribe's Privacy Policy. Learn about how we collect, use, and protect your personal information in accordance with the Data Privacy Act of 2012."
-        />
-        <meta property="og:type" content="website" />
-        <link
-          rel="canonical"
-          href="https://baybayinscribe.com/privacy-policy"
-        />
-      </Head>
-
       <Background>
         <main
           className="flex-1 bg-gradient-to-b from-blue-900/5 via-blue-900/10 to-blue-900/5 py-12 px-4 relative z-10"

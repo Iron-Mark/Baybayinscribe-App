@@ -3,7 +3,6 @@
 import { termsOfServiceContent } from "@/components/auth/TermsServicesContent";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import Head from "next/head";
 import Image from "next/image";
 import { Background } from "../auth/components/Background";
 
@@ -29,25 +28,6 @@ export default function TermsOfService() {
 
   return (
     <>
-      <Head>
-        <title>Terms of Service | BaybayInscribe</title>
-        <meta
-          name="description"
-          content="Read BaybayInscribe's Terms of Service. Learn about the rules, guidelines, and agreements that govern your use of our platform."
-        />
-        <meta
-          name="keywords"
-          content="BaybayInscribe, Terms of Service, User Agreement, Platform Rules, Guidelines"
-        />
-        <meta property="og:title" content="Terms of Service | BaybayInscribe" />
-        <meta
-          property="og:description"
-          content="Read BaybayInscribe's Terms of Service. Learn about the rules, guidelines, and agreements that govern your use of our platform."
-        />
-        <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://baybayinscribe.com/tos" />
-      </Head>
-
       <Background>
         <main
           className="flex-1 bg-gradient-to-b from-blue-900/5 via-blue-900/10 to-blue-900/5 py-12 px-4 relative z-10"

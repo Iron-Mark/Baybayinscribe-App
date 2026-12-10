@@ -31,7 +31,7 @@ test('real middleware permits anonymous showcase/model assets but retains privat
     const url = new URL(path, 'https://app.invalid');
     return { response: await holder.exports.middleware({ url: url.href, nextUrl: url, headers: new Headers() }), checks };
   }
-  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin']) {
+  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin', '/robots.txt', '/sitemap.xml', '/llms.txt']) {
     const result = await run(path);
     assert.equal(result.response.status, 204, path);
     assert.equal(result.checks, 0);

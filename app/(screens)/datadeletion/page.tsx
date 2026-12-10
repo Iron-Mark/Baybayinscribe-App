@@ -2,7 +2,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import Head from "next/head";
 import Image from "next/image";
 import { Background } from "../auth/components/Background";
 
@@ -56,25 +55,6 @@ export default function DataDeletion() {
 
   return (
     <>
-      <Head>
-        <title>Data Deletion | BaybayInscribe</title>
-        <meta
-          name="description"
-          content="Learn how to delete your BaybayInscribe account and remove your personal data. Follow our step-by-step guide for account deletion."
-        />
-        <meta
-          name="keywords"
-          content="BaybayInscribe, Data Deletion, Account Deletion, Privacy, Data Protection"
-        />
-        <meta property="og:title" content="Data Deletion | BaybayInscribe" />
-        <meta
-          property="og:description"
-          content="Learn how to delete your BaybayInscribe account and remove your personal data. Follow our step-by-step guide for account deletion."
-        />
-        <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://baybayinscribe.com/data-deletion" />
-      </Head>
-
       <Background>
         <main
           className="flex-1 bg-gradient-to-b from-blue-900/5 via-blue-900/10 to-blue-900/5 py-12 px-4 relative z-10"

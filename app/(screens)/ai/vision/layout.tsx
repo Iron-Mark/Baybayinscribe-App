@@ -1,18 +1,7 @@
 import { Metadata } from "next";
+import { pageMetadata } from "@/lib/site-seo";
 
-export const metadata: Metadata = {
-  title: "Baybayin Vision AI - Real-time Baybayin Script Recognition",
-  description:
-    "Use our advanced AI to recognize and translate Baybayin script in real-time. Perfect for learning and understanding traditional Filipino writing.",
-  keywords:
-    "Baybayin, AI recognition, Filipino script, real-time translation, Baybayin learning",
-  openGraph: {
-    title: "Baybayin Vision AI - Real-time Baybayin Script Recognition",
-    description:
-      "Use our advanced AI to recognize and translate Baybayin script in real-time. Perfect for learning and understanding traditional Filipino writing.",
-    type: "website",
-  },
-};
+export const metadata: Metadata = pageMetadata("/ai/vision");
 
 export default function VisionLayout({
   children,

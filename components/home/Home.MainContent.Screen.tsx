@@ -6,6 +6,7 @@ import useQuizStore from "@/app/store/store.quiz";
 import { HomeCard } from "./cards/HomeCard";
 import { Quiz } from "@/types/type.quiz";
 import { ContentSection } from "./Home.Sect.Content";
+import { HomeAnswers } from "./HomeAnswers";
 
 interface Lesson {
   title: string;
@@ -45,6 +46,14 @@ export function HomeMainContentScreen() {
 
   return (
     <main className="min-h-screen max-w-8xl mx-auto pb-6 mt-6 sm:mt-0">
+      <header className="mb-2 w-full short:mb-0">
+        <h1 className="text-xl font-medium text-card-foreground sm:text-2xl">
+          Learn Tagalog Baybayin
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-blue-100 short:hidden">
+          BaybayInscribe teaches the script with lessons, quizzes, and tools that run in the browser. A consonant already includes a, so bata is ᜊᜆ.
+        </p>
+      </header>
       <ContentSection<Lesson>
         title="Guide to Baybayin"
         seeMoreHref="/lesson/all"
@@ -89,6 +98,7 @@ export function HomeMainContentScreen() {
         emptyMessage={quizError || "No quizzes yet"}
         className="mb-6"
       />
+      <HomeAnswers />
     </main>
   );
 }

@@ -1,41 +1,36 @@
 import type { Metadata, Viewport } from "next";
+import { pageMetadata, resolveSiteOrigin, siteDescription } from "@/lib/site-seo";
 
 export const siteConfig = {
   name: "BaybayInscribe",
-  description:
-    "BaybayInscribe teaches Baybayin with lessons, quizzes, transliteration, scanning, and on-device character recognition.",
+  description: siteDescription,
   themeColor: "#4F68B1",
 };
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (() => {
-    const host =
-      process.env.VERCEL_ENV === "production"
-        ? process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
-        : process.env.VERCEL_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
-    return host ? `https://${host}` : "http://localhost:3000";
-  })();
+const home = pageMetadata("/");
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  ...home,
+  metadataBase: new URL(resolveSiteOrigin()),
   title: {
     default: siteConfig.name,
-    template: `%s - ${siteConfig.name}`,
+    template: "%s · BaybayInscribe",
   },
-  description: siteConfig.description,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: siteConfig.name,
-    title: siteConfig.name,
-    description: siteConfig.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: resolveSiteOrigin() }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  category: "education",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
