@@ -16,13 +16,11 @@ const CARD_STYLES = {
 const MESSAGES = {
   lesson: {
     title: "No lessons available",
-    description:
-      "We're preparing exciting Baybayin lessons for you. Check back soon to start your learning journey!",
+    description: "Published lessons are listed here.",
   },
   quiz: {
     title: "No quizzes available",
-    description:
-      "New Baybayin quizzes are coming soon! Stay tuned to test your knowledge.",
+    description: "Published quizzes are listed here.",
   },
 } as const;
 

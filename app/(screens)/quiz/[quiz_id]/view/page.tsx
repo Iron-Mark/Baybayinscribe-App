@@ -48,8 +48,8 @@ export default function QuizPage() {
   if (quizStore.status !== "Loading" && !quizStore.quiz_details) {
     return (
       <div className="mx-auto mt-6 max-w-lg rounded-md border border-blue-400 bg-neutral-white p-6 text-center">
-        <p className="text-xl font-semibold text-blue-200">Quiz unavailable</p>
-        <p className="mt-2 text-sm text-blue-300">This quiz could not be opened.</p>
+        <p className="text-xl font-semibold text-blue-200">This quiz is not in the course</p>
+        <p className="mt-2 text-sm leading-6 text-blue-300">Open the quiz list and choose a published quiz.</p>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export default function QuizPage() {
                 <ChevronLeft />
               </Button>
               <h1 className="min-w-0 text-2xl font-semibold text-blue-200 sm:text-3xl">
-                {quizStore.quiz_details?.metadata?.quiz_name ?? "Untitled Quiz"}
+                {quizStore.quiz_details?.metadata?.quiz_name ?? "Quiz"}
               </h1>
             </div>
             <span
@@ -96,7 +96,7 @@ export default function QuizPage() {
 
           <div className="flex flex-col gap-2 text-sm text-blue-300 sm:flex-row sm:justify-between">
             <div>
-              <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'BaybayInscribe' : 'Butty AI'}
+              <span className="font-medium text-blue-200">By:</span> {isSampleContent(quizId) ? 'BaybayInscribe' : 'From the course'}
             </div>
             <div>
               <span className="font-medium text-blue-200">Created:</span>{" "}
@@ -108,7 +108,7 @@ export default function QuizPage() {
                     month: "short",
                     day: "numeric",
                   })
-                : "Unknown Date"}
+                : "Date unavailable"}
             </div>
           </div>
 
@@ -193,7 +193,7 @@ export default function QuizPage() {
           </div>
           ) : (
             <p className="text-sm text-blue-300">
-              Scores from this device show up here after you finish a quiz.
+              Finished attempts are listed here with the score for each one.
             </p>
           )}
           <div className="w-full flex flex-col items-center justify-center gap-2 py-4">

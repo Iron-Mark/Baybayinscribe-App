@@ -147,12 +147,12 @@ export const QuizTakeContent = () => {
           <div className="flex flex-col items-center justify-center h-full">
             <div className="text-center">
               <p className="mb-4 text-xl font-semibold text-blue-200">
-                {!quizContext.quiz ? "Loading quiz..." : "Preparing the model..."}
+                {!quizContext.quiz ? "Loading the quiz." : "Preparing character recognition for this question."}
               </p>
               <div className="mx-auto size-11 animate-spin rounded-full border-4 border-blue-800 border-t-blue-300 motion-reduce:animate-none"></div>
               {isSketchQuestion && (
                 <p className="mt-2 text-sm text-blue-300">
-                  Sketch questions need a moment to get ready.
+                  A sketch question uses character recognition. The first load can take a moment.
                 </p>
               )}
             </div>
@@ -228,14 +228,14 @@ export const QuizTakeContent = () => {
                   });
                   
                   if (isCorrect) {
-                    toast.success("Correct!");
+                    toast.success("That answer is correct.");
                   } else {
                     // Automatically fail and reduce health for wrong sketches
                     quizContext.setHealth((health) => health - 1);
                     if (result === "No detection") {
-                      toast.error("No character detected! Try drawing more clearly.");
+                      toast.error("No character was read. Draw it larger and try again.");
                     } else {
-                      toast.error(`Incorrect! You drew: ${result}`);
+                      toast.error(`That is not the character in the question. The reading was ${result}.`);
                     }
                   }
                   
@@ -320,10 +320,10 @@ export const QuizTakeContent = () => {
                     quiz_id: quizContext.quiz!.metadata.quiz_id,
                     user_id: userId || "", // Ensure user_id is set
                   });
-                  if (isCorrect) toast.success("Correct!");
+                  if (isCorrect) toast.success("That answer is correct.");
                   else {
                     quizContext.setHealth((h) => h - 1);
-                    toast.error("Incorrect!");
+                    toast.error("That answer is not the one in the question.");
                   }
                   setTimeout(
                     () => quizContext.setProgress((val) => val + 1),
@@ -344,7 +344,7 @@ export const QuizTakeContent = () => {
           correctAnswers={
             quizContext.answerHistory.filter((a) => a.is_correct).length
           }
-          authorName={isSampleContent(quiz?.metadata.quiz_id) ? 'BaybayInscribe' : 'Sebby Siazon'}
+          authorName={isSampleContent(quiz?.metadata.quiz_id) ? 'BaybayInscribe' : 'From the course'}
           correctPercentage={
             (quizContext.answerHistory.filter((a) => a.is_correct).length /
               quizContext.answerHistory.length) *
@@ -356,7 +356,7 @@ export const QuizTakeContent = () => {
           quizTitle={
             quizContext.quiz
               ? quizContext.quiz.metadata.quiz_name!
-              : "Quiz Title Placeholder"
+              : "Quiz"
           }
           onClose={() => router.back()}
         />

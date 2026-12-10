@@ -20,14 +20,13 @@ export const SAMPLE_PREVIEW_KUDLIT_QUIZ = '/showcase/previews/kudlit-quiz.svg';
 export const SAMPLE_PREVIEW_SYLLABLES = '/showcase/previews/syllables.svg';
 
 const date = new Date('2024-01-01T00:00:00.000Z');
-const bundledQuizDescription = 'Scores stay on this device.';
-const bundledModuleDescription = 'Progress stays on this device.';
 
 export const sampleLesson = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_ID,
   title: 'Introduction to Baybayin',
-  description: 'Baybayin writes syllables. ᜀ is a, and ᜊ is ba, not the letter b.',
+  description:
+    'Baybayin writes each syllable as one character. A consonant already includes a vowel, so ba is one character and bata is two. E is read on the same character as i, and o is read on the same character as u.',
   preview: SAMPLE_PREVIEW_INTRODUCTION,
 };
 
@@ -45,7 +44,8 @@ export const sampleModule = {
   id: 'sample-module-basics',
   module_id: sampleFile.id,
   module_name: 'Syllables and vowels',
-  module_description: bundledModuleDescription,
+  module_description:
+    'Read the vowels that stand alone, then a consonant that already includes its vowel. Bata, the word for child, is written ᜊᜆ.',
   learning_resource_id: SAMPLE_LESSON_ID,
   createdAt: date,
   updatedAt: date,
@@ -62,7 +62,8 @@ export const sampleLessonKudlit = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_KUDLIT_ID,
   title: 'Kudlit vowel marks',
-  description: 'A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.',
+  description:
+    'A kudlit changes the vowel already inside a consonant. A mark above is read as i or e, and a mark below is read as u or o. The word chooses which reading of the pair to use.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_KUDLIT,
@@ -82,7 +83,8 @@ export const sampleModuleKudlit = {
   id: 'sample-module-kudlit',
   module_id: sampleFileKudlit.id,
   module_name: 'Kudlit vowel marks',
-  module_description: bundledModuleDescription,
+  module_description:
+    'One consonant takes three readings. With no mark the vowel stays a. A mark above is i or e, and a mark below is u or o.',
   learning_resource_id: SAMPLE_LESSON_KUDLIT_ID,
   createdAt: date,
   updatedAt: date,
@@ -99,7 +101,8 @@ export const sampleLessonConsonants = {
   ...mockLessons[0],
   id: SAMPLE_LESSON_CONSONANTS_ID,
   title: 'Consonant characters',
-  description: 'Fourteen consonants with an inherent a. ᜅ is nga. ᜇ is da, and ᜍ is ra.',
+  description:
+    'Each of these characters already includes the vowel a. Nga is one character, not na followed by ga. Da is ᜇ, and the later ra is ᜍ.',
   createdAt: date,
   updatedAt: date,
   preview: SAMPLE_PREVIEW_CONSONANTS,
@@ -119,7 +122,8 @@ export const sampleModuleConsonants = {
   id: 'sample-module-consonants',
   module_id: sampleFileConsonants.id,
   module_name: 'Consonant characters',
-  module_description: bundledModuleDescription,
+  module_description:
+    'Read the consonant characters from ka through sa, with nga as a single character. Da and the later ra are not the same character.',
   learning_resource_id: SAMPLE_LESSON_CONSONANTS_ID,
   createdAt: date,
   updatedAt: date,
@@ -217,7 +221,8 @@ export const sampleQuiz = {
     ...originalQuiz.metadata,
     quiz_id: SAMPLE_QUIZ_ID,
     quiz_name: 'Baybayin Basics',
-    description: bundledQuizDescription,
+    description:
+      'Check the vowel a, a consonant with no kudlit, and the spelling of bata. The word is two characters, ᜊᜆ, rather than a separate character for every letter.',
   },
   questions: [
     makeMcqQuestion(
@@ -257,7 +262,8 @@ export const sampleQuizKudlit = {
   metadata: {
     quiz_id: SAMPLE_QUIZ_KUDLIT_ID,
     quiz_name: 'Kudlit marks',
-    description: bundledQuizDescription,
+    description:
+      'Read a consonant with the mark above, a consonant with the mark below, and the shared writing of e and i. The kudlit is a mark, not a new letter.',
     is_public: true,
     difficulty: QuizDifficulty.Easy,
     category: 'Baybayin',
@@ -303,7 +309,8 @@ export const sampleQuizSyllables = {
   metadata: {
     quiz_id: SAMPLE_QUIZ_SYLLABLES_ID,
     quiz_name: 'Read a syllable',
-    description: bundledQuizDescription,
+    description:
+      'Read a character on its own, a character with a kudlit, the character nga, and ra as distinct from da.',
     is_public: true,
     difficulty: QuizDifficulty.Easy,
     category: 'Baybayin',

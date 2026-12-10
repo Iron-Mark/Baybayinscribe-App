@@ -43,7 +43,7 @@ const SketchpadInformation = ({
             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-blue-300">
               <li>Choose a character, then draw it on the canvas.</li>
               <li>Clear, undo, and the stroke control are with the canvas. Drag the stroke control up or down to change the line width.</li>
-              <li>Analyze Drawing names the ink on this device. The drawing is not saved.</li>
+              <li>Analyze Drawing reads the strokes and names the character.</li>
             </ul>
           </div>
         </div>

@@ -106,15 +106,15 @@ export const LoginForm = ({
       >
         <CardHeader>
           <CardTitle className="text-blue-400 text-2xl font-bold">
-            Welcome Back
+            Sign in
           </CardTitle>
           <CardDescription className="text-grey-300 mt-2">
-            Sign in to continue your journey with BaybayInscribe
+            Sign in to keep an account with BaybayInscribe.
           </CardDescription>
         </CardHeader>
         <CardContent className="max-w-full">
           <Button asChild variant="outline" className="mb-4 w-full">
-            <Link href="/">Continue as guest</Link>
+            <Link href="/">Continue without an account</Link>
           </Button>
           <SocialLoginButtons {...memoizedSocialHandlers} />
 

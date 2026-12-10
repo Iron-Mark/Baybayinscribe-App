@@ -16,8 +16,10 @@ export default function LocalModelNotice() {
         </div>
       ) : (
         <p role="status">
-          {status === InferenceStatus.WARMING_UP ? "Preparing recognition…" : "Loading recognition…"}
-          {" "}First use can take a little while. You can draw or explore other pages while it loads.
+          {status === InferenceStatus.WARMING_UP
+            ? "Preparing character recognition."
+            : "Loading the character recognition used by the sketchpad and the scanner."}
+          {" "}The first load can take a little while. You can draw or open another page while it loads.
         </p>
       )}
     </div>

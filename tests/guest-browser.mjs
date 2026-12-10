@@ -66,7 +66,7 @@ try {
       await page.getByRole('button', { name: 'View Module', exact: true }).click();
       await page.getByRole('heading', { name: 'Synthetic module content' }).waitFor();
       await page.getByRole('button', { name: 'Complete Module', exact: true }).click();
-      await page.getByRole('heading', { name: 'Congratulations!' }).waitFor();
+      await page.getByRole('heading', { name: 'Module complete' }).waitFor();
       if (!signedIn) assert.equal(writes.length, 0);
       await page.goto(`${baseURL}/quiz/${metadata.quiz_id}/view`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'Start Quiz', exact: true }).click();
@@ -77,10 +77,10 @@ try {
         assert.equal(writes.length, 0, 'guest practice must not submit account records');
         assert.equal(privateReads.length, 0, 'guest must not request account/profile/history endpoints');
         await page.goto(`${baseURL}/transliterator`, { waitUntil: 'networkidle' });
-        await page.getByPlaceholder('Type Latin...').fill('bata');
+        await page.getByPlaceholder('Type a word').fill('bata');
         assert.ok(await page.locator('textarea').nth(1).inputValue());
         await page.goto(`${baseURL}/ai/sketch`, { waitUntil: 'networkidle' });
-        const notice = page.getByRole('button', { name: 'I Understand', exact: true });
+        const notice = page.getByRole('button', { name: 'Continue', exact: true });
         if (await notice.count()) await notice.click();
         await page.locator('canvas').first().waitFor();
         await page.getByText('Loading AI Model...', { exact: true }).waitFor({ state: 'hidden', timeout: 60000 });

@@ -81,12 +81,12 @@ const WebcamConfig = ({
 };
 
 function readingNote(results: InferenceResult[] | undefined, scanned: boolean) {
-  if (!scanned) return "Upload a photo, or turn on the camera to scan live.";
-  if (!results?.length) return "No clear Baybayin in that frame. Try a brighter, closer photo.";
+  if (!scanned) return "Upload a photo of Baybayin, or turn on the camera. The reading is listed here with its confidence.";
+  if (!results?.length) return "No clear Baybayin in that frame. Use a brighter, closer photo so each character is separate.";
   const average = results.reduce((sum, item) => sum + item.confidence, 0) / results.length;
-  if (average > 0.8) return "That reading looks clear.";
-  if (average > 0.5) return "Most of this looks readable. Check the characters.";
-  return "The reading is uncertain. Try a clearer photo.";
+  if (average > 0.8) return "This reading is clear. Compare each character with the lesson before you copy it.";
+  if (average > 0.5) return "Most of this reading is usable. Check each character, especially a kudlit, against the lesson.";
+  return "This reading is uncertain. Use a clearer photo with the character large in the frame.";
 }
 
 const VisionScreen = () => {
@@ -159,10 +159,9 @@ const VisionScreen = () => {
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
         <DialogContent className="rounded-md border-blue-400 bg-neutral-white text-blue-200 shadow-none">
           <DialogHeader>
-            <DialogTitle className="pr-12 text-blue-200">Model accuracy notice</DialogTitle>
+            <DialogTitle className="pr-12 text-blue-200">About this reading</DialogTitle>
             <DialogDescription className="text-blue-300">
-              The AI model may not be 100% accurate. Expect occasional misreads
-              and always verify the output.
+              Recognition reads a character from a drawing or a photo. A similar shape or a kudlit can be missed, so compare the result with the lesson.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -172,7 +171,7 @@ const VisionScreen = () => {
                 setInfoOpen(false);
               }}
             >
-              I Understand
+              Continue
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -275,7 +274,7 @@ const VisionScreen = () => {
               <Card className="min-h-40 rounded-md border-blue-400 bg-neutral-white py-4 text-blue-200 shadow-none">
                 <CardContent>
                   {detectedBaybayinText == undefined ? (
-                    <p className="text-sm leading-6">The reading shows up here.</p>
+                    <p className="text-sm leading-6">The reading of a photo or camera frame is shown here.</p>
                   ) : (
                     <BaybayinLatin characters={detectedBaybayinText.map((item) => item.className)} />
                   )}
@@ -309,7 +308,7 @@ const VisionScreen = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm leading-6">Scans from this visit show up here.</p>
+                    <p className="text-sm leading-6">Camera readings and photos are listed here with the confidence of each reading.</p>
                   )}
                 </CardContent>
               </Card>

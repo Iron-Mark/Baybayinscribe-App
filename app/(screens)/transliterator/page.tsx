@@ -171,10 +171,10 @@ function TransliterationContent() {
 
   const latinInput = (
     <InputContainer
-      title="Latin Alphabet"
+      title="Latin letters"
       value={latinText}
       onChange={handleLatinChange}
-      placeholder="Type Latin..."
+      placeholder="Type a word"
       headerRight={
         <Select
           value={latinLang}
@@ -219,7 +219,7 @@ function TransliterationContent() {
       title="Baybayin"
       value={latinToBaybayinUnicode(baybayinText)}
       onChange={handleBaybayinChange}
-      placeholder="Ilgy+"
+      placeholder="Type Baybayin"
       className="font-['Noto_Sans_Tagalog'] text-xl sm:text-2xl md:text-3xl lg:text-4xl"
     />
   );

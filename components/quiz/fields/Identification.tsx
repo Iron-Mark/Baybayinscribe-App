@@ -22,7 +22,7 @@ const Identification = (props: IdentificationProps) => {
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
         className="h-20 w-full border-blue-400 bg-neutral-white text-blue-200 placeholder:text-blue-100 md:w-3/4 lg:w-1/2"
-        placeholder="Type your answer here..."
+        placeholder="Type the reading"
       />
       <Button
         onClick={handleSubmit}

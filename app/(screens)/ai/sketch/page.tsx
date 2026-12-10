@@ -30,10 +30,9 @@ const Sketchpad = () => {
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
         <DialogContent className="rounded-md border-blue-400 bg-neutral-white text-blue-200 shadow-none">
           <DialogHeader>
-            <DialogTitle className="pr-12 text-blue-200">Model accuracy notice</DialogTitle>
+            <DialogTitle className="pr-12 text-blue-200">About this reading</DialogTitle>
             <DialogDescription className="text-blue-300">
-              The AI model may not be 100% accurate. Expect occasional misreads
-              and always verify the output.
+              Recognition reads a character from a drawing or a photo. A similar shape or a kudlit can be missed, so compare the result with the lesson.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -43,7 +42,7 @@ const Sketchpad = () => {
                 setInfoOpen(false);
               }}
             >
-              I Understand
+              Continue
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -54,7 +53,7 @@ const Sketchpad = () => {
           <Workspace />
         ) : (
           <p role="status" className="p-6 text-blue-200">
-            Opening the sketchpad…
+            Opening the sketchpad. The canvas will be ready in a moment.
           </p>
         )}
       </div>

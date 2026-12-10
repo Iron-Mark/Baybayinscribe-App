@@ -113,7 +113,7 @@ export default function AllQuizzesPage() {
                 <CardTitle className="line-clamp-2 text-lg text-blue-200">
                   {quiz.metadata.quiz_name}
                 </CardTitle>
-                <CardDescription className="script line-clamp-3 text-blue-300">
+                <CardDescription className="script text-sm leading-6 text-blue-300">
                   {quiz.metadata.description}
                 </CardDescription>
               </CardHeader>

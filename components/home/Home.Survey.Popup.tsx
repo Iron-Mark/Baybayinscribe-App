@@ -33,14 +33,14 @@ const SURVEY_CONFIG = {
     {
       id: "it",
       icon: Code,
-      title: "IT Expert",
-      description: "For developers and tech professionals",
+      title: "I build software",
+      description: "For people who work on software.",
     },
     {
       id: "non-it",
       icon: User,
-      title: "Non-IT User",
-      description: "For general users and enthusiasts",
+      title: "I use the lessons",
+      description: "For people learning Baybayin.",
     },
   ],
 } as const;
@@ -125,11 +125,10 @@ const SurveyContent = ({
       <>
         <DialogHeader>
           <DialogTitle className="mt-8">
-            Help Us Improve BaybayInscribe!
+            Help improve BaybayInscribe
           </DialogTitle>
           <DialogDescription>
-            BaybayInscribe is in early development. Your feedback would help us
-            shape its future. Select your expertise level below.
+            Tell us how you use BaybayInscribe. Choose the form that matches your work.
           </DialogDescription>
         </DialogHeader>
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">

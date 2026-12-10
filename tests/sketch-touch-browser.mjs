@@ -38,8 +38,8 @@ try {
   });
   const response = await page.goto(`${baseURL}/ai/sketch`, { waitUntil: 'networkidle', timeout: 120000 });
   assert.equal(response.status(), 200, 'sketch page must load successfully');
-  const notice = page.getByRole('button', { name: 'I Understand', exact: true });
-  await page.getByRole('heading', { name: 'Model Accuracy Notice' }).waitFor();
+  const notice = page.getByRole('button', { name: 'Continue', exact: true });
+  await page.getByRole('heading', { name: 'About this reading' }).waitFor();
   if (await notice.count()) await notice.click();
   await page.getByRole('button', { name: 'Analyze Drawing', exact: true }).waitFor();
   await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Analyze Drawing')?.disabled, undefined, { timeout: 120000 });

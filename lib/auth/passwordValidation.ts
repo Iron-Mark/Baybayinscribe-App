@@ -101,18 +101,7 @@ export const PASSWORD_MESSAGES = {
 };
 
 export const OFFENSIVE_REJECTIONS = [
-  "Bestie… this ain't 4chan. Try again. 🙄",
-  "Wow, edgy. What are you, 13 and on Xbox Live? 💀",
-  "This password said a slur and got ratio'd. 🔇",
-  "Yikes. This password needs to touch grass. 🌱",
-  "Nah. This one's going straight to cringe Twitter. 🧍‍♂️📸",
-  "Try a password that won't get you canceled in 5 minutes. ✨",
-  "You're not edgy, you're just blocked. 🚫",
-  "Password rejected. Internet points not found. 🫠",
-  "Congratulations, you've unlocked: absolutely not. 🗝️❌",
-  "That password? Straight to jail. Immediately. 🚓",
-  "Get help. This ain't 2010 Xbox chat. 🧠",
-  "Password rejected for crimes against vibes. 🧃",
+  "That password can't be used. Choose a different one.",
 ];
 
 // Get random offensive rejection message

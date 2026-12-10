@@ -49,14 +49,14 @@ try {
     await page.getByRole('heading', { name: 'Baybayin writes syllables' }).waitFor();
     await page.getByRole('button', { name: 'Complete Module', exact: true }).click();
     const congrats = page.getByRole('dialog');
-    await congrats.getByRole('heading', { name: 'Congratulations!' }).waitFor();
+    await congrats.getByRole('heading', { name: 'Module complete' }).waitFor();
     await congrats.getByRole('button', { name: 'Close', exact: true }).first().click({ force: true });
     await congrats.waitFor({ state: 'hidden' });
     const finishedModules = await page.evaluate(() => {
       const raw = localStorage.getItem('baybayinscribe.device-progress');
       return raw ? JSON.parse(raw).modules : [];
     });
-    assert.ok(finishedModules.length > 0, 'completing a lesson stores progress on this device');
+    assert.ok(finishedModules.length > 0, 'completing a lesson stores progress');
     await page.reload({ waitUntil: 'domcontentloaded' });
     const modulesAfterReload = await page.evaluate(() => {
       const raw = localStorage.getItem('baybayinscribe.device-progress');
@@ -87,13 +87,13 @@ try {
       return Array.isArray(rows) && rows.some((row) => row.score === 3 && row.total === 3);
     });
     await page.goto(`${baseURL}/transliterator`, { waitUntil: 'domcontentloaded' });
-    const latin = page.getByPlaceholder('Type Latin...');
+    const latin = page.getByPlaceholder('Type a word');
     await latin.fill('bata');
-    await page.getByPlaceholder('Ilgy+').waitFor();
-    const baybayinValue = await page.getByPlaceholder('Ilgy+').inputValue();
-    assert.equal(baybayinValue, 'ᜊᜆ', 'Filipino transliteration stays on device and shows Unicode');
+    await page.getByPlaceholder('Type Baybayin').waitFor();
+    const baybayinValue = await page.getByPlaceholder('Type Baybayin').inputValue();
+    assert.equal(baybayinValue, 'ᜊᜆ', 'Filipino transliteration shows Unicode');
     await page.goto(`${baseURL}/ai/chat`, { waitUntil: 'domcontentloaded' });
-    await page.getByText('This is the chat screen.').first().waitFor();
+    await page.getByText('Ask how a Baybayin character is read, or how a Tagalog word is written.').first().waitFor();
     assert.equal(await page.getByText('until you sign in').count(), 0);
     assert.deepEqual(writes, [], 'sample reading/practice must never write account records');
     assert.deepEqual(errors, []);

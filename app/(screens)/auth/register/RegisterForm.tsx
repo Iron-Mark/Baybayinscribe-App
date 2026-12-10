@@ -131,7 +131,7 @@ export const RegisterForm = ({
             <BackButton />
           </div>
           <CardDescription className="text-grey-300 mt-2">
-            Join us today and start your journey
+            Create an account to keep your name and sign-in details.
           </CardDescription>
         </CardHeader>
         <CardContent className="max-w-full">

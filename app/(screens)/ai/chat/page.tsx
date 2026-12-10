@@ -44,7 +44,7 @@ const ChatPageHeader = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="truncate text-base font-semibold text-blue-200">Chat</h1>
         <p className="truncate text-sm text-blue-300">
-          This is the chat screen.
+          Ask about a character or a word.
         </p>
       </div>
     </div>
@@ -262,13 +262,13 @@ const ChatPageChatBody = ({
             height={160}
           />
           <div className="flex max-w-sm flex-col gap-2">
-            <p className="text-xl font-semibold text-blue-200">Butty</p>
+            <p className="text-xl font-semibold text-blue-200">Baybayin chat</p>
             <p className="text-sm leading-relaxed text-blue-300">
-              This is the chat screen.
+              Ask how a Baybayin character is read, or how a Tagalog word is written. The chat covers syllables, kudlit, and the consonant characters.
             </p>
           </div>
           <Button variant="blue" className="max-w-xs whitespace-normal" asChild>
-            <Link href="/transliterator">Open the transliterator</Link>
+            <Link href="/transliterator">Transliterate a word</Link>
           </Button>
         </div>
       )}
@@ -304,7 +304,7 @@ const ChatPageInput = ({
         value={input}
         onChange={(event) => setInput(event.target.value)}
         disabled={disabled}
-        placeholder="Write a message"
+        placeholder="Ask about a character or a word"
         autoComplete="off"
         className="h-11 border-blue-400 bg-neutral-white text-base text-blue-200 placeholder:text-blue-300"
       />

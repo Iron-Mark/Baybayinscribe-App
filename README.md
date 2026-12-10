@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/UMak-Gilas-Tech/baybayinscribe-client/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-BaybayInscribe is the app for learning and translating Baybayin. Lessons, quizzes, transliteration, scanning, and on-device character recognition are in the app. Practice in a visit stays on this device.
+BaybayInscribe is the app for learning and translating Baybayin. Lessons, quizzes, transliteration, scanning, and on-device character recognition are in the app.
 
 [View the app](https://baybayinscribe.vercel.app) · [Report Bug](https://github.com/Iron-Mark/baybayinscribe-client-showcase/issues) · [Original Project](https://github.com/UMak-Gilas-Tech/baybayinscribe-client)
 

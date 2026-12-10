@@ -125,22 +125,18 @@ export default function DesktopAbout({
             </button>
           </div>
           <p className="text-sm text-blue-300 font-medium mt-2 mb-6">
-            We aim to revive the Baybayin script by combining tech and tradition
-            making learning our native script accessible, fun, and meaningful.
+            BaybayInscribe teaches Tagalog Baybayin: syllables, kudlit, and the consonant characters, with quizzes, transliteration, scanning, and sketching.
           </p>
 
           {/* Meet the Butty Whale Section */}
           <div className="mb-4 mt-16">
             <h3 className="mb-2 text-blue-300 font-bold">
-              Meet the Butty Whale
+              Butty
             </h3>
             <div className="bg-neutral-white rounded-lg p-4 relative">
               <div className="relative w-full">
                 <p className="text-sm text-blue-300 font-medium w-[80%]">
-                  Butty is your friendly whale mascot, guiding you through the
-                  BaybayInscribe experience. With a playful spirit and a love
-                  for learning, Butty is here to make your journey enjoyable and
-                  engaging.
+                  Butty marks the chat, the scanner, and the quiz result. The lessons and quizzes are the course.
                 </p>
                 <Image
                   src="/images/user.profile/butty.stand.webp"
@@ -156,12 +152,11 @@ export default function DesktopAbout({
           {/* Meet the Developers */}
           <div className="mt-16">
             <h3 className="text-lg font-bold text-blue-300 mb-4">
-              👨‍💻 Meet the Developers
+              The people who built this
             </h3>
             <div className="bg-neutral-white rounded-lg p-4 mb-8">
               <p className="text-sm text-blue-300 font-medium">
-                A dynamic team united by the mission to revive Baybayin through
-                interactive learning and cultural tech.
+                The people who built the lessons, the quizzes, and the reading tools.
               </p>
             </div>
 

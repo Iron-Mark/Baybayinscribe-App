@@ -117,7 +117,7 @@ export default function AllLessonsPage() {
                 <CardTitle className="line-clamp-2 text-lg text-blue-200">
                   {lesson.title}
                 </CardTitle>
-                <CardDescription className="script line-clamp-3 text-blue-300">
+                <CardDescription className="script text-sm leading-6 text-blue-300">
                   {lesson.description}
                 </CardDescription>
               </CardHeader>

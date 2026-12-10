@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { useLessonContext } from "../LessonContext";
-import { CheckCircle2, Lock, FileText, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle2, Lock, FileText, ChevronLeft } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -40,7 +40,6 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
 function LessonContent() {
   const [navigating, setNavigating] = React.useState(false);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = React.useState(false);
-  const [isDescriptionExpanded, setIsDescriptionExpanded] = React.useState(false);
   const { lesson, status, error, isGuest } = useLessonContext();
   const router = useRouter();
 
@@ -111,9 +110,9 @@ function LessonContent() {
   if (status === "Error" || !lesson) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <h2 className="mb-2 text-2xl font-semibold text-blue-200">Lesson Not Found</h2>
-        <p className="text-blue-200">
-          {error || "The lesson you are looking for does not exist."}
+        <h2 className="mb-2 text-2xl font-semibold text-blue-200">This lesson is not in the course</h2>
+        <p className="max-w-md text-center text-blue-200">
+          {error || "Open the lesson list and choose a published lesson."}
         </p>
       </div>
     );
@@ -126,8 +125,6 @@ function LessonContent() {
     );
   const completedCount = modules.filter((m) => m.is_finished).length;
 
-  // Check if description is long (more than 150 characters)
-  const isDescriptionLong = (lesson.learning_resource.description?.length || 0) > 150;
   return (
     <div className="min-h-screen pb-20">
       <div className={cn(
@@ -161,36 +158,11 @@ function LessonContent() {
                     <span className="truncate">{lesson.learning_resource.title}</span>
                   </CardTitle>
                   
-                  {/* Description with expand/collapse */}
                   {lesson.learning_resource.description && (
                     <div className={cn("mt-2 transition-all duration-300", isHeaderCollapsed && "hidden md:block")}>
                       <CardDescription className="text-base leading-relaxed text-blue-200 md:text-lg">
-                        {isDescriptionLong && !isDescriptionExpanded 
-                          ? `${lesson.learning_resource.description.substring(0, 150)}...`
-                          : lesson.learning_resource.description || "No description available."
-                        }
+                        {lesson.learning_resource.description}
                       </CardDescription>
-                      
-                      {isDescriptionLong && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                          className="mt-2 h-auto p-0 text-sm text-blue-300 hover:bg-transparent hover:text-blue-200"
-                        >
-                          {isDescriptionExpanded ? (
-                            <>
-                              <ChevronUp className="h-4 w-4 mr-1" />
-                              Show less
-                            </>
-                          ) : (
-                            <>
-                              <ChevronDown className="h-4 w-4 mr-1" />
-                              Show more
-                            </>
-                          )}
-                        </Button>
-                      )}
                     </div>
                   )}
                 </div>
@@ -225,7 +197,7 @@ function LessonContent() {
                 <span className="text-sm font-semibold text-blue-200">
                   {completedCount}/{modules.length} modules read.
                   {completedCount === modules.length && modules.length > 0 && (
-                    <span className="text-success-600"> All read for this visit.</span>
+                    <span className="text-success-600"> Every module in this lesson is read.</span>
                   )}
                 </span>
               </div>
@@ -247,8 +219,8 @@ function LessonContent() {
             {modules.length === 0 && (
               <div className="col-span-full py-12 text-center text-blue-200">
                 <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium mb-2">No modules yet</p>
-                <p className="text-sm">This lesson doesn&apos;t have any modules yet.</p>
+                <p className="text-lg font-medium mb-2">No modules in this lesson</p>
+                <p className="text-sm">Modules are listed here when they belong to the lesson.</p>
               </div>
             )}
             {(() => {
@@ -325,7 +297,7 @@ function LessonContent() {
                                 </Tooltip>
                               )}
                             </div>
-                            <CardDescription className="mt-2 line-clamp-3 text-sm text-blue-200">
+                            <CardDescription className="mt-2 text-sm leading-6 text-blue-200">
                               {mod.module_description}
                             </CardDescription>
                           </div>

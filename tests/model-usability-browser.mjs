@@ -39,10 +39,10 @@ try {
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${baseURL}/ai/sketch`, { waitUntil: 'networkidle' });
-    const description = page.getByText('The AI model may not be 100% accurate. Expect occasional misreads and always verify the output.', { exact: true });
+    const description = page.getByText('Recognition reads a character from a drawing or a photo. A similar shape or a kudlit can be missed, so compare the result with the lesson.', { exact: true });
     const descriptionContrast = await contrast(description);
     assert.ok(descriptionContrast >= 4.5);
-    await page.getByRole('button', { name: 'I Understand', exact: true }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByRole('button', { name: 'Retry recognition', exact: true }).waitFor();
     assert.equal(await page.locator('.fixed.inset-0.z-50').count(), 0, 'failed initialization cannot trap the page behind an overlay');
     const analyze = page.getByRole('button', { name: 'Analyze Drawing', exact: true });
@@ -67,12 +67,12 @@ try {
     await page.evaluate(() => localStorage.removeItem('agreedAccuracyNotice'));
     const started = Date.now();
     await page.getByRole('link', { name: 'Try scanning', exact: true }).click();
-    const heading = page.getByRole('heading', { name: 'Model Accuracy Notice' });
+    const heading = page.getByRole('heading', { name: 'About this reading' });
     await heading.waitFor();
     const headingContrast = await contrast(heading);
     assert.ok(headingContrast >= 3);
     if (process.env.UI_ARTIFACT_DIR) await page.screenshot({ path: `${process.env.UI_ARTIFACT_DIR}/model-notice-${viewport.width}.png`, fullPage: true });
-    await page.getByRole('button', { name: 'I Understand', exact: true }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     assert.equal(modelRequests, beforeNavigation, 'client-side scanner navigation must reuse the ready model');
     assert.equal(await page.getByRole('button', { name: 'Retry recognition' }).count(), 0);
     await page.getByRole('switch').first().click();

@@ -243,13 +243,13 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
             {!imageSrc && (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-blue-200">
                 <SendToBack className="size-8 text-blue-300" />
-                <p className="text-lg font-medium">Upload an image</p>
-                <p className="text-sm">
-                  Got a Baybayin image? Scan it here. PNG or JPG, up to 5 MB.
+                <p className="text-lg font-medium">Upload a photo</p>
+                <p className="max-w-sm text-sm leading-6">
+                  Upload a PNG or JPG of Baybayin, up to 5 MB. The reading and its confidence are listed beside the photo.
                 </p>
                 <div className="flex flex-row gap-4">
                   <Button onClick={() => fileInputRef.current?.click()}>
-                    Upload an image
+                    Upload a photo
                   </Button>
 
                   {/* <Button variant={"outline"} onClick={() => showScannerGrid()}>
@@ -315,7 +315,7 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
 
                 <div className="absolute bottom-4 -translate-x-1/2 left-1/2 z-10">
                   <Button onClick={() => secondFileInputRef.current?.click()}>
-                    {imageSrc ? "Retry Scan" : "Upload an Image"}
+                    {imageSrc ? "Scan again" : "Upload a photo"}
                   </Button>
                 </div>
 

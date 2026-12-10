@@ -27,7 +27,7 @@ export default function GuestNotice() {
         <Info />
         <AlertTitle className="text-blue-200">BaybayInscribe</AlertTitle>
         <AlertDescription className="text-blue-200">
-          Lessons, quizzes, transliteration, scanning, and sketching are ready. Progress stays on this device.
+          Lessons, quizzes, transliteration, scanning, and sketching are ready.
         </AlertDescription>
         <div className="col-start-2 flex flex-wrap gap-2 pt-2">
           {tools

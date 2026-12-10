@@ -141,11 +141,10 @@ export default function ViewModule() {
         <Dialog open={showCongrats} onOpenChange={setShowCongrats}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Congratulations!</DialogTitle>
+              <DialogTitle>Module complete</DialogTitle>
             </DialogHeader>
             <div className="py-2">
-              You have completed this module. Great job!
-              {lessonContext.isGuest && <p>This progress stays on this device.</p>}
+              You have completed this module.
             </div>
             <DialogFooter>
               <Button onClick={() => setShowCongrats(false)}>

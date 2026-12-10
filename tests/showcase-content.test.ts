@@ -43,7 +43,10 @@ test('bundled lessons and quizzes keep separate IDs and valid MCQ indexes', () =
   assert.equal(allSampleQuizzes[1].id, SAMPLE_QUIZ_KUDLIT_ID);
   assert.equal(allSampleQuizzes[2].id, SAMPLE_QUIZ_SYLLABLES_ID);
   assert.equal(sampleLessonKudlit.title, 'Kudlit vowel marks');
-  assert.equal(sampleLessonKudlit.description, 'A kudlit above makes e or i. A kudlit below makes o or u. The word chooses which.');
+  assert.equal(
+    sampleLessonKudlit.description,
+    'A kudlit changes the vowel already inside a consonant. A mark above is read as i or e, and a mark below is read as u or o. The word chooses which reading of the pair to use.',
+  );
   assert.equal(sampleQuizKudlit.metadata.quiz_name, 'Kudlit marks');
   for (const quiz of allSampleQuizzes) {
     for (const question of quiz.questions) {

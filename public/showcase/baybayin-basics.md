@@ -2,8 +2,6 @@
 
 This lesson is Tagalog Baybayin. Other Philippine scripts are separate. Each character stands for a syllable, not for one Latin letter.
 
-Progress on this lesson stays on this device.
-
 ## Vowels that stand alone
 
 The script has three vowel characters. **e** is not its own character, and neither is **o**.

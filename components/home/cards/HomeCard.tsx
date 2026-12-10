@@ -15,7 +15,7 @@ const CARD_STYLES = {
   disabled: "cursor-not-allowed pointer-events-auto",
   card: {
     base: "relative pr-4 sm:pr-0 mb-6 sm:mb-0 w-full flex-1 flex flex-row items-center overflow-hidden group",
-    size: "sm:max-h-[459px] sm:min-h-[459px] sm:min-w-[300px] sm:flex-col sm:items-stretch max-h-[380px]",
+    size: "sm:min-h-[459px] sm:min-w-[300px] sm:flex-col sm:items-stretch",
     animation: "transition-colors duration-200 hover:border-blue-300",
     disabled:
       "opacity-75 hover:translate-y-0 active:translate-y-0 active:shadow-none active:scale-100",
@@ -35,7 +35,7 @@ const CARD_STYLES = {
     disabled: "group-hover:text-inherit group-hover:font-semibold",
     clamp: "line-clamp-1",
   },
-  description: "text-base text-blue-100 line-clamp-3 mt-1.5 sm:mt-0",
+  description: "text-base leading-6 text-blue-100 mt-1.5 sm:mt-0",
   button: {
     container: "sm:mx-4 sm:mb-4",
     base: "w-fit h-11 text-center rounded-lg font-medium text-blue-900",

@@ -12,13 +12,13 @@ export default function QuizScreen() {
   }, [loadAllQuiz]);
 
   if (error)
-    return <div className="p-4 text-danger-600">Error loading quizzes.</div>;
+    return <div className="p-4 text-danger-600">The quiz list could not be loaded. Refresh the page and try again.</div>;
   if (status == "Loading" || status == "Idle")
-    return <div className="p-4 text-blue-300">Loading...</div>;
+    return <div className="p-4 text-blue-300">Loading the quizzes.</div>;
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-4 text-2xl font-semibold text-blue-200">Available Quizzes</h1>
+      <h1 className="mb-4 text-2xl font-semibold text-blue-200">Baybayin quizzes</h1>
       <QuizList quizzes={quizzes!} />
     </div>
   );

@@ -22,7 +22,7 @@ import {
 
 export function NavMain({
   items,
-  label = "AI-Powered Tools",
+  label = "Tools",
   labelClassName = "",
   extraSpacing = false,
 }: {
