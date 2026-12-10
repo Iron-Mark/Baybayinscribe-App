@@ -53,14 +53,14 @@ export function HomeMainContentScreen() {
         renderItem={(lesson) => (
           <article
             key={lesson.title}
-            className="w-full sm:max-w-[300px] flex-shrink-0"
+            className="w-full cardrow:max-w-[300px] flex-shrink-0"
           >
             <HomeCard
               title={lesson.title}
               description={lesson.description}
               href={`/lesson/${lesson.id}`}
               image={lesson.preview}
-              clampTitle={true}
+              clampTitle={false}
             />
           </article>
         )}
@@ -75,7 +75,7 @@ export function HomeMainContentScreen() {
         renderItem={(quiz) => (
           <article
             key={quiz.metadata.quiz_id}
-            className="w-full h-full sm:max-w-[300px] min-h-fit flex-shrink-0 overflow-auto pt-3"
+            className="w-full h-full cardrow:max-w-[300px] min-h-fit flex-shrink-0 pt-3"
           >
             <HomeCard
               title={quiz.metadata.quiz_name}

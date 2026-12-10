@@ -92,7 +92,7 @@ const InputContainer = memo(function InputContainer({
             value={value}
             onChange={handleChange}
             placeholder={placeholder}
-            className={`resize-none h-[150px] sm:h-[200px] md:h-[300px] lg:h-[400px] bg-blue-900 border border-blue-400 text-blue-200 placeholder:text-blue-100 focus-visible:border-blue-200 focus-visible:ring-2 focus-visible:ring-blue-200 text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden ${className}`}
+            className={`resize-none h-[150px] sm:h-[200px] md:h-[300px] lg:h-[400px] short:!h-24 bg-blue-900 border border-blue-400 text-blue-200 placeholder:text-blue-100 focus-visible:border-blue-200 focus-visible:ring-2 focus-visible:ring-blue-200 text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden ${className}`}
             style={{ wordBreak: "break-word" }}
           />
           <TooltipProvider>

@@ -180,7 +180,7 @@ function TransliterationContent() {
           value={latinLang}
           onValueChange={setLatinLang}
         >
-          <SelectTrigger className="w-fit min-h-11 bg-blue-900 text-blue-200 border-blue-400 focus-visible:ring-blue-200">
+          <SelectTrigger className="w-fit min-w-[9rem] shrink-0 whitespace-nowrap min-h-11 bg-blue-900 text-blue-200 border-blue-400 focus-visible:ring-blue-200">
             <SelectValue placeholder="Language" />
           </SelectTrigger>
           <SelectContent className="bg-neutral-white text-blue-200 border-blue-400">
@@ -246,7 +246,7 @@ function TransliterationContent() {
       <TransliteratorHeader />
 
       <section className="w-full max-w-8xl px-2 sm:px-4 md:px-6 lg:px-8">
-        <div className="flex md:hidden mb-2 sm:mb-3 md:mb-4">
+        <div className="mb-2 flex land:!hidden md:hidden sm:mb-3 md:mb-4">
           <SwitchButton
             onClick={() => setSwitchOrder(!switchOrder)}
             isMobile
@@ -254,7 +254,7 @@ function TransliterationContent() {
           />
         </div>
 
-        <div className="flex flex-col md:flex-row gap-2 sm:gap-3 md:gap-4 items-center relative">
+        <div className="relative flex flex-col items-center gap-2 land:flex-row sm:gap-3 md:flex-row md:gap-4">
           <div className="contents">{switchOrder ? baybayinInput : latinInput}</div>
           <div className="contents">{switchBtn}</div>
           <div className="contents">{switchOrder ? latinInput : baybayinInput}</div>

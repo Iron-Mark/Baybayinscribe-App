@@ -14,16 +14,16 @@ const CARD_STYLES = {
   container: "transition-all duration-500",
   disabled: "cursor-not-allowed pointer-events-auto",
   card: {
-    base: "relative pr-4 sm:pr-0 mb-6 sm:mb-0 w-full flex-1 flex flex-row items-center overflow-hidden group",
-    size: "sm:min-h-[459px] sm:min-w-[300px] sm:flex-col sm:items-stretch",
+    base: "relative pr-4 cardrow:pr-0 mb-6 cardrow:mb-0 w-full flex-1 flex flex-row items-center overflow-hidden group",
+    size: "cardrow:min-h-[459px] cardrow:min-w-[300px] cardrow:flex-col cardrow:items-stretch",
     animation: "transition-colors duration-200 hover:border-blue-300",
     disabled:
       "opacity-75 hover:translate-y-0 active:translate-y-0 active:shadow-none active:scale-100",
   },
   content:
-    "relative ps-4 sm:px-4 flex gap-x-3 items-center sm:flex-col sm:flex-1 sm:gap-y-6",
+    "relative ps-4 cardrow:px-4 flex gap-x-3 items-center cardrow:flex-col cardrow:flex-1 cardrow:gap-y-6",
   imageContainer:
-    "relative flex items-center justify-center sm:bg-blue-900 sm:w-full sm:h-[200px]",
+    "relative flex items-center justify-center cardrow:bg-blue-900 cardrow:w-full cardrow:h-[200px]",
   iconContainer: "w-fit h-fit sm:w-12 sm:h-12 flex items-center justify-center",
   comingSoon: {
     container: "flex flex-col items-center justify-center gap-1",
@@ -37,13 +37,13 @@ const CARD_STYLES = {
   },
   description: "text-base leading-6 text-blue-100 mt-1.5 sm:mt-0",
   button: {
-    container: "sm:mx-4 sm:mb-4",
+    container: "cardrow:mx-4 cardrow:mb-4",
     base: "w-fit h-11 text-center rounded-lg font-medium text-blue-900",
-    size: "sm:w-full sm:h-11 px-3 sm:py-2 ml-2 sm:ml-0",
-    disabled: "sm:bg-blue-800 text-blue-100 cursor-not-allowed",
-    enabled: "bg-transparent sm:bg-blue-300 sm:hover:bg-blue-200",
+    size: "cardrow:w-full cardrow:h-11 px-3 cardrow:py-2 ml-2 cardrow:ml-0",
+    disabled: "cardrow:bg-blue-800 text-blue-100 cursor-not-allowed",
+    enabled: "bg-transparent cardrow:bg-blue-300 cardrow:hover:bg-blue-200",
     chevron: {
-      base: "text-blue-300 sm:hidden -ml-4",
+      base: "text-blue-300 cardrow:hidden -ml-4",
       disabled: "opacity-50",
     },
   },
@@ -131,7 +131,7 @@ export function HomeCard({
               </div>
             )}
           </div>
-          <div className="min-w-fit sm:min-w-auto">
+          <div className="min-w-0 cardrow:min-w-auto">
             <CardTitle
               className={cn(
                 CARD_STYLES.title.base,
@@ -158,7 +158,7 @@ export function HomeCard({
             id={buttonId}
           >
             <div className="flex items-center justify-center gap-2">
-              <span className="hidden sm:inline">
+              <span className="hidden cardrow:inline">
                 {isComingSoon ? "Coming Soon" : buttonText}
               </span>
               <ChevronRight

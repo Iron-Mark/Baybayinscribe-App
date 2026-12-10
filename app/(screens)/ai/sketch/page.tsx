@@ -48,7 +48,7 @@ const Sketchpad = () => {
         </DialogContent>
       </Dialog>
 
-      <div className="flex min-h-full w-full items-center justify-center py-4">
+      <div className="flex h-full min-h-0 w-full flex-col items-center py-2">
         {Workspace ? (
           <Workspace />
         ) : (

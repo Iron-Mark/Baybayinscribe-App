@@ -59,7 +59,7 @@ export function SwitchButton({
             className={
               isMobile
                 ? "ml-auto w-1/3 min-w-[140px] border border-blue-400 bg-neutral-white text-blue-200 hover:bg-blue-800 hover:text-blue-200"
-                : "hidden border border-blue-400 bg-neutral-white text-blue-200 hover:bg-blue-800 hover:text-blue-200 md:flex"
+                : "hidden border border-blue-400 bg-neutral-white text-blue-200 hover:bg-blue-800 hover:text-blue-200 land:!flex md:flex"
             }
           >
             {isMobile ? (

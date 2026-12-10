@@ -275,8 +275,8 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full max-w-5xl flex-col items-center gap-4 px-4">
-      <div className="flex w-full gap-2 overflow-x-auto">
+    <div className="relative flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center gap-3 px-4">
+      <div className="flex w-full shrink-0 gap-2 overflow-x-auto">
           {sketchpadContext.selectedCharacters.map((label, index) => (
             <CharacterSelectionItem
               key={index}
@@ -300,8 +300,8 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           />
       </div>
       <CharacterSelectionDrawer />
-      <div className="flex w-full flex-col items-stretch gap-3 md:flex-row md:items-start">
-        <div className="flex flex-row flex-wrap gap-2 md:flex-col">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-stretch gap-3 md:flex-row md:items-stretch">
+        <div className="flex shrink-0 flex-row flex-wrap gap-2 md:flex-col">
           <Button type="button" size="icon" onClick={clear} aria-label="Clear canvas">
             <Trash />
           </Button>
@@ -342,7 +342,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
             <InfoIcon />
           </Button>
         </div>
-        <div className="relative h-[min(62dvh,32rem)] min-h-64 w-full">
+        <div className="relative min-h-16 w-full flex-1">
           <canvas
             ref={canvasRef}
             className="h-full w-full cursor-crosshair touch-none border border-blue-400 bg-neutral-white"
@@ -377,7 +377,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       </div>
 
       {/* submit button below canvas */}
-      <div className="w-full">
+      <div className="w-full shrink-0">
         <Button
           onClick={handleSubmit}
           className="w-full"

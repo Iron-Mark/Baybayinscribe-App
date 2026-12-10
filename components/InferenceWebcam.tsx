@@ -309,7 +309,7 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
                 </div>
                 <canvas
                   ref={canvasRef}
-                  className="pointer-events-none absolute top-0 left-0 z-50 h-full w-full"
+                  className="pointer-events-none absolute top-0 left-0 z-10 h-full w-full"
                   style={{ pointerEvents: "none" }}
                 ></canvas>
 
@@ -350,7 +350,7 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
             />
             <canvas
               ref={canvasRef}
-              className="pointer-events-none absolute top-0 left-0 z-50 h-full w-full"
+              className="pointer-events-none absolute top-0 left-0 z-10 h-full w-full"
               style={{ pointerEvents: "none" }}
             />
           </div>

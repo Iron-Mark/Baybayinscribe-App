@@ -30,11 +30,11 @@ export function ContentSection<
   return (
     <section className={cn("mb-8 w-full", className)}>
       <SectionNavigation title={title} seeMoreHref={seeMoreHref} />
-      <div className="w-full max-h-[600px] overflow-y-auto sm:max-h-none sm:overflow-x-auto">
+      <div className="w-full cardrow:overflow-x-auto">
         <div
           className={cn(
-            "flex flex-col gap-4 sm:gap-x-6",
-            "sm:flex-row sm:space-x-4 sm:space-y-0 sm:pb-2 sm:pt-4"
+            "flex flex-col gap-4",
+            "cardrow:flex-row cardrow:gap-x-6 cardrow:space-x-4 cardrow:space-y-0 cardrow:pb-2 cardrow:pt-4"
           )}
         >
           {isLoading ? (

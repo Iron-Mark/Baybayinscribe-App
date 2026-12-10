@@ -22,7 +22,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { toast } from "sonner";
 import { isSampleContent } from "@/lib/showcase-content";
 
 function ProgressBar({ value, max }: { value: number; max: number }) {
@@ -320,7 +319,6 @@ function LessonContent() {
                                 await router.push(
                                   `${lesson.learning_resource.id}/${mod.module_id}/view`
                                 );
-                                toast("Navigating to module...", {});
                               }}
                             >
                               {navigating ? "Loading..." : "View Module"}
