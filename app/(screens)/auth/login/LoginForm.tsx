@@ -114,7 +114,7 @@ export const LoginForm = ({
         </CardHeader>
         <CardContent className="max-w-full">
           <Button asChild variant="outline" className="mb-4 w-full">
-            <Link href="/">Continue without an account</Link>
+            <Link href="/learn">Continue without an account</Link>
           </Button>
           <SocialLoginButtons {...memoizedSocialHandlers} />
 

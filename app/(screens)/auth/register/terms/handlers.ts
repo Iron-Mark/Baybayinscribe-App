@@ -127,7 +127,7 @@ export const handleSubmit = async (
     }
 
     toast.success("Registration completed successfully! Please wait...");
-    router.push("/");
+    router.push("/learn");
   } catch (err) {
     console.error("Error saving preferences:", err);
     setError("An error occurred. Please try again.");

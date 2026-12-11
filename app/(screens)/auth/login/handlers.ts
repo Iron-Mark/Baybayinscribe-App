@@ -31,12 +31,12 @@ export const createLoginHandlers = ({
         {
           email: values.email,
           password: values.password,
-          callbackURL: "/",
+          callbackURL: "/learn",
         },
         {
           onSuccess: () => {
             toast.success("Successfully signed in! Please wait...");
-            router.push("/");
+            router.push("/learn");
           },
           onError: (ctx) => {
             setLoginError(ctx.error?.message || "This account does not exist.");
@@ -52,7 +52,7 @@ export const createLoginHandlers = ({
 
   const { handleGoogleSignIn, handleFacebookSignIn /*handleRedditSignIn*/ } = createSocialHandlers({
     setLoginError,
-    callbackURL: "/",
+    callbackURL: "/learn",
   });
 
   return {

@@ -69,7 +69,7 @@ export const createRegisterHandlers = ({
 
   const { handleGoogleSignIn, handleFacebookSignIn /*handleRedditSignIn*/ } = createSocialHandlers({
     setLoginError,
-    callbackURL: "/",
+    callbackURL: "/learn",
   });
 
   return {

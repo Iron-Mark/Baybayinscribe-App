@@ -8,6 +8,7 @@ import {
   PencilRuler,
   BotMessageSquare,
   BookOpenText,
+  CircleHelp,
   ListTodo,
   UserCog,
   Users,
@@ -121,7 +122,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "Return as User",
-          url: "/",
+          url: "/learn",
           icon: SkipBack,
         },
         {
@@ -182,6 +183,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             name: "Quiz",
             url: "/quiz/all",
             icon: ListTodo,
+          },
+          {
+            name: "FAQ",
+            url: "/faq",
+            icon: CircleHelp,
           },
         ],
   };

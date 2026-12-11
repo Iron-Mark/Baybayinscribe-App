@@ -19,6 +19,7 @@ export default function AppShell({
 }>) {
   const pathname = usePathname();
   const isLoginPage =
+    pathname === "/" ||
     pathname === "/auth/login" ||
     pathname === "/auth/register" ||
     pathname === "/auth/register/userinfo" ||

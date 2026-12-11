@@ -58,7 +58,7 @@ try {
       let modelReady = false;
       page.on('console', (message) => { if (message.text().includes('Model ready for inference!')) modelReady = true; });
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto(baseURL, { waitUntil: 'networkidle' });
+      await page.goto(`${baseURL}/learn`, { waitUntil: 'networkidle' });
       if (!signedIn) await page.getByRole('complementary', { name: 'Guest mode' }).waitFor();
       else assert.equal(await page.getByRole('complementary', { name: 'Guest mode' }).count(), 0);
       // Home survey is unrelated to guest mode; dismiss it if it appears.

@@ -92,6 +92,13 @@ export function indexablePages(): IndexablePage[] {
       priority: 1,
     },
     {
+      path: "/learn",
+      title: "Lessons and quizzes",
+      description:
+        "Open the Tagalog Baybayin lessons and quizzes included with BaybayInscribe. Bata is written ᜊᜆ.",
+      priority: 0.9,
+    },
+    {
       path: "/lesson/all",
       title: "Baybayin lessons",
       description:
@@ -133,6 +140,13 @@ export function indexablePages(): IndexablePage[] {
       title: "Scan a Baybayin character",
       description:
         "Point the camera at a Baybayin character and read it on your device. The scanner recognizes a character. It does not translate a sentence.",
+      priority: 0.8,
+    },
+    {
+      path: "/faq",
+      title: "Baybayin questions",
+      description:
+        "Short answers on Tagalog Baybayin: the vowels, bata as ᜊᜆ, kudlit marks, and final consonants.",
       priority: 0.8,
     },
     {
@@ -265,8 +279,8 @@ export function faqJsonLd(origin = resolveSiteOrigin()) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": `${origin}/#faq`,
-    url: origin,
+    "@id": `${origin}/faq#faq`,
+    url: `${origin}/faq`,
     mainEntity: baybayinAnswers.map((item) => ({
       "@type": "Question",
       name: item.question,

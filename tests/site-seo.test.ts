@@ -49,7 +49,9 @@ test("citable Baybayin answers match the lessons", () => {
 test("the sitemap lists public learning pages and leaves private routes out", () => {
   const paths = indexablePages().map((page) => page.path);
   assert.equal(paths.includes("/"), true);
+  assert.equal(paths.includes("/learn"), true);
   assert.equal(paths.includes("/transliterator"), true);
+  assert.equal(paths.includes("/faq"), true);
   assert.equal(paths.includes("/lesson/sample-baybayin-introduction/sample-file-basics/view"), true);
   assert.equal(paths.includes("/quiz/sample-baybayin-basics/view"), true);
   for (const path of paths) {

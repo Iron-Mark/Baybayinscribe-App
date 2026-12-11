@@ -21,7 +21,7 @@ export default function TopNavbar() {
     if (pathname?.startsWith("/admin")) {
       router.push("/admin");
     } else {
-      router.push("/");
+      router.push("/learn");
     }
   };
 

@@ -6,7 +6,7 @@ import { transformSync } from 'esbuild';
 import { isGuestPage } from '../lib/auth/guest-routes';
 
 test('guest page allowlist includes showcase flows and the chat screen, and excludes accounts and admin', () => {
-  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/lesson/example', '/lesson/example/module/view', '/quiz', '/quiz/all', '/quiz/example/view', '/quiz/take/example']) {
+  for (const path of ['/', '/learn', '/faq', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/lesson/example', '/lesson/example/module/view', '/quiz', '/quiz/all', '/quiz/example/view', '/quiz/take/example']) {
     assert.equal(isGuestPage(path), true, path);
   }
   for (const path of ['/admin', '/admin/users', '/auth/register/terms', '/api/quiz/save', '/lesson/example/edit', '/quiz/example/edit', '/transliterator-secret']) {
@@ -31,7 +31,7 @@ test('real middleware permits anonymous showcase/model assets but retains privat
     const url = new URL(path, 'https://app.invalid');
     return { response: await holder.exports.middleware({ url: url.href, nextUrl: url, headers: new Headers() }), checks };
   }
-  for (const path of ['/', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin', '/robots.txt', '/sitemap.xml', '/llms.txt']) {
+  for (const path of ['/', '/learn', '/faq', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin', '/landing/demo.mp4', '/robots.txt', '/sitemap.xml', '/llms.txt']) {
     const result = await run(path);
     assert.equal(result.response.status, 204, path);
     assert.equal(result.checks, 0);

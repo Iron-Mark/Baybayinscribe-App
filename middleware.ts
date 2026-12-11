@@ -16,6 +16,8 @@ export async function middleware(request: NextRequest) {
     pathname.includes(".jpg") ||
     pathname.includes(".webp") ||
     pathname.includes(".svg") ||
+    pathname.includes(".mp4") ||
+    pathname.includes(".webm") ||
     pathname.includes(".woff2") ||
     pathname.includes(".woff") ||
     pathname.includes(".ttf") ||

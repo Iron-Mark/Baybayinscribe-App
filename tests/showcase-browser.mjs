@@ -34,7 +34,7 @@ try {
       if (new URL(request.url()).pathname.startsWith('/models/')) modelRequests.push(request.url());
       if (new URL(request.url()).pathname.startsWith('/api/') && request.method() !== 'GET') writes.push(request.url());
     });
-    await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${baseURL}/learn`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: 'Introduction to Baybayin' }).first().waitFor();
     if (viewport.width >= 768) {
       await page.getByText('BaybayInscribe', { exact: true }).first().waitFor();
