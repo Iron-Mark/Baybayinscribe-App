@@ -1,9 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="572.359" height="511.969" viewBox="0 0 572.359 511.969" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Blob BG" d="M341.972 2.01983C398.736 -1.37502 462.756 -5.43619 502.725 35.0133C542.586 75.3526 525.176 139.658 533.418 195.766C544.374 270.342 597.327 347.526 558.089 411.883C515.292 482.08 423.94 503.419 341.972 509.778C252.194 516.742 155.165 509.857 89.5025 448.236C22.4168 385.28 -17.2829 284.403 7.36437 195.766C29.5674 115.919 127.641 94.6847 199.362 53.1563C244.794 26.85 289.567 5.15397 341.972 2.01983Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_4)"/>
-<defs>
-<linearGradient id="paint0_linear_0_4" x1="286.179" y1="5.96918e-07" x2="286.179" y2="511.969" gradientUnits="userSpaceOnUse">
-<stop offset="0.258213" stop-color="#7C8EC6"/>
-<stop offset="0.871" stop-color="#576EB6"/>
-</linearGradient>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="572.359" height="511.969" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 572.359 511.969"><path id="Blob BG" fill="url(#paint0_linear_0_4)" fill-rule="evenodd" d="M341.972 2.01983C398.736 -1.37502 462.756 -5.43619 502.725 35.0133C542.586 75.3526 525.176 139.658 533.418 195.766C544.374 270.342 597.327 347.526 558.089 411.883C515.292 482.08 423.94 503.419 341.972 509.778C252.194 516.742 155.165 509.857 89.5025 448.236C22.4168 385.28 -17.2829 284.403 7.36437 195.766C29.5674 115.919 127.641 94.6847 199.362 53.1563C244.794 26.85 289.567 5.15397 341.972 2.01983Z" clip-rule="evenodd"/><defs><linearGradient id="paint0_linear_0_4" x1="286.179" x2="286.179" y1="0" y2="511.969" gradientUnits="userSpaceOnUse"><stop offset=".258" stop-color="#7C8EC6"/><stop offset=".871" stop-color="#576EB6"/></linearGradient></defs></svg>
