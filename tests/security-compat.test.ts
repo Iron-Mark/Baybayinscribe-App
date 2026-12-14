@@ -147,16 +147,26 @@ test("the legacy Drizzle loader uses patched esbuild for sync and async transfor
   }
 });
 
-test("glob overrides preserve the callback API required by legacy rimraf callers", () => {
+test("security overrides enforce patched tar, rimraf/glob, minimatch, and drop unused next-pwa", () => {
   const requireFromRoot = createRequire(join(process.cwd(), "package.json"));
-  for (const owner of ["del", "@tensorflow-models/face-detection"]) {
-    const requireFromOwner = createRequire(requireFromRoot.resolve(owner));
-    const requireFromRimraf = createRequire(requireFromOwner.resolve("rimraf"));
-    const glob = requireFromRimraf("glob");
-    assert.equal(typeof glob, "function", `${owner} still requires glob's callback API`);
-    assert.equal(typeof glob.sync, "function");
-  }
+  const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  assert.equal("next-pwa" in (pkg.dependencies ?? {}), false);
 
-  const requireFromModernRimraf = createRequire(requireFromRoot.resolve("rimraf"));
-  assert.equal(typeof requireFromModernRimraf("glob").glob, "function");
+  const tarPkg = requireFromRoot("tar/package.json") as { version: string };
+  const [tarMajor, tarMinor, tarPatch] = tarPkg.version.split(".").map(Number);
+  assert.ok(tarMajor > 8 || (tarMajor === 8 && (tarMinor > 0 || tarPatch >= 2)), `tar=${tarPkg.version}`);
+
+  const requireFromRimraf = createRequire(requireFromRoot.resolve("rimraf"));
+  const globMod = requireFromRimraf("glob") as { glob?: unknown };
+  assert.equal(typeof globMod.glob, "function");
+  const globPkg = requireFromRimraf("glob/package.json") as { version: string };
+  const [globMajor, globMinor, globPatch] = globPkg.version.split(".").map(Number);
+  assert.ok(globMajor > 14 || (globMajor === 14 && (globMinor > 0 || globPatch >= 6)), `glob=${globPkg.version}`);
+
+  const requireFromGlob = createRequire(requireFromRimraf.resolve("glob/package.json"));
+  const minimatchPkg = requireFromGlob("minimatch/package.json") as { version: string };
+  const [mmMajor, mmMinor, mmPatch] = minimatchPkg.version.split(".").map(Number);
+  assert.ok(mmMajor > 11 || (mmMajor === 11 && (mmMinor > 0 || mmPatch >= 10)), `minimatch=${minimatchPkg.version}`);
 });
