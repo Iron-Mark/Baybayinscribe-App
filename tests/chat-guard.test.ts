@@ -7,6 +7,29 @@ test("chat guard allows a Baybayin question and a single word", () => {
   const word = screenChatQuestion("bata");
   assert.equal(word.ok, true);
   if (word.ok) assert.equal(word.normalized, "bata");
+  assert.equal(screenChatQuestion("What sound does ba make?").ok, true);
+  assert.equal(screenChatQuestion("How is bata written?").ok, true);
+  assert.equal(screenChatQuestion("How do you write bata?").ok, true);
+  assert.equal(screenChatQuestion("How do you write bunga?").ok, true);
+  assert.equal(screenChatQuestion("What does flower mean?").ok, true);
+  assert.equal(screenChatQuestion("What does bunga mean?").ok, true);
+  assert.equal(screenChatQuestion("What is the meaning of night?").ok, true);
+});
+
+test("chat guard allows a sound question about a syllable that is also an English word", () => {
+  assert.equal(screenChatQuestion("What sound does be make?").ok, true);
+  assert.equal(screenChatQuestion("What sound does to make?").ok, true);
+  assert.equal(screenChatQuestion("What sound does me make?").ok, true);
+  assert.equal(screenChatQuestion("What sound does a make?").ok, true);
+  assert.equal(screenChatQuestion("How do you pronounce e?").ok, true);
+  assert.equal(screenChatQuestion("How is o written?").ok, true);
+});
+
+test("chat guard keeps ordinary sound questions off the Baybayin topic", () => {
+  assert.equal(screenChatQuestion("what sound does a dog make").ok, false);
+  assert.equal(screenChatQuestion("what does the weather mean").ok, true);
+  assert.equal(screenChatQuestion("what should I be doing").ok, false);
+  assert.equal(screenChatQuestion("go to the store").ok, false);
 });
 
 test("chat guard stops slurs, injection, and unrelated questions before a model call", () => {

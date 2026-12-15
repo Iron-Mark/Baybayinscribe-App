@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import useQuizStore from "@/app/store/store.quiz";
-import { Quiz, QuizDifficulty } from "@/types/type.quiz";
+import { Quiz } from "@/types/type.quiz";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,13 +21,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const FILTER_OPTIONS = [
-  { label: "All quizzes", value: "all" },
-  { label: "Easy", value: QuizDifficulty.Easy },
-  { label: "Moderate", value: QuizDifficulty.Moderate },
-  { label: "Hard", value: QuizDifficulty.Hard },
-];
+import { isSampleContent } from "@/lib/showcase-content";
+import { matchesSearch, withLessonGlosses } from "@/lib/public-search";
+import { quizDifficultyOptions, quizEmptyMessage } from "@/lib/quiz/catalog-filter";
+import { CourseNav } from "@/components/course/CourseNav";
 
 const fieldClass =
   "h-11 w-full rounded-md border-blue-400 bg-neutral-white text-blue-200 placeholder:text-blue-300";
@@ -47,7 +44,14 @@ export default function AllQuizzesPage() {
     let filtered = quizzes;
     if (search) {
       filtered = filtered.filter((quiz) =>
-        quiz.metadata.quiz_name.toLowerCase().includes(search.toLowerCase())
+        matchesSearch(
+          search,
+          ...withLessonGlosses([
+            quiz.metadata.quiz_name,
+            quiz.metadata.description ?? "",
+            ...(quiz.questions ?? []).map((question) => question.question ?? ""),
+          ])
+        )
       );
     }
     if (filter !== "all") {
@@ -68,6 +72,7 @@ export default function AllQuizzesPage() {
           Quizzes
         </h1>
         <p className="text-sm text-blue-300">{countLabel}</p>
+        <CourseNav omit="/quiz/all" className="mt-2" />
       </header>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
@@ -83,7 +88,7 @@ export default function AllQuizzesPage() {
             <SelectValue placeholder="All quizzes" />
           </SelectTrigger>
           <SelectContent>
-            {FILTER_OPTIONS.map((option) => (
+            {quizDifficultyOptions((quizzes ?? []).map((quiz) => quiz.metadata.difficulty ?? "")).map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -99,9 +104,20 @@ export default function AllQuizzesPage() {
           ))}
         </div>
       ) : filteredQuizzes.length === 0 ? (
-        <p className="py-12 text-center text-sm text-blue-300">
-          No quizzes match this search.
-        </p>
+        <div className="flex flex-col items-center gap-3 py-12">
+          <p className="text-center text-sm text-blue-300">
+            {quizEmptyMessage(search, filter, quizzes?.length ?? 0)}
+          </p>
+          {search.trim() ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="inline-flex min-h-11 items-center text-sm text-blue-200 underline"
+            >
+              Clear search
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredQuizzes.map((quiz) => (
@@ -119,14 +135,18 @@ export default function AllQuizzesPage() {
               </CardHeader>
               <CardFooter className="mt-auto flex flex-col items-stretch gap-3 px-4">
                 <p className="text-xs text-blue-300">
-                  {quiz.metadata.difficulty} · Updated{" "}
-                  {quiz.metadata.updated_at
-                    ? new Date(quiz.metadata.updated_at).toLocaleDateString()
-                    : "—"}
+                  {quiz.metadata.difficulty}
+                  {isSampleContent(quiz.metadata.quiz_id)
+                    ? null
+                    : ` · Updated ${
+                        quiz.metadata.updated_at
+                          ? new Date(quiz.metadata.updated_at).toLocaleDateString()
+                          : "—"
+                      }`}
                 </p>
                 <Button variant="blue" asChild>
                   <Link href={`/quiz/${quiz.metadata.quiz_id}/view`}>
-                    View quiz
+                    Open the quiz
                     <ArrowRight />
                   </Link>
                 </Button>

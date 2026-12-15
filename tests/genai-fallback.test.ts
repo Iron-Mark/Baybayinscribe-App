@@ -12,6 +12,7 @@ import { resetChatCache } from "../lib/ai/chat-cache";
 import * as chatGuard from "../lib/ai/chat-guard";
 import { resetChatLimits } from "../lib/ai/chat-limit";
 import * as chatLimit from "../lib/ai/chat-limit";
+import * as lessonAnswers from "../lib/ai/lesson-answers";
 import * as chatCache from "../lib/ai/chat-cache";
 import {
   DEFAULT_PANDEV_API_BASE,
@@ -71,6 +72,7 @@ function loadGenAIAction(options: {
       if (specifier === "./ai/chat-guard") return chatGuard;
       if (specifier === "./ai/chat-cache") return chatCache;
       if (specifier === "./ai/chat-limit") return chatLimit;
+      if (specifier === "./ai/lesson-answers") return lessonAnswers;
       if (specifier === "./ai/provider") {
         return {
           extractJsonText,
@@ -124,6 +126,10 @@ test("public chat filters before PanDev, caches a repeat, and rate-limits the mo
   assert.equal(slur.ok, false);
   if (!weather.ok) assert.match(weather.text, /Ask a Baybayin question/);
   if (!slur.ok) assert.match(slur.text, /can't be sent/);
+  assert.equal(calls, 0);
+  const taught = await anon.promptGemini("How do you write bata?");
+  assert.equal(taught.ok, true);
+  if (taught.ok) assert.match(taught.text, /ᜊᜆ/);
   assert.equal(calls, 0);
   for (const question of ["bahay", "  Bahay ", "araw", "gabi", "tubig"]) {
     const reply = await anon.promptGemini(question);

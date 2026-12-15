@@ -37,8 +37,13 @@ const QuizPlayerStatistics = ({
 
   return (
     <>
-      <div className="w-full p-2 sm:p-4 rounded-lg inline-flex justify-between items-center">
-        <div className="flex justify-start items-center gap-4">
+      <div className="inline-flex w-full flex-wrap items-center justify-between gap-2 rounded-lg p-2 sm:p-4">
+        <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-4">
+          {quizTakeContext.health != undefined ? (
+            <span className="text-sm text-blue-200">
+              {quizTakeContext.health} {quizTakeContext.health === 1 ? "life" : "lives"} left
+            </span>
+          ) : null}
           {quizTakeContext.health != undefined && initialHealth != undefined
             ? Array.from({ length: initialHealth }).map((value, index) =>
                 quizTakeContext.health! > index ? (

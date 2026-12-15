@@ -2,7 +2,8 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { Undo, Trash, InfoIcon } from "lucide-react";
 import { useInferenceStore, InferenceState, InferenceStatus } from "@/app/store/store.inference";
-import baybayify, { baybayinToLatin } from "@/lib/baybayify";
+import { describeReading, lessonForReading } from "@/lib/recognition-reading";
+import Link from "next/link";
 import { Button } from "../ui/button";
 import {
   CharacterSelectionDrawer,
@@ -279,12 +280,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
       <div className="flex w-full shrink-0 gap-2 overflow-x-auto">
           {sketchpadContext.selectedCharacters.map((label, index) => (
             <CharacterSelectionItem
-              key={index}
+              key={`${label}-${index}`}
               label={label}
-              character={baybayify(label)}
+              character={label}
               onClick={() => {
                 sketchpadContext.setSelectedCharacters(
-                  sketchpadContext.selectedCharacters.filter((c) => c !== label)
+                  sketchpadContext.selectedCharacters.filter((_, itemIndex) => itemIndex !== index)
                 );
               }}
             />
@@ -358,7 +359,7 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           {sketchpadContext.selectedCharacters.length > 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
               <span
-                className="whitespace-pre font-[Baybayin_Simple_TAWBID] text-blue-300"
+                className="script whitespace-pre text-blue-300"
                 style={{
                   fontSize: `${
                     Math.min(
@@ -393,8 +394,12 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           <DialogHeader>
             <DialogTitle className="pr-12 text-blue-200">No Baybayin detected</DialogTitle>
           </DialogHeader>
-          <div className="py-4 text-center text-blue-300">
-            Draw the character again, then analyze it.
+          <div className="flex flex-col items-center gap-3 py-4 text-center text-blue-300">
+            <p>Draw the character again, then analyze it.</p>
+            <Link href="/lesson/sample-baybayin-introduction" className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 text-sm text-blue-200 underline">
+              <span>Open the lesson</span>
+              <span className="font-normal">Introduction to Baybayin</span>
+            </Link>
           </div>
           <div className="flex justify-end">
             <Button onClick={() => setShowNoDetectionDialog(false)}>
@@ -410,28 +415,43 @@ const StandaloneSketchpad: React.FC<StandaloneSketchpadProps> = ({
           <SheetHeader>
             <SheetTitle className="text-blue-200">Recognition results</SheetTitle>
             <SheetDescription className="text-blue-300">
-              Each detected character and how sure the model is.
+              Each reading names the character and how sure the recognition is. Compare it with the lesson.
             </SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-3">
             {inference.localInferenceResult &&
             inference.localInferenceResult.length > 0 ? (
-              inference.localInferenceResult.map((item, idx) => (
+              inference.localInferenceResult.map((item, idx) => {
+                const reading = describeReading(item.className);
+                const lesson = lessonForReading(item.className);
+                return (
                 <div
                   key={idx}
-                  className="flex items-center gap-4 rounded-md border border-blue-400 bg-neutral-white p-3"
+                  className="flex flex-col gap-2 rounded-md border border-blue-400 bg-neutral-white p-3"
                 >
-                  <span className="font-[Baybayin_Simple_TAWBID] text-3xl text-blue-200">
-                    {baybayify(item.className)}
-                  </span>
-                  <span className="text-lg text-blue-300">
-                    {baybayinToLatin(item.className)}
-                  </span>
-                  <span className="ml-auto text-sm text-blue-300">
-                    {(item.confidence * 100).toFixed(0)}%
-                  </span>
+                  <div className="flex items-center gap-4">
+                    <span className="script text-3xl text-blue-200">
+                      {reading.glyphs}
+                    </span>
+                    <span className="text-lg text-blue-300">
+                      {reading.spoken}
+                    </span>
+                    <span className="ml-auto text-sm text-blue-300">
+                      {(item.confidence * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                  {lesson ? (
+                    <Link
+                      href={`/lesson/${lesson.id}`}
+                      className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 text-sm text-blue-200 underline"
+                    >
+                      <span>Open the lesson</span>
+                      <span className="font-normal">{lesson.name}</span>
+                    </Link>
+                  ) : null}
                 </div>
-              ))
+                );
+              })
             ) : (
               <p className="text-center text-sm text-blue-300">No characters detected.</p>
             )}

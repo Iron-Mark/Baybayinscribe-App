@@ -15,7 +15,7 @@ export function SectionNavigation({
   className,
   itemCount = 0,
 }: SectionNavigationProps) {
-  const showSeeMore = itemCount >= 5;
+  const showSeeMore = Boolean(seeMoreHref) && itemCount > 0;
 
   return (
     <div className={cn("w-full", className)}>

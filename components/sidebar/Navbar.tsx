@@ -56,8 +56,7 @@ export default function TopNavbar() {
             </TooltipTrigger>
             <TooltipContent>
               <p>
-                Go to {pathname?.startsWith("/admin") ? "Admin" : "User"}{" "}
-                Dashboard
+                {pathname?.startsWith("/admin") ? "Open the admin panel" : "Open the lessons"}
               </p>
             </TooltipContent>
           </Tooltip>

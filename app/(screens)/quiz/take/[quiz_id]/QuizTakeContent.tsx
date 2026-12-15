@@ -12,10 +12,12 @@ import baybayifyWord from "../../../../../lib/baybayify";
 import QuizDoneDialog from "../../../../../components/quiz/dialog/QuizDoneDialog";
 import { useQuizTakeContext } from "./QuizTakeContext";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import useQuizStore from "@/app/store/store.quiz";
 import { authClient } from "@/app/lib/auth-client";
-import { isSampleContent } from '@/lib/showcase-content';
+import { isSampleContent, relatedSampleLesson } from '@/lib/showcase-content';
 import { rememberQuizAttempt } from '@/lib/device-progress';
+import { reviewMissedQuestions } from '@/lib/quiz/review';
 
 export const SubmitButton = () => {
   const { onSubmit } = useQuizTakeContext();
@@ -26,10 +28,11 @@ export const SubmitButton = () => {
   );
 };
 
-export const QuizTakeContent = () => {
+export const QuizTakeContent = ({ onRetry }: { onRetry?: () => void }) => {
   const quizContext = useQuizTakeContext();
   const router = useRouter();
   const submitQuizAnswers = useQuizStore((state) => state.submitQuizAnswers);
+  const quizStatus = useQuizStore((state) => state.status);
   const { quiz, health, progress, answerHistory, recordAnswer } = quizContext;
   const [userId, setUserId] = React.useState<string | null>(null);
 
@@ -92,25 +95,6 @@ export const QuizTakeContent = () => {
     userId,
   ]);
 
-  // Add helper function to compute total score
-  const calculateScore = () => {
-    if (!quizContext.quiz) return 0;
-    return quizContext.quiz.questions.reduce((acc, question) => {
-      const answerRecord = quizContext.answerHistory.find(
-        (a) => a.quiz_question_id === question.id
-      );
-      if (answerRecord?.is_correct) {
-        let multiplier = 1;
-        if (quizContext.quiz!.metadata.difficulty === "Moderate")
-          multiplier = 1.5;
-        else if (quizContext.quiz?.metadata.difficulty === "Hard")
-          multiplier = 2.5;
-        return acc + 10 * multiplier;
-      }
-      return acc;
-    }, 0);
-  };
-
   // Helper to determine if quiz is done
   const isQuizDone =
     quizContext.quiz &&
@@ -126,7 +110,12 @@ export const QuizTakeContent = () => {
     if (finishedByProgress && quizContext.answerHistory.length < quiz.questions.length) return;
     savedDeviceAttempt.current = true;
     const correct = quizContext.answerHistory.filter((answer) => answer.is_correct).length;
-    rememberQuizAttempt(quiz.metadata.quiz_id, correct, quiz.questions.length);
+    rememberQuizAttempt(
+      quiz.metadata.quiz_id,
+      correct,
+      quiz.questions.length,
+      reviewMissedQuestions(quiz.questions, quizContext.answerHistory),
+    );
   }, [isQuizDone, quizContext.quiz, quizContext.answerHistory, quizContext.progress]);
 
   // Check if current question is a sketch question
@@ -138,6 +127,18 @@ export const QuizTakeContent = () => {
   // Show loading if quiz or model is not ready for sketch questions
   const shouldShowLoading =
     !quizContext.quiz || (isSketchQuestion && !quizContext.isModelReady);
+
+  if (!quiz && quizStatus === "Error") {
+    return (
+      <div className="mx-auto mt-6 max-w-lg rounded-md border border-blue-400 bg-neutral-white p-6 text-center">
+        <p className="text-xl font-semibold text-blue-200">This quiz is not in the course</p>
+        <p className="mt-2 text-sm leading-6 text-blue-300">Open the quiz list and choose a published quiz.</p>
+        <Button asChild className="mt-4">
+          <Link href="/quiz/all">Open the quiz list</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full">
@@ -161,7 +162,16 @@ export const QuizTakeContent = () => {
 
         {/* Only show quiz content if ready and not done */}
         {!isQuizDone && !shouldShowLoading && (
-          <>            <div className="flex flex-col">
+          <>
+            {quizContext.quiz ? (
+              <Link
+                href={`/quiz/${quizContext.quiz.metadata.quiz_id}/view`}
+                className="mt-3 inline-flex min-h-11 w-fit items-center text-sm text-blue-200 underline"
+              >
+                Back to the quiz
+              </Link>
+            ) : null}
+            <div className="flex flex-col">
               {quizContext.quiz && quizContext.currentQuestion ? (
                 <QuizPlayerStatistics
                   duration={quizContext.getTimePerQuestion()}
@@ -340,16 +350,32 @@ export const QuizTakeContent = () => {
       {isQuizDone && (
         <QuizDoneDialog
           isOpen={true}
-          scoreEarned={calculateScore()}
+          scoreEarned={
+            quizContext.answerHistory.filter((answer) => answer.is_correct).length
+          }
+          totalQuestions={quizContext.quiz?.questions.length ?? 0}
           correctAnswers={
             quizContext.answerHistory.filter((a) => a.is_correct).length
           }
           authorName={isSampleContent(quiz?.metadata.quiz_id) ? 'BaybayInscribe' : 'From the course'}
           correctPercentage={
-            (quizContext.answerHistory.filter((a) => a.is_correct).length /
-              quizContext.answerHistory.length) *
-            100
+            quizContext.answerHistory.length === 0
+              ? 0
+              : (quizContext.answerHistory.filter((a) => a.is_correct).length /
+                  quizContext.answerHistory.length) *
+                100
           }
+          review={
+            quizContext.quiz
+              ? reviewMissedQuestions(quizContext.quiz.questions, quizContext.answerHistory)
+              : []
+          }
+          onRetry={onRetry}
+          lessonHref={(() => {
+            const related = relatedSampleLesson(quiz?.metadata.quiz_id ?? "");
+            return related ? `/lesson/${related.id}` : undefined;
+          })()}
+          lessonName={relatedSampleLesson(quiz?.metadata.quiz_id ?? "")?.name}
           incorrectAnswers={
             quizContext.answerHistory.filter((a) => !a.is_correct).length
           }
@@ -358,7 +384,11 @@ export const QuizTakeContent = () => {
               ? quizContext.quiz.metadata.quiz_name!
               : "Quiz"
           }
-          onClose={() => router.back()}
+          onClose={() => {
+            const quizId = quizContext.quiz?.metadata.quiz_id;
+            if (quizId) router.push(`/quiz/${quizId}/view`);
+            else router.back();
+          }}
         />
       )}
     </div>

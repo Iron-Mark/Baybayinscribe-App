@@ -266,7 +266,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <>
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
-          {!sessionPending && isGuest ? (
+          {!session ? (
             <div className="px-2 py-1.5 text-sm font-semibold text-blue-200 group-data-[collapsible=icon]:sr-only">
               BaybayInscribe
             </div>

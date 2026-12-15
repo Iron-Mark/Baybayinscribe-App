@@ -1,72 +1,36 @@
-import baybayifyWord, { baybayinToLatin } from "@/lib/baybayify";
-import React, { useState } from "react";
+import React from "react";
+import Link from "next/link";
+import { describeReading, lessonsForReadings } from "@/lib/recognition-reading";
 
-// ToggleSpan component: renders two variants and toggles on click.
-type ToggleSpanProps = {
-  // left variant and right variant.
-  left: string;
-  right: string;
-};
-
-const ToggleSpan: React.FC<ToggleSpanProps> = ({ left, right }) => {
-  const [showLeft, setShowLeft] = useState(true);
-  const current = showLeft ? left : right;
-  return (
-    <span className="inline-block text-center mr-1 *:text-2xl">
-      <span onClick={() => setShowLeft(!showLeft)} className="cursor-pointer">
-        {baybayifyWord(current)}
-      </span>
-      <br />
-      <span
-        onClick={() => setShowLeft(!showLeft)}
-        className="font-sans underline cursor-pointer text-xl"
-      >
-        {current}
-      </span>
-    </span>
-  );
-};
-
-// BaybayinLatin component: accepts an array of characters and renders items with "_" as toggleable.
 type BaybayinLatinProps = {
   characters: string[];
 };
 
 const BaybayinLatin: React.FC<BaybayinLatinProps> = ({ characters }) => {
+  const lessons = lessonsForReadings(characters);
   return (
-    <span className="font-[Baybayin_Simple_TAWBID] *:text-2xl">
-      {characters.map((char, index) => {
-        if (char.includes("_")) {
-          const parts = char.split("_");
-          if (parts.length === 2) {
-            return <ToggleSpan key={index} left={parts[0]} right={parts[1]} />;
-          }
-        }
-        // For non-toggleable characters
-        return (
-          <span key={index} className="inline-block text-center mr-1">
-            <span className="px-1 ">
-              {baybayifyWord(
-                characters.length - 1 != index
-                  ? char
-                  : char.length == 1
-                  ? char + "+"
-                  : char
-              )}
+    <span className="inline-flex flex-col items-start gap-3">
+      <span className="inline-flex flex-wrap items-end gap-3">
+        {characters.map((character, index) => {
+          const reading = describeReading(character);
+          return (
+            <span key={`${character}-${index}`} className="inline-flex flex-col items-center text-center">
+              <span className="script text-3xl leading-none text-blue-200">{reading.glyphs}</span>
+              <span className="mt-1 font-sans text-sm text-blue-300">{reading.spoken}</span>
             </span>
-            <br />
-            <span className="font-sans">
-              {baybayinToLatin(
-                characters.length - 1 != index
-                  ? char
-                  : char.length == 1
-                  ? char + "+"
-                  : char
-              )}
-            </span>
-          </span>
-        );
-      })}
+          );
+        })}
+      </span>
+      {lessons.map((lesson) => (
+        <Link
+          key={lesson.id}
+          href={`/lesson/${lesson.id}`}
+          className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 text-sm text-blue-200 underline"
+        >
+          <span>Open the lesson</span>
+          <span className="font-normal">{lesson.name}</span>
+        </Link>
+      ))}
     </span>
   );
 };

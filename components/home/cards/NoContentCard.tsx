@@ -15,11 +15,11 @@ const CARD_STYLES = {
 
 const MESSAGES = {
   lesson: {
-    title: "No lessons available",
+    title: "No lessons are in the course",
     description: "Published lessons are listed here.",
   },
   quiz: {
-    title: "No quizzes available",
+    title: "No quizzes are in the course",
     description: "Published quizzes are listed here.",
   },
 } as const;

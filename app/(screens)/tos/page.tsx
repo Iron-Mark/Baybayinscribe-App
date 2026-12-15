@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Background } from "../auth/components/Background";
+import { LegalNav } from "@/components/legal/LegalNav";
 
 export default function TermsOfService() {
   const containerVariants = {
@@ -42,19 +43,20 @@ export default function TermsOfService() {
           >
             <Card className="backdrop-blur-sm bg-neutral-white/80 dark:bg-neutral-black/80 border-blue-300/50 shadow-xl relative z-20">
               <CardHeader className="space-y-4 pb-8">
+                <LegalNav />
                 <motion.div
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.5 }}
                   className="text-center relative"
                 >
-                  <div className="absolute -top-16 -right-16 w-32 h-32 transform rotate-12">
+                  <div className="mb-2 flex justify-end min-[840px]:absolute min-[840px]:-top-10 min-[840px]:-right-8 min-[840px]:mb-0">
                     <Image
                       src="/images/ButtyRead.webp"
                       alt="Butty reading terms of service"
                       width={128}
                       height={128}
-                      className="object-contain opacity-90"
+                      className="size-16 rotate-12 object-contain opacity-90 min-[840px]:size-32"
                       priority
                     />
                   </div>
@@ -63,9 +65,7 @@ export default function TermsOfService() {
                   </CardTitle>
                   <p className="mt-4 text-muted-foreground">
                     Last updated:{" "}
-                    <time dateTime={new Date().toISOString()}>
-                      {new Date().toLocaleDateString()}
-                    </time>
+                    <time dateTime="2026-12-15">December 15, 2026</time>
                   </p>
                 </motion.div>
               </CardHeader>

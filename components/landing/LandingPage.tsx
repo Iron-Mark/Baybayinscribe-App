@@ -40,21 +40,22 @@ function LanguageToggle({
   );
 }
 
-function FeatureCard({ copy }: { copy: (typeof landingCopy)["tl"] }) {
+function FeatureCard({ feature }: { feature: (typeof landingCopy)["tl"]["featuresList"][number] }) {
   return (
     <Link
-      href="/ai/vision"
+      href={feature.href}
       data-card
       className="flex w-full flex-col items-center rounded-xl border border-[#D3DDFD] bg-[#E7ECFE] px-3 py-2.5 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#162969]"
     >
-      <h3 className="text-2xl font-bold text-[#162969]">{copy.scannerTitle}</h3>
+      <h3 className="text-2xl font-bold text-[#162969]">{feature.title}</h3>
       <div className="mt-1 w-[12.25rem]">
-        <PhoneMock src="/landing/screens/scanner.png" alt="" sizes="196px" />
+        <PhoneMock src={feature.image} alt="" sizes="196px" />
       </div>
-      <p className="mt-3 text-sm text-[#626784]">{copy.scannerIndex}</p>
+      <p className="mt-3 text-sm text-[#626784]">{feature.caption}</p>
       <ul className="mt-3 list-disc pl-5 text-left text-base text-[#0E1425]">
-        <li>{copy.scannerScan}</li>
-        <li>{copy.scannerRead}</li>
+        {feature.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
       </ul>
     </Link>
   );
@@ -106,9 +107,9 @@ function FeatureRow({ copy }: { copy: (typeof landingCopy)["tl"] }) {
         ref={scroller}
         className="flex snap-x snap-mandatory overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] min-[960px]:grid min-[960px]:grid-cols-3 min-[960px]:gap-8 min-[960px]:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
-        {[0, 1, 2].map((item) => (
-          <div key={item} className="flex w-full min-w-full shrink-0 snap-center min-[960px]:min-w-0">
-            <FeatureCard copy={copy} />
+        {copy.featuresList.map((feature) => (
+          <div key={feature.href} className="flex w-full min-w-full shrink-0 snap-center min-[960px]:min-w-0">
+            <FeatureCard feature={feature} />
           </div>
         ))}
       </div>
@@ -125,9 +126,21 @@ function FeatureRow({ copy }: { copy: (typeof landingCopy)["tl"] }) {
   );
 }
 
+const LANDING_LANG_KEY = "baybayinscribe.landing-lang";
+
 export function LandingPage() {
   const [lang, setLang] = useState<LandingLang>("tl");
   const copy = landingCopy[lang];
+
+  useEffect(() => {
+    const stored = localStorage.getItem(LANDING_LANG_KEY);
+    if (stored === "en" || stored === "tl") setLang(stored);
+  }, []);
+
+  function changeLang(next: LandingLang) {
+    setLang(next);
+    localStorage.setItem(LANDING_LANG_KEY, next);
+  }
 
   return (
     <div lang={lang === "tl" ? "tl" : "en"} className="overflow-x-hidden bg-[#E7ECFE] text-[#122254]">
@@ -179,7 +192,7 @@ export function LandingPage() {
             {copy.heroCta}
           </Link>
           <div className="mt-5 hidden min-[840px]:block">
-            <LanguageToggle lang={lang} onChange={setLang} />
+            <LanguageToggle lang={lang} onChange={changeLang} />
           </div>
         </div>
 
@@ -212,7 +225,7 @@ export function LandingPage() {
             />
           </Link>
           <div className="absolute bottom-1 left-0 z-30 min-[840px]:hidden">
-            <LanguageToggle lang={lang} onChange={setLang} />
+            <LanguageToggle lang={lang} onChange={changeLang} />
           </div>
         </div>
         </div>
@@ -299,7 +312,7 @@ export function LandingPage() {
           </div>
         </div>
         <Link href="/learn" className="mt-6 inline-flex min-h-11 items-center text-xs text-[#0E1425]/80 underline">
-          🧪 {copy.early}
+          {copy.early}
         </Link>
         <div className="mt-8 flex items-center justify-center gap-3">
           <Image

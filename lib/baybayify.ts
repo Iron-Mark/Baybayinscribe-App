@@ -38,6 +38,23 @@ export default function baybayifyWord(input: string): string {
       continue;
     }
 
+    if (c === "n" && next === "g") {
+      const after = chars[i + 2];
+      if (after === "a") {
+        output.push("ng");
+        i += 3;
+        continue;
+      }
+      if (isVowel(after)) {
+        output.push("ng" + after);
+        i += 3;
+        continue;
+      }
+      output.push("ng+");
+      i += 2;
+      continue;
+    }
+
     if (isConsonant(c) && next === "a") {
       output.push(c);
       i += 2;
@@ -56,9 +73,11 @@ export default function baybayifyWord(input: string): string {
       continue;
     }
 
-    // vowel alone → keep
+    // vowel alone → keep. A quote keeps it from joining the consonant before it.
     if (isVowel(c)) {
-      output.push(c);
+      const previous = output[output.length - 1] ?? "";
+      const afterConsonant = /[bcdfghjklmnpqrstvwxyz]$/.test(previous);
+      output.push(afterConsonant ? `'${c}` : c);
       i++;
       continue;
     }
@@ -76,7 +95,7 @@ export function baybayinToLatin(input: string): string {
     text
       .normalize("NFC")
       .toLowerCase()
-      .replace(/[^a-z\+\s]/g, "");
+      .replace(/[^a-z\+\s']/g, "");
 
   const normalized = normalize(input);
   const chars = normalized.split("");
@@ -89,6 +108,28 @@ export function baybayinToLatin(input: string): string {
     if (c === " ") {
       output.push(" ");
       i++;
+      continue;
+    }
+
+    if (c === "'") {
+      i++;
+      continue;
+    }
+
+    if (c === "n" && next === "g") {
+      const after = chars[i + 2];
+      if (after === "+") {
+        output.push("ng");
+        i += 3;
+        continue;
+      }
+      if (isVowel(after)) {
+        output.push("ng" + after);
+        i += 3;
+        continue;
+      }
+      output.push("nga");
+      i += 2;
       continue;
     }
 
@@ -198,25 +239,33 @@ export function latinToBaybayinUnicode(encoded: string): string {
     }
 
     if (isConsonant(c) && isVowel(next)) {
-      result += appendSyllable(baybayinBases[c], next);
+      const base = baybayinBases[c];
+      if (base) result += appendSyllable(base, next);
       i += 2;
       continue;
     }
 
     if (isConsonant(c) && next === "+") {
-      result += baybayinBases[c] + virama;
+      const base = baybayinBases[c];
+      if (base) result += base + virama;
       i += 2;
       continue;
     }
 
     if (isConsonant(c)) {
-      result += baybayinBases[c];
+      const base = baybayinBases[c];
+      if (base) result += base;
       i++;
       continue;
     }
 
     if (c === " " || c === "\n") {
       result += c;
+      i++;
+      continue;
+    }
+
+    if (c === "'") {
       i++;
       continue;
     }
@@ -270,7 +319,8 @@ export function baybayinUnicodeToEncoded(input: string): string {
         result += independentVowels.has(c) ? base : base + (next === kudlitI ? "i" : "o");
         i++;
       } else {
-        result += base;
+        const standalone = independentVowels.has(c) && /[bcdfghjklmnpqrstvwxyz]$/.test(result);
+        result += standalone ? `'${base}` : base;
       }
       continue;
     }

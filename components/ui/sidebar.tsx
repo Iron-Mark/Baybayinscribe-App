@@ -206,7 +206,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer text-sidebar-foreground block border-r-2 border-blue-600"
+      className="group peer hidden text-sidebar-foreground border-r-2 border-blue-600 md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}

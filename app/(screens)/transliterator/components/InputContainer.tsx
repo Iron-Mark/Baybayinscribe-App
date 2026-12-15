@@ -103,6 +103,7 @@ const InputContainer = memo(function InputContainer({
                   size="icon"
                   onClick={handleCopy}
                   disabled={!value}
+                  aria-label={value ? `Copy ${title}` : `Nothing to copy from ${title}`}
                   className="absolute bottom-2 left-2 hover:bg-blue-800 sm:bottom-3 sm:left-3 md:bottom-4 md:left-4"
                 >
                   {copied ? (

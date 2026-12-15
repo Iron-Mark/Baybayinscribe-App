@@ -31,7 +31,7 @@ const remarkBaybayin: Plugin = () => {
           children: [
             {
               type: 'text',
-              value: baybayifyWord(match[1]),
+              value: baybayifyWord(match[1]).replaceAll("'", ""),
             }
           ]
         } as Node);

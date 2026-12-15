@@ -84,8 +84,8 @@ export default function QuizList({ quizzes }: QuizListProps) {
 			/>
       
 			{/* New filter buttons */}
-			<div className="flex justify-between mb-4">
-				<div className="flex gap-2">
+			<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+				<div className="flex flex-wrap gap-2">
 					<Button 
 						onClick={() => setDifficultyFilter("All")} 
 						className={`px-3 py-1 rounded ${difficultyFilter === "All" ? "bg-blue-600 text-white" : "bg-gray-300 text-black"}`}
@@ -121,7 +121,7 @@ export default function QuizList({ quizzes }: QuizListProps) {
 				</div>
 			</div>
       
-			<div className="grid grid-cols-4 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{filteredQuizzes.slice(0, displayCount).map((quiz) => (
 					<QuizCard key={quiz.metadata.quiz_id} quiz={quiz} />
 				))}

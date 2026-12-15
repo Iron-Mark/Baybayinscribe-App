@@ -37,10 +37,18 @@ export const LessonProvider: React.FC<{
   useEffect(() => { setCurrentLessonId(lessonId); }, [lessonId]);
 
   useEffect(() => {
+    if (isSampleContent(currentLessonId)) {
+      setIsGuest(true);
+      setGuestFinished(readFinishedModules());
+      setSessionReady(true);
+      if (currentLessonId) getLesson(currentLessonId);
+      return;
+    }
+    setSessionReady(false);
     (async () => {
       try {
         const session = await authClient.getSession();
-        setIsGuest(!session.data || isSampleContent(currentLessonId));
+        setIsGuest(!session.data);
         if (session.data) setGuestFinished([]);
         if (currentLessonId) getLesson(currentLessonId, session.data?.user.id);
       } catch {
@@ -50,7 +58,6 @@ export const LessonProvider: React.FC<{
         setSessionReady(true);
       }
     })();
-
   }, [currentLessonId, getLesson]);
 
   const setLessonId = (id: string) => setCurrentLessonId(id);

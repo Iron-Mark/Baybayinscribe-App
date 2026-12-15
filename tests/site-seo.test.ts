@@ -32,6 +32,12 @@ test("production canonical stays on the public BaybayInscribe origin", () => {
   );
 });
 
+function pathsIncludesWords() {
+  return indexablePages()
+    .map((page) => page.path)
+    .includes("/lesson/sample-baybayin-introduction/sample-file-words/view");
+}
+
 test("citable Baybayin answers match the lessons", () => {
   const text = baybayinAnswers.map((item) => item.answer).join(" ");
   assert.match(text, /ᜊᜆ/);
@@ -39,6 +45,9 @@ test("citable Baybayin answers match the lessons", () => {
   assert.match(text, /ᜁ/);
   assert.match(text, /ᜂ/);
   assert.match(text, /anga, not ang/);
+  assert.match(text, /ᜅ/);
+  assert.match(text, /ᜍ/);
+  assert.equal(pathsIncludesWords(), true);
   assert.match(text, /these lessons do not use it/);
   assert.doesNotMatch(text, /krus-kudlit is the only/);
   assert.equal(llmsTxt().includes("ᜊᜆ"), true);

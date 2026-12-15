@@ -5,6 +5,7 @@ import {
   publicChatError,
   screenTranslatablePhrase,
 } from "./chat-guard";
+import { localTranslation } from "./lesson-glossary";
 import { generateWithPanDev, isTransientAIError } from "./provider";
 import { assertAIRateLimit, createSlidingWindowRateLimiter } from "./rate-limit";
 
@@ -130,6 +131,9 @@ export async function translatePhrase(
           : TRANSLATE_UNAVAILABLE_MESSAGE;
     return { ok: false, text: message };
   }
+
+  const local = localTranslation(screened.normalized, direction);
+  if (local) return { ok: true, text: local };
 
   const cacheKey = `${direction}:${screened.normalized.toLowerCase()}`;
   const cached = readCache(cacheKey);

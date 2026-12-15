@@ -3,6 +3,7 @@ import { Clock } from "lucide-react";
 import React from "react";
 import { Button } from "./ui/button";
 import { useRouter } from "next/navigation";
+import { isSampleContent } from "@/lib/showcase-content";
 
 type QuizCardProps = {
   quiz: Quiz;
@@ -35,6 +36,7 @@ export default function QuizCard({ quiz }: QuizCardProps) {
             <Clock size={15} />
             <span className="">{quiz.metadata.time_limit}</span>
           </div>
+          {isSampleContent(quiz.metadata.quiz_id) ? null : (
           <span className="">
             {new Date(quiz.metadata.created_at).toLocaleDateString("en-US", {
               month: "short",
@@ -42,6 +44,7 @@ export default function QuizCard({ quiz }: QuizCardProps) {
               year: "numeric",
             })}
           </span>
+          )}
         </div>
       </div>
 

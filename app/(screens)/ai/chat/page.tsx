@@ -13,10 +13,13 @@ import remarkParse from "remark-parse";
 import remarkBaybayin from "@/app/lib/remark-baybayin";
 import Image from "next/image";
 import { publicChatError } from "@/lib/ai/chat-guard";
+import { lessonForChat } from "@/lib/recognition-reading";
+import { CourseNav } from "@/components/course/CourseNav";
 
 type ChatBubbleProps = {
   text: string;
   isUser: boolean;
+  question?: string;
 };
 
 const ChatPageHeader = () => {
@@ -27,8 +30,8 @@ const ChatPageHeader = () => {
         type="button"
         variant="ghost"
         size="icon"
-        onClick={() => router.back()}
-        aria-label="Back"
+        onClick={() => router.push("/learn")}
+        aria-label="Back to the lessons"
       >
         <ChevronLeft />
       </Button>
@@ -53,6 +56,7 @@ const ChatPageHeader = () => {
 
 const ChatBubble = (props: ChatBubbleProps) => {
   const router = useRouter();
+  const lesson = props.isUser ? null : lessonForChat(props.question ?? "", props.text);
 
   // extract navigation commands with keywords
   const commands: Array<{
@@ -107,6 +111,13 @@ const ChatBubble = (props: ChatBubbleProps) => {
         </div>
 
         {/* render navigation buttons if any */}
+        {lesson ? (
+          <Button asChild variant="blue" className="mt-3 h-auto min-h-11 w-full whitespace-normal sm:w-auto">
+            <Link href={`/lesson/${lesson.id}`}>
+              {`Open the lesson ${lesson.name}`}
+            </Link>
+          </Button>
+        ) : null}
         {commands.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-2 mt-3">
             {commands.map((cmd, index) => (
@@ -131,8 +142,8 @@ const ChatBubble = (props: ChatBubbleProps) => {
                 }}
               >
                 {cmd.type === "sketch"
-                  ? `Gumuhit ka!${cmd.keyword ? ` (${cmd.keyword})` : ""}`
-                  : `Go to Transliterate${
+                  ? `Open the sketch${cmd.keyword ? ` (${cmd.keyword})` : ""}`
+                  : `Open the transliterator${
                       cmd.keyword ? ` (${cmd.keyword})` : ""
                     }`}
               </Button>
@@ -228,12 +239,24 @@ const LoadingBubble = () => {
   );
 };
 
+const CHAT_STARTERS = [
+  "How do you write bata?",
+  "What is a kudlit?",
+  "How do you write bunga?",
+  "What sound does ba make?",
+  "How do you write gabi?",
+  "How do you write flower?",
+  "Are da and ra the same character?",
+] as const;
+
 const ChatPageChatBody = ({
   messages,
   waiting,
+  onStarter,
 }: {
   messages: { text: string; isUser: boolean }[];
   waiting: boolean;
+  onStarter: (question: string) => void;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -249,8 +272,13 @@ const ChatPageChatBody = ({
       ref={scrollRef}
       className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4"
     >
-      {messages.map((m, i) => (
-        <ChatBubble key={i} text={m.text} isUser={m.isUser} />
+      {messages.map((message, index) => (
+        <ChatBubble
+          key={index}
+          text={message.text}
+          isUser={message.isUser}
+          question={message.isUser ? "" : messages[index - 1]?.text ?? ""}
+        />
       ))}
       {messages.length === 0 && !waiting && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
@@ -266,6 +294,18 @@ const ChatPageChatBody = ({
             <p className="text-sm leading-relaxed text-blue-300">
               Ask how a Baybayin character is read, or how a Tagalog word is written. The chat covers syllables, kudlit, and the consonant characters.
             </p>
+          </div>
+          <div className="flex max-w-md flex-wrap justify-center gap-2">
+            {CHAT_STARTERS.map((question) => (
+              <button
+                key={question}
+                type="button"
+                onClick={() => onStarter(question)}
+                className="inline-flex min-h-11 items-center rounded-md border border-blue-400 bg-neutral-white px-3 text-sm text-blue-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-200"
+              >
+                {question}
+              </button>
+            ))}
           </div>
           <Button variant="blue" className="max-w-xs whitespace-normal" asChild>
             <Link href="/transliterator">Transliterate a word</Link>
@@ -355,7 +395,15 @@ const ChatPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ChatPageHeader />
-      <ChatPageChatBody messages={messages} waiting={waiting} />
+      <CourseNav omit="/ai/chat" className="shrink-0 border-b border-blue-400 px-3 py-1 short:hidden sm:px-4" />
+      <ChatPageChatBody
+        messages={messages}
+        waiting={waiting}
+        onStarter={(question) => {
+          setInput(question);
+          document.getElementById("chat-message")?.focus();
+        }}
+      />
       <ChatPageInput
         input={input}
         setInput={setInput}

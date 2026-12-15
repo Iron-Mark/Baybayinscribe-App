@@ -24,10 +24,13 @@ export const landingCopy: Record<
     demonstration: string;
     download: string;
     faq: string;
-    scannerTitle: string;
-    scannerIndex: string;
-    scannerScan: string;
-    scannerRead: string;
+    featuresList: readonly {
+      title: string;
+      href: string;
+      image: string;
+      caption: string;
+      points: readonly [string, string];
+    }[];
     downloadAndroid: string;
     downloadIos: string;
     legal: string;
@@ -42,8 +45,7 @@ export const landingCopy: Record<
     heroCta: "Tuklasin at\nI-download!",
     demoTitle: "Demonstrayon",
     tryApp: "Subukan ang App",
-    demoBody:
-      "Panoorin kung paano mag-scan, mag-translate, at matuto ng Baybayin gamit ang BaybayInscribe.",
+    demoBody: "Panoorin ang mga aralin, isang aralin, at kung paano isinusulat ang bata.",
     play: "i-play ang video",
     pause: "I-pause",
     openScreen: "Buksan ang screen na ito",
@@ -51,17 +53,36 @@ export const landingCopy: Record<
     installLead: "Simulan ang paglalakbay sa Baybayin.",
     installDetail: "Buksan ito sa telepono o sa computer. Walang ekstrang i-install.",
     opensInBrowser: "Bubukas sa browser",
-    early: "Maging Unang Makaranas ng App!",
+    early: "Buksan ang app",
     quickLinks: "Quick Links",
     home: "Home",
     features: "Features",
     demonstration: "Demonstration",
     download: "Download App",
     faq: "Mga Tanong",
-    scannerTitle: "Iskaner ng Baybayin",
-    scannerIndex: "Ika-2 sa 7 na feature",
-    scannerScan: "Mabilis na pag-scan ng teksto",
-    scannerRead: "Mabilis na pagkilala ng titik",
+    featuresList: [
+      {
+        title: "Mga Aralin",
+        href: "/learn",
+        image: "/landing/screens/learn.png",
+        caption: "Pantig at kudlit",
+        points: ["Ang bawat titik ay isang pantig", "Ang kudlit ay nasa taas o baba"],
+      },
+      {
+        title: "Transliterasyon",
+        href: "/transliterator",
+        image: "/landing/screens/translate.png",
+        caption: "Latin at Baybayin",
+        points: ["Ang bata ay ᜊᜆ", "Hindi ipinapasok ang ᜀ sa loob ng pantig"],
+      },
+      {
+        title: "Iskaner ng Baybayin",
+        href: "/ai/vision",
+        image: "/landing/screens/scanner.png",
+        caption: "Larawan ng titik",
+        points: ["Mag-upload ng larawan ng titik", "Ang pagkilala ay nasa device"],
+      },
+    ],
     downloadAndroid: "I-download para sa Android",
     downloadIos: "I-download para sa iOS",
     legal: "Legal",
@@ -75,7 +96,7 @@ export const landingCopy: Record<
     heroCta: "Explore and\ndownload!",
     demoTitle: "Demonstration",
     tryApp: "Try the app",
-    demoBody: "See how scanning, translation, and Baybayin lessons work in BaybayInscribe.",
+    demoBody: "Watch the lessons, one lesson, and how bata is written.",
     play: "Play the video",
     pause: "Pause",
     openScreen: "Open this screen",
@@ -83,17 +104,36 @@ export const landingCopy: Record<
     installLead: "Start the Baybayin journey.",
     installDetail: "Open it on a phone or a computer. Nothing extra to install.",
     opensInBrowser: "Opens in the browser",
-    early: "Be the first to try the app!",
+    early: "Open the app",
     quickLinks: "Quick Links",
     home: "Home",
     features: "Features",
     demonstration: "Demonstration",
     download: "Download App",
     faq: "FAQ",
-    scannerTitle: "Baybayin Scanner",
-    scannerIndex: "Feature 2 out of 7",
-    scannerScan: "Instant text scanning",
-    scannerRead: "Quick character recognition",
+    featuresList: [
+      {
+        title: "Lessons",
+        href: "/learn",
+        image: "/landing/screens/learn.png",
+        caption: "Syllables and kudlit",
+        points: ["Each character is one syllable", "A kudlit sits above or below"],
+      },
+      {
+        title: "Transliterator",
+        href: "/transliterator",
+        image: "/landing/screens/translate.png",
+        caption: "Latin and Baybayin",
+        points: ["bata is ᜊᜆ", "ᜀ is not inserted inside a syllable"],
+      },
+      {
+        title: "Baybayin Scanner",
+        href: "/ai/vision",
+        image: "/landing/screens/scanner.png",
+        caption: "A photo of a character",
+        points: ["Upload a photo of a character", "Recognition runs on the device"],
+      },
+    ],
     downloadAndroid: "Download for Android",
     downloadIos: "Download for iOS",
     legal: "Legal",

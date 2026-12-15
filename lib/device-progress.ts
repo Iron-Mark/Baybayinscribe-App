@@ -1,6 +1,27 @@
 const STORAGE_KEY = 'baybayinscribe.device-progress';
 
-type QuizAttemptRecord = { attempt: number; score: number; total: number };
+export type SavedQuizMiss = {
+  id?: string;
+  question: string;
+  yourAnswer: string;
+  correctAnswer: string;
+  lessonId?: string;
+  lessonName?: string;
+};
+
+type QuizAttemptRecord = {
+  attempt: number;
+  score: number;
+  total: number;
+  missed?: SavedQuizMiss[];
+};
+
+export type SavedQuizAttempt = {
+  attempt: number;
+  score: number;
+  total: number;
+  missed?: SavedQuizMiss[];
+};
 
 type DeviceProgress = {
   modules: string[];
@@ -22,9 +43,32 @@ function read(): DeviceProgress {
     if (parsed.quizzes && typeof parsed.quizzes === 'object') {
       for (const [quizId, rows] of Object.entries(parsed.quizzes)) {
         if (!Array.isArray(rows)) continue;
-        quizzes[quizId] = rows.filter((row): row is QuizAttemptRecord =>
-          !!row && typeof row.attempt === 'number' && typeof row.score === 'number' && typeof row.total === 'number'
-        );
+        quizzes[quizId] = rows.flatMap((row) => {
+          if (!row || typeof row.attempt !== 'number' || typeof row.score !== 'number' || typeof row.total !== 'number') {
+            return [];
+          }
+          const missed = Array.isArray(row.missed)
+            ? row.missed.flatMap((item) => {
+                if (
+                  !item ||
+                  typeof item.question !== 'string' ||
+                  typeof item.yourAnswer !== 'string' ||
+                  typeof item.correctAnswer !== 'string'
+                ) {
+                  return [];
+                }
+                return [{
+                  id: typeof item.id === 'string' ? item.id : undefined,
+                  question: item.question,
+                  yourAnswer: item.yourAnswer,
+                  correctAnswer: item.correctAnswer,
+                  lessonId: typeof item.lessonId === 'string' ? item.lessonId : undefined,
+                  lessonName: typeof item.lessonName === 'string' ? item.lessonName : undefined,
+                }];
+              })
+            : undefined;
+          return [{ attempt: row.attempt, score: row.score, total: row.total, missed }];
+        });
       }
     }
     return { modules, quizzes };
@@ -49,15 +93,37 @@ export function rememberFinishedModule(moduleId: string): string[] {
   return progress.modules;
 }
 
-export function readQuizAttempts(quizId: string): { attempt: number; score: number }[] {
-  return (read().quizzes[quizId] ?? []).map(({ attempt, score }) => ({ attempt, score }));
+export function readQuizAttempts(quizId: string): SavedQuizAttempt[] {
+  return (read().quizzes[quizId] ?? []).map((row) => ({
+    attempt: row.attempt,
+    score: row.score,
+    total: row.total,
+    missed: row.missed,
+  }));
 }
 
-export function rememberQuizAttempt(quizId: string, score: number, total: number): { attempt: number; score: number }[] {
+export function rememberQuizAttempt(
+  quizId: string,
+  score: number,
+  total: number,
+  missed?: SavedQuizMiss[],
+): SavedQuizAttempt[] {
   const progress = read();
   const rows = progress.quizzes[quizId] ?? [];
-  rows.push({ attempt: rows.length + 1, score, total });
+  rows.push({
+    attempt: rows.length + 1,
+    score,
+    total,
+    missed: missed?.map((item) => ({
+      id: item.id,
+      question: item.question,
+      yourAnswer: item.yourAnswer,
+      correctAnswer: item.correctAnswer,
+      lessonId: item.lessonId,
+      lessonName: item.lessonName,
+    })),
+  });
   progress.quizzes[quizId] = rows;
   write(progress);
-  return rows.map(({ attempt, score: savedScore }) => ({ attempt, score: savedScore }));
+  return readQuizAttempts(quizId);
 }

@@ -10,6 +10,7 @@ import {
   screenChatQuestion,
 } from "./ai/chat-guard";
 import { assertChatAttempt, assertChatModelBudget, chatActorKey } from "./ai/chat-limit";
+import { answerFromLessons } from "./ai/lesson-answers";
 import { assertAIRateLimit } from "./ai/rate-limit";
 import { extractJsonText, generateTextWithFallback, generateWithPanDev, isTransientAIError } from "./ai/provider";
 
@@ -239,6 +240,9 @@ export const promptGemini = async (userQuery: string): Promise<PublicChatReply> 
   }
   const screened = screenChatQuestion(userQuery);
   if (!screened.ok) return { ok: false, text: screened.message };
+
+  const taught = answerFromLessons(screened.normalized);
+  if (taught) return { ok: true, text: taught };
 
   const cacheKey = screened.normalized.toLowerCase();
   const cached = readChatCache(cacheKey);

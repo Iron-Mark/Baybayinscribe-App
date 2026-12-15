@@ -1,3 +1,8 @@
+/** Seconds shown on the quiz overview. Matches the per-question timer. */
+export function displayedQuestionSeconds(timeLimit: number | null | undefined): number {
+  return timeLimit || 30;
+}
+
 /** Start one question countdown. The caller owns cancellation on question changes. */
 export function startQuestionTimer(
   duration: number,

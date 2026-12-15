@@ -13,20 +13,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getSampleLessonDetail, isSampleContent } from "@/lib/showcase-content";
+import { matchesSearch, withLessonGlosses } from "@/lib/public-search";
+import { CourseNav } from "@/components/course/CourseNav";
 
-const FILTER_OPTIONS = [
-  { label: "All lessons", value: "all" },
-  { label: "Visible", value: "visible" },
-  { label: "Hidden", value: "hidden" },
-];
+function lessonFields(lesson: LearningResource): string[] {
+  const fields = [lesson.title, lesson.description ?? ""];
+  const detail = getSampleLessonDetail(lesson.id);
+  if (!detail) return fields;
+  for (const entry of detail.learning_resource_module) {
+    fields.push(entry.module_name, entry.module_description);
+  }
+  return fields;
+}
 
 const fieldClass =
   "h-11 w-full rounded-md border-blue-400 bg-neutral-white text-blue-200 placeholder:text-blue-300";
@@ -34,7 +34,6 @@ const fieldClass =
 export default function AllLessonsPage() {
   const { getAllLessons, lessons, status } = useLearningResourceStore();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
   const [filteredLessons, setFilteredLessons] = useState<LearningResource[]>(
     []
   );
@@ -46,19 +45,11 @@ export default function AllLessonsPage() {
 
   useEffect(() => {
     if (!lessons) return;
-    let filtered = lessons;
-    if (search) {
-      filtered = filtered.filter((lesson) =>
-        lesson.title.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-    if (filter === "visible") {
-      filtered = filtered.filter((lesson) => lesson.is_visible);
-    } else if (filter === "hidden") {
-      filtered = filtered.filter((lesson) => !lesson.is_visible);
-    }
-    setFilteredLessons(filtered);
-  }, [lessons, search, filter]);
+    const query = search.trim().toLowerCase();
+    setFilteredLessons(
+      lessons.filter((lesson) => matchesSearch(query, ...withLessonGlosses(lessonFields(lesson))))
+    );
+  }, [lessons, search]);
 
   const countLabel =
     status === "Loaded"
@@ -72,29 +63,16 @@ export default function AllLessonsPage() {
           Lessons
         </h1>
         <p className="text-sm text-blue-300">{countLabel}</p>
+        <CourseNav omit="/lesson/all" className="mt-2" />
       </header>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
-        <Input
-          placeholder="Search lessons"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label="Search lessons"
-          className={fieldClass}
-        />
-        <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger aria-label="Filter lessons" className={fieldClass}>
-            <SelectValue placeholder="All lessons" />
-          </SelectTrigger>
-          <SelectContent>
-            {FILTER_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Input
+        placeholder="Search lessons"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        aria-label="Search lessons"
+        className={fieldClass}
+      />
 
       {status === "Loading" || status === "Idle" ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -103,9 +81,20 @@ export default function AllLessonsPage() {
           ))}
         </div>
       ) : filteredLessons.length === 0 ? (
-        <p className="py-12 text-center text-sm text-blue-300">
-          No lessons match this search.
-        </p>
+        <div className="flex flex-col items-center gap-3 py-12">
+          <p className="text-center text-sm text-blue-300">
+            {search.trim() ? "No lessons match this search." : "No lessons are in the course."}
+          </p>
+          {search.trim() ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="inline-flex min-h-11 items-center text-sm text-blue-200 underline"
+            >
+              Clear search
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredLessons.map((lesson) => (
@@ -122,15 +111,17 @@ export default function AllLessonsPage() {
                 </CardDescription>
               </CardHeader>
               <CardFooter className="mt-auto flex flex-col items-stretch gap-3 px-4">
+                {isSampleContent(lesson.id) ? null : (
                 <p className="text-xs text-blue-300">
                   Updated{" "}
                   {lesson.updatedAt
                     ? new Date(lesson.updatedAt).toLocaleDateString()
                     : "—"}
                 </p>
+                )}
                 <Button variant="blue" asChild>
                   <Link href={`/lesson/${lesson.id}`}>
-                    View lesson
+                    Open the lesson
                     <ArrowRight />
                   </Link>
                 </Button>

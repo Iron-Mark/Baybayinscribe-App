@@ -9,6 +9,7 @@ import { create } from "zustand";
 import axios from "@/lib/axios";
 import { ModifiedQuizAnswerQuestion, Quiz } from "@/types/type.quiz";
 import { isSampleContent, allSampleQuizzes, getSampleQuiz } from '@/lib/showcase-content';
+import type { SavedQuizAttempt } from '@/lib/device-progress';
 
 export type QuizStore = {
   status: Status;
@@ -21,12 +22,7 @@ export type QuizStore = {
       } & { questions: (typeof quiz_question.$inferSelect)[] })
     | undefined;
   error?: string;
-  answerHistory:
-    | {
-        attempt: number;
-        score: number;
-      }[]
-    | undefined;
+  answerHistory: SavedQuizAttempt[] | undefined;
 
   saveQuiz: (
     quiz: typeof QuizSchema.$inferSelect & {
@@ -186,11 +182,11 @@ const useQuizStore = create<QuizStore>((set) => ({
           set({ quizzes: allSampleQuizzes, error: undefined, status: "Loaded" });
           return allSampleQuizzes;
         }
-        set({ quizzes, status: "Loaded" });
+        set({ quizzes, error: undefined, status: "Loaded" });
         return quizzes;
-      } else {
-        set({ error: response.data.error, status: "Error" });
       }
+      set({ quizzes: allSampleQuizzes, error: undefined, status: "Loaded" });
+      return allSampleQuizzes;
     } catch {
       set({
         quizzes: allSampleQuizzes,

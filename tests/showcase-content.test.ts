@@ -21,6 +21,9 @@ import {
   sampleModuleKudlit,
   allSampleLessons,
   allSampleQuizzes,
+  getSampleLessonDetail,
+  relatedSampleQuiz,
+  relatedSampleLesson,
 } from '../lib/showcase-content';
 
 test('bundled lessons and quizzes keep separate IDs and valid MCQ indexes', () => {
@@ -36,6 +39,12 @@ test('bundled lessons and quizzes keep separate IDs and valid MCQ indexes', () =
   }
   assert.equal(allSampleLessons.length, 3);
   assert.equal(allSampleQuizzes.length, 3);
+  assert.ok(sampleQuiz.questions.length >= 6);
+  assert.ok(sampleQuizKudlit.questions.length >= 6);
+  assert.ok(allSampleQuizzes[2].questions.length >= 6);
+  for (const lesson of allSampleLessons) {
+    assert.equal(getSampleLessonDetail(lesson.id)?.learning_resource_module.length, 2);
+  }
   assert.equal(allSampleLessons[0].id, SAMPLE_LESSON_ID);
   assert.equal(allSampleLessons[1].id, SAMPLE_LESSON_KUDLIT_ID);
   assert.equal(allSampleLessons[2].id, SAMPLE_LESSON_CONSONANTS_ID);
@@ -48,6 +57,33 @@ test('bundled lessons and quizzes keep separate IDs and valid MCQ indexes', () =
     'A kudlit changes the vowel already inside a consonant. A mark above is read as i or e, and a mark below is read as u or o. The word chooses which reading of the pair to use.',
   );
   assert.equal(sampleQuizKudlit.metadata.quiz_name, 'Kudlit marks');
+  assert.deepEqual(relatedSampleQuiz(SAMPLE_LESSON_ID), {
+    id: SAMPLE_QUIZ_ID,
+    name: 'Baybayin Basics',
+  });
+  assert.deepEqual(relatedSampleQuiz(SAMPLE_LESSON_KUDLIT_ID), {
+    id: SAMPLE_QUIZ_KUDLIT_ID,
+    name: 'Kudlit marks',
+  });
+  assert.deepEqual(relatedSampleQuiz(SAMPLE_LESSON_CONSONANTS_ID), {
+    id: SAMPLE_QUIZ_SYLLABLES_ID,
+    name: 'Read a syllable',
+  });
+  assert.equal(relatedSampleQuiz('missing-lesson'), null);
+  assert.deepEqual(relatedSampleLesson(SAMPLE_QUIZ_ID), {
+    id: SAMPLE_LESSON_ID,
+    name: 'Introduction to Baybayin',
+  });
+  assert.deepEqual(relatedSampleLesson(SAMPLE_QUIZ_KUDLIT_ID), {
+    id: SAMPLE_LESSON_KUDLIT_ID,
+    name: 'Kudlit vowel marks',
+  });
+  assert.deepEqual(relatedSampleLesson(SAMPLE_QUIZ_SYLLABLES_ID), {
+    id: SAMPLE_LESSON_CONSONANTS_ID,
+    name: 'Consonant characters',
+  });
+  assert.equal(relatedSampleLesson('missing-quiz'), null);
+  assert.match(allSampleQuizzes[2].metadata.description ?? '', /anga rather than ang/);
   for (const quiz of allSampleQuizzes) {
     for (const question of quiz.questions) {
       assert.equal(question.type, 'MCQ');
@@ -105,5 +141,27 @@ test('unavailable content gets labelled samples, which load and practice without
     await useModuleStore.getState().getModule(SAMPLE_LESSON_ID, 'sample-missing');
     assert.equal(useModuleStore.getState().module, null);
     assert.equal(calls, before);
+    useQuizStore.setState({ error: "Quiz is unavailable or not public.", status: "Error" });
+    await useQuizStore.getState().loadAllQuiz();
+    assert.equal(useQuizStore.getState().error, undefined);
+    assert.equal(useQuizStore.getState().quizzes?.length, 3);
+  } finally { axios.defaults.adapter = original; }
+});
+
+test('a loaded quiz catalog clears an earlier quiz error', async () => {
+  const original = axios.defaults.adapter;
+  axios.defaults.adapter = async (config) => ({
+    data: allSampleQuizzes,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config,
+  });
+  try {
+    useQuizStore.setState({ error: 'Quiz is unavailable or not public.', status: 'Error', quizzes: undefined });
+    await useQuizStore.getState().loadAllQuiz();
+    assert.equal(useQuizStore.getState().error, undefined);
+    assert.equal(useQuizStore.getState().status, 'Loaded');
+    assert.equal(useQuizStore.getState().quizzes?.length, 3);
   } finally { axios.defaults.adapter = original; }
 });

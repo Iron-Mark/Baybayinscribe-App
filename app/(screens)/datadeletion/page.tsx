@@ -4,31 +4,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Background } from "../auth/components/Background";
+import { LegalNav } from "@/components/legal/LegalNav";
 
 const dataDeletionContent = {
   title: "Data Deletion Instructions",
   sections: [
     {
-      title: "Account Deletion Process",
+      title: "Using BaybayInscribe",
       content:
-        "If you would like to delete your BaybayInscribe account and remove your personal data, please follow the steps below:",
+        "The public app does not require an account. Lessons, quizzes, the transliterator, the sketch pad, the scanner, and chat are available without signing in.",
     },
     {
-      title: "Step 1: Log In",
-      content: "Log in to your account at https://dev.baybayinscribe.top.",
-    },
-    {
-      title: "Step 2: Access Settings",
-      content: "Navigate to Profile Settings from the sidebar options.",
-    },
-    {
-      title: "Step 3: Delete Account",
-      content: "Click Delete Account and confirm your decision.",
-    },
-    {
-      title: "Manual Deletion Request",
+      title: "An existing account",
       content:
-        'If you are unable to log in or wish to request account deletion manually, please contact us at 📧 gilasbaybayinscribe@gmail.com with the subject: "Delete my Account".',
+        "If you already have a BaybayInscribe account, ask for that account and its personal data to be deleted by email.",
+    },
+    {
+      title: "How to ask",
+      content:
+        'Send the request with the subject "Delete my Account", and include the email address of the account you want removed.',
+      mailto: "gilasbaybayinscribe@gmail.com",
     },
   ],
 };
@@ -69,19 +64,20 @@ export default function DataDeletion() {
           >
             <Card className="backdrop-blur-sm bg-neutral-white/80 dark:bg-neutral-black/80 border-blue-300/50 shadow-xl relative z-20">
               <CardHeader className="space-y-4 pb-8">
+                <LegalNav />
                 <motion.div
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.5 }}
                   className="text-center relative"
                 >
-                  <div className="absolute -top-16 -right-16 w-32 h-32 transform rotate-12">
+                  <div className="mb-2 flex justify-end min-[840px]:absolute min-[840px]:-top-10 min-[840px]:-right-8 min-[840px]:mb-0">
                     <Image
                       src="/images/ButtyRead.webp"
                       alt="Butty reading data deletion instructions"
                       width={128}
                       height={128}
-                      className="object-contain opacity-90"
+                      className="size-16 rotate-12 object-contain opacity-90 min-[840px]:size-32"
                       priority
                     />
                   </div>
@@ -90,9 +86,7 @@ export default function DataDeletion() {
                   </CardTitle>
                   <p className="mt-4 text-muted-foreground">
                     Last updated:{" "}
-                    <time dateTime={new Date().toISOString()}>
-                      {new Date().toLocaleDateString()}
-                    </time>
+                    <time dateTime="2026-12-14">December 14, 2026</time>
                   </p>
                 </motion.div>
               </CardHeader>
@@ -133,7 +127,20 @@ export default function DataDeletion() {
                             role="region"
                             aria-labelledby={`section-${index + 1}`}
                           >
-                            <p>{section.content}</p>
+                            {"mailto" in section && section.mailto ? (
+                              <p>
+                                <a
+                                  className="font-medium text-blue-200 underline"
+                                  href={`mailto:${section.mailto}?subject=Delete%20my%20Account`}
+                                >
+                                  {section.mailto}
+                                </a>
+                                {". "}
+                                {section.content}
+                              </p>
+                            ) : (
+                              <p>{section.content}</p>
+                            )}
                           </div>
                         </div>
                       </motion.li>

@@ -39,6 +39,9 @@ test('real middleware permits anonymous showcase/model assets but retains privat
   for (const path of ['/admin/users']) {
     assert.match((await run(path)).response.headers.get('location') ?? '', /\/auth\/login$/);
   }
+  const missing = await run('/this-page-does-not-exist');
+  assert.equal(missing.response.status, 204);
+  assert.equal(missing.response.headers.get('location'), null);
   assert.match((await run('/lesson/all', true, 'incomplete')).response.headers.get('location') ?? '', /\/auth\/register\/userinfo\?/);
   const signedIn = await run('/lesson/all', true);
   assert.equal(signedIn.response.status, 204);
@@ -50,6 +53,7 @@ import * as chatCache from '../lib/ai/chat-cache';
 import * as chatGuard from '../lib/ai/chat-guard';
 import { resetChatLimits } from '../lib/ai/chat-limit';
 import * as chatLimit from '../lib/ai/chat-limit';
+import * as lessonAnswers from '../lib/ai/lesson-answers';
 
 type Actor = { user: { id: string; role: string; banned?: boolean } } | null;
 type PublicChatReply = { ok: true; text: string } | { ok: false; text: string };
@@ -71,6 +75,7 @@ function loadAI(actor: Actor, sessionError = false) {
       if (name === './ai/chat-guard') return chatGuard;
       if (name === './ai/chat-cache') return chatCache;
       if (name === './ai/chat-limit') return chatLimit;
+      if (name === './ai/lesson-answers') return lessonAnswers;
       if (name === './ai/provider') return {
         extractJsonText: (raw: string) => raw,
         generateTextWithFallback: async () => { providerCalls++; return '{"quiz":{}}'; },
@@ -91,6 +96,10 @@ test('public chat can ask about Baybayin without a session, and still blocks abu
   assert.equal(weather.ok, false);
   if (!weather.ok) assert.match(weather.text, /Ask a Baybayin question/);
   await assert.rejects(guest.api.generateQuiz(1, 'synthetic', 'Easy'), /Administrator/);
+  assert.equal(guest.providerCalls(), 0);
+  const taught = await guest.api.promptGemini('How do you write bata?');
+  assert.equal(taught.ok, true);
+  if (taught.ok) assert.match(taught.text, /ᜊᜆ/);
   assert.equal(guest.providerCalls(), 0);
   const kudlit = await guest.api.promptGemini('kudlit');
   assert.equal(kudlit.ok, true);

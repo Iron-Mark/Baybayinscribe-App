@@ -2,6 +2,7 @@
 
 import { useModuleStore } from "@/app/store/store.modules";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLessonContext } from "../../../LessonContext";
 import ReactMarkdown from "react-markdown";
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { authClient } from "@/app/lib/auth-client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { relatedSampleQuiz } from "@/lib/showcase-content";
 
 export default function ViewModule() {
   const { lesson_id, module_id } = useParams<{
@@ -26,11 +28,18 @@ export default function ViewModule() {
   const router = useRouter();
 
   const buttonElement = useRef<HTMLButtonElement>(null);
+  const modules = [...(lessonContext.lesson?.learning_resource_module ?? [])].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  );
+  const currentIndex = modules.findIndex(
+    (mod) => mod.module_id === module_id || mod.id === moduleStore.module?.id,
+  );
+  const previousModule = currentIndex > 0 ? modules[currentIndex - 1] : undefined;
+  const nextModule = currentIndex >= 0 ? modules[currentIndex + 1] : undefined;
+  const relatedQuiz = relatedSampleQuiz(lesson_id);
 
   const [loadingMarkdown, setLoadingMarkdown] = useState(true);
-  const [markdown, setMarkdown] = useState<string>(
-    "You aren't supposed to see this"
-  );
+  const [markdown, setMarkdown] = useState("");
   const [showCongrats, setShowCongrats] = useState(false);
   const [markdownError, setMarkdownError] = useState<string | null>(null);
 
@@ -88,7 +97,27 @@ export default function ViewModule() {
   };
 
   if (moduleStore.status === "Error" || lessonContext.status === "Error" || markdownError) {
-    return <main className="p-8" role="alert">{markdownError || moduleStore.error || lessonContext.error || "Unable to load module."}</main>;
+    const missing = moduleStore.status === "Error" || lessonContext.status === "Error";
+    return (
+      <main className="mx-auto mt-6 flex max-w-lg flex-col items-center rounded-md border border-blue-400 bg-neutral-white p-6 text-center" role="alert">
+        <h1 className="text-2xl font-semibold text-blue-200">
+          {missing ? "This module is not in the lesson" : "This module could not be opened"}
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-blue-300">
+          {missing
+            ? "Open the lesson and choose a module from the list."
+            : markdownError || "Unable to load module content. Please try again."}
+        </p>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Button asChild>
+            <Link href={`/lesson/${lesson_id}`}>Back to the lesson</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/lesson/all">Open the lesson list</Link>
+          </Button>
+        </div>
+      </main>
+    );
   }
 
   // Show loading skeleton while markdown is loading, even after initial data load
@@ -118,37 +147,115 @@ export default function ViewModule() {
   return (
     <main className="w-full min-h-[80vh] py-10">
       <article className="max-w-3xl mx-auto px-4">
-        <ChevronLeft className="my-4" onClick={() => router.back()} />
-        <div className="prose prose-lg script max-w-none text-blue-200">
+        <button
+          type="button"
+          onClick={() => router.push(`/lesson/${lesson_id}`)}
+          className="my-4 inline-flex min-h-11 items-center gap-1 text-blue-200"
+        >
+          <ChevronLeft aria-hidden="true" />
+          Back to the lesson
+        </button>
+        <nav aria-label="Lesson pages" className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-blue-200">
+          {previousModule?.module_id ? (
+            <Link
+              href={`/lesson/${lesson_id}/${previousModule.module_id}/view`}
+              className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 underline"
+            >
+              <span>Previous module</span>
+              <span className="font-normal">{previousModule.module_name}</span>
+            </Link>
+          ) : null}
+          {nextModule?.module_id ? (
+            <Link
+              href={`/lesson/${lesson_id}/${nextModule.module_id}/view`}
+              className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 underline"
+            >
+              <span>Next module</span>
+              <span className="font-normal">{nextModule.module_name}</span>
+            </Link>
+          ) : null}
+          {relatedQuiz ? (
+            <Link
+              href={`/quiz/${relatedQuiz.id}/view`}
+              className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-1 underline"
+            >
+              <span>Try the quiz</span>
+              <span className="font-normal">{relatedQuiz.name}</span>
+            </Link>
+          ) : null}
+        </nav>
+        <div className="prose prose-lg script max-w-none text-blue-200 [&_a]:font-medium [&_a]:text-blue-200 [&_a]:underline">
           <ReactMarkdown
             remarkPlugins={[remarkParse, remarkBaybayin]}
-            
+            components={{
+              a: ({ href, children }) => (
+                <Link href={typeof href === "string" ? href : "/learn"}>{children}</Link>
+              ),
+            }}
           >
             {markdown}
           </ReactMarkdown>
         </div>
-        <div className="mt-12">
+        <div className="mt-12 flex flex-col gap-2">
           <Button
             ref={buttonElement}
             onClick={markModuleAsComplete}
             variant="default"
             size="lg"
-            className="relative overflow-hidden"
+            className="relative w-full overflow-hidden sm:w-auto"
           >
             Complete Module
           </Button>
+          {nextModule?.module_id ? (
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+              <Link href={`/lesson/${lesson_id}/${nextModule.module_id}/view`}>
+                Next module
+                <span className="font-normal">{nextModule.module_name}</span>
+              </Link>
+            </Button>
+          ) : null}
+          {relatedQuiz ? (
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+              <Link href={`/quiz/${relatedQuiz.id}/view`}>
+                Try the quiz
+                <span className="font-normal">{relatedQuiz.name}</span>
+              </Link>
+            </Button>
+          ) : null}
         </div>
         <Dialog open={showCongrats} onOpenChange={setShowCongrats}>
-          <DialogContent>
+          <DialogContent className="border-blue-400 bg-neutral-white text-blue-200">
             <DialogHeader>
               <DialogTitle>Module complete</DialogTitle>
             </DialogHeader>
-            <div className="py-2">
+            <p className="text-sm leading-6 text-blue-200">
               You have completed this module.
-            </div>
-            <DialogFooter>
-              <Button onClick={() => setShowCongrats(false)}>
-                Close
+            </p>
+            <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+              {nextModule?.module_id ? (
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    setShowCongrats(false);
+                    router.push(`/lesson/${lesson_id}/${nextModule.module_id}/view`);
+                  }}
+                >
+                  Next module
+                </Button>
+              ) : relatedQuiz ? (
+                <Button asChild className="w-full">
+                  <Link href={`/quiz/${relatedQuiz.id}/view`}>
+                    Try the quiz
+                    <span className="font-normal">{relatedQuiz.name}</span>
+                  </Link>
+                </Button>
+              ) : null}
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push(`/lesson/${lesson_id}`)}
+              >
+                Back to the lesson
               </Button>
             </DialogFooter>
           </DialogContent>

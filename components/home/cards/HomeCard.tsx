@@ -21,9 +21,9 @@ const CARD_STYLES = {
       "opacity-75 hover:translate-y-0 active:translate-y-0 active:shadow-none active:scale-100",
   },
   content:
-    "relative ps-4 cardrow:px-4 flex gap-x-3 items-center cardrow:flex-col cardrow:flex-1 cardrow:gap-y-6",
+    "relative flex min-w-0 flex-1 flex-col items-stretch gap-3 ps-4 cardrow:flex-1 cardrow:gap-y-6 cardrow:px-4",
   imageContainer:
-    "relative flex items-center justify-center cardrow:bg-blue-900 cardrow:w-full cardrow:h-[200px]",
+    "relative h-24 w-full shrink-0 overflow-hidden bg-blue-900 cardrow:h-[200px]",
   iconContainer: "w-fit h-fit sm:w-12 sm:h-12 flex items-center justify-center",
   comingSoon: {
     container: "flex flex-col items-center justify-center gap-1",
@@ -35,7 +35,7 @@ const CARD_STYLES = {
     disabled: "group-hover:text-inherit group-hover:font-semibold",
     clamp: "line-clamp-1",
   },
-  description: "text-base leading-6 text-blue-100 mt-1.5 sm:mt-0",
+  description: "text-base leading-6 text-blue-100 mt-1.5 line-clamp-4 sm:mt-0",
   button: {
     container: "cardrow:mx-4 cardrow:mb-4",
     base: "w-fit h-11 text-center rounded-lg font-medium text-blue-900",
@@ -97,15 +97,13 @@ export function HomeCard({
         <CardContent className={CARD_STYLES.content}>
           <div className={CARD_STYLES.imageContainer}>
             {image ? (
-              <div className="relative w-full h-full">
+              <div className="relative size-full">
                 <Image
                   src={image}
-                  alt={`${title} thumbnail`}
-                  className="object-cover border-bl border-1"
+                  alt=""
+                  className="object-contain"
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  priority={false}
-                  loading="lazy"
+                  sizes="(max-width: 639px) 100vw, 300px"
                 />
               </div>
             ) : (
@@ -144,6 +142,9 @@ export function HomeCard({
             <CardDescription className={CARD_STYLES.description}>
               {description}
             </CardDescription>
+            <span className="mt-2 text-sm font-medium text-blue-200 cardrow:hidden">
+              {isComingSoon ? "Coming Soon" : buttonText}
+            </span>
           </div>
         </CardContent>
         <div className={CARD_STYLES.button.container}>

@@ -18,5 +18,6 @@ The script has three vowel characters. **e** is not its own character, and neith
 
 ## What to practice
 
-- [Transliterate bata](/transliterator). The Baybayin box should show **ᜊᜆ**.
+- [Transliterate bata](/transliterator?s=bata). The Baybayin box should show **ᜊᜆ**.
+- [Continue with words you can write](/lesson/sample-baybayin-introduction/sample-file-words/view).
 - [Try the quiz](/quiz/sample-baybayin-basics/view).

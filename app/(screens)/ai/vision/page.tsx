@@ -33,6 +33,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import Image from "next/image";
+import { scanSamples } from "@/lib/scan-samples";
+import { CourseNav } from "@/components/course/CourseNav";
 
 interface WebcamConfigProps {
   onSelectCamera: (deviceId: string) => void;
@@ -154,6 +156,13 @@ const VisionScreen = () => {
     webcamRef.current?.setCameraDevice(deviceId);
   };
 
+  const scanSample = async (src: string) => {
+    const response = await fetch(src);
+    if (!response.ok) return;
+    const blob = await response.blob();
+    webcamRef.current?.loadImageUrl(URL.createObjectURL(blob));
+  };
+
   return (
     <>
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
@@ -178,6 +187,7 @@ const VisionScreen = () => {
       </Dialog>
 
       <LocalModelNotice />
+      <CourseNav omit="/ai/vision" className="mx-auto w-full max-w-6xl px-4 pt-3" />
 
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1.45fr)_22rem] lg:p-6">
         <section className="flex min-w-0 flex-col gap-3">
@@ -234,6 +244,27 @@ const VisionScreen = () => {
             sizeClass="aspect-[4/3] max-h-[58vh] w-full"
             showScannerGrid={displayScannerGrid}
           />
+
+          {!realTimeDetection ? (
+            <div className="flex flex-col gap-2 rounded-md border border-blue-400 bg-neutral-white p-3">
+              <p className="text-sm leading-6 text-blue-200">
+                Try a photo of ba or bi. The reading links to the lesson that teaches that character.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {scanSamples.map((sample) => (
+                  <button
+                    key={sample.src}
+                    type="button"
+                    onClick={() => void scanSample(sample.src)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-blue-400 bg-neutral-white px-3 text-sm text-blue-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-200"
+                  >
+                    <span className="script text-xl">{sample.glyph}</span>
+                    <span>{sample.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-3 rounded-md border border-blue-400 bg-neutral-white p-3">
             <SwitchControls

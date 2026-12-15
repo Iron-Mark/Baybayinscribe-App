@@ -2,16 +2,16 @@ import React, { useState, useRef } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "../ui/drawer";
 import { useSketchpad } from "@/app/contexts/SketchpadContext";
-import { baybayinCharacters } from "@/constants";
-import baybayify from "@/lib/baybayify";
+import { describeReading, practiceCharacters } from "@/lib/recognition-reading";
 
 type CharacterSelectionItemProps = {
   label: string | string[];
   character: string;
+  caption?: string;
   onClick?: () => void;
   arrow?: boolean;
-  bgClassName?: string; // new: custom bg class
-  hoverBgClassName?: string; // new: custom hover bg/scale classes
+  bgClassName?: string;
+  hoverBgClassName?: string;
 } & React.HTMLAttributes<HTMLDivElement>;
 
 export const CharacterSelectionDrawer = () => {
@@ -25,27 +25,32 @@ export const CharacterSelectionDrawer = () => {
         <DrawerHeader>
           <DrawerTitle className="flex flex-col items-center justify-center gap-2">
             <span className="text-2xl font-semibold text-blue-200">
-              Select Baybayin Characters
+              Choose a character
             </span>
             <span className="text-sm font-normal text-blue-300">
-              This will guide you in sketching.
+              Choose one to place it as a guide, then draw it on the pad.
             </span>
           </DrawerTitle>
         </DrawerHeader>
         <div className="grid h-full w-full grid-cols-4 justify-items-center gap-2 overflow-y-auto px-4 pb-6 sm:grid-cols-6">
-          {baybayinCharacters.map((label, index) => (
+          {practiceCharacters.map((label) => {
+            const reading = describeReading(label);
+            return (
             <CharacterSelectionItem
-              key={index}
-              label={label}
-              character={baybayify(Array.isArray(label) ? label[0] : label)}
+              key={reading.spoken}
+              label={reading.spoken}
+              character={reading.glyphs}
+              caption={reading.spoken}
+              aria-label={`Select ${reading.glyphs}, ${reading.spoken}`}
               onClick={() => {
                 sketchpadContext.setSelectedCharacters([
                   ...sketchpadContext.selectedCharacters,
-                  baybayify(Array.isArray(label) ? label[0] : label),
+                  reading.glyphs,
                 ]);
               }}
             />
-          ))}
+            );
+          })}
         </div>
       </DrawerContent>
     </Drawer>
@@ -87,7 +92,7 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
           props["aria-label"] ||
           (props.character ? `Select ${props.character}` : "Add a character")
         }
-        className={`flex size-20 cursor-pointer items-center justify-center rounded-md font-[Baybayin_Simple_TAWBID] shadow-none transition-colors duration-200
+        className={`flex size-20 cursor-pointer items-center justify-center rounded-md shadow-none transition-colors duration-200
                     ${props.bgClassName ?? "bg-blue-300 text-blue-900"} 
                     ${
                       props.hoverBgClassName ??
@@ -108,7 +113,7 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
         {!props.arrow && (
           <p
             className={`text-center text-2xl font-semibold text-blue-900 ${
-              showLatin ? "font-[Poppins]" : "font-[Baybayin_Simple_TAWBID]"
+              showLatin ? "font-sans text-sm" : "script"
             }`}
           >
             {showLatin
@@ -123,6 +128,11 @@ export const CharacterSelectionItem = (props: CharacterSelectionItemProps) => {
           <Plus size={32} className="text-blue-900" />
         )}
       </div>
+      {props.caption ? (
+        <p className="mt-1 max-w-20 text-center text-[11px] leading-tight text-blue-200">
+          {props.caption}
+        </p>
+      ) : null}
     </div>
   );
 };

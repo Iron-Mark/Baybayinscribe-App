@@ -26,6 +26,7 @@ interface InferenceWebcamProps {
 export interface InferenceWebcamHandle {
   setCameraFacing: (mode: string) => void;
   setCameraDevice: (deviceId: string) => void;
+  loadImageUrl: (url: string) => void;
 }
 
 const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
@@ -64,6 +65,9 @@ const InferenceWebcam = forwardRef<InferenceWebcamHandle, InferenceWebcamProps>(
           currentStream.current.getTracks().forEach((track) => track.stop());
         }
         setCameraDeviceState(deviceId);
+      },
+      loadImageUrl: (url: string) => {
+        setImageSrc(url);
       },
       killWebcam: () => {
         if (currentStream.current) {

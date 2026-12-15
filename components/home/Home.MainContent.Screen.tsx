@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { useLearningResourceStore } from "@/app/store/store.lr";
 import useQuizStore from "@/app/store/store.quiz";
 import { HomeCard } from "./cards/HomeCard";
@@ -48,7 +49,7 @@ export function HomeMainContentScreen() {
       <ContentSection<Lesson>
         title="Guide to Baybayin"
         seeMoreHref="/lesson/all"
-        isLoading={lessonsStatus === "Loading"}
+        isLoading={lessonsStatus === "Loading" || lessonsStatus === "Idle"}
         items={lessons}
         renderItem={(lesson) => (
           <article
@@ -60,17 +61,19 @@ export function HomeMainContentScreen() {
               description={lesson.description}
               href={`/lesson/${lesson.id}`}
               image={lesson.preview}
+              buttonText="Open the lesson"
               clampTitle={false}
             />
           </article>
         )}
-        emptyMessage={lessonError || "No lessons yet"}
+        emptyMessage={lessonError || "No lessons are in the course."}
+        emptyType="lesson"
       />
 
       <ContentSection<Quiz>
-        title="Baybayin Quizzes and Challenges"
+        title="Baybayin quizzes"
         seeMoreHref="/quiz/all"
-        isLoading={quizzesStatus === "Loading"}
+        isLoading={quizzesStatus === "Loading" || quizzesStatus === "Idle"}
         items={quizzes}
         renderItem={(quiz) => (
           <article
@@ -82,13 +85,50 @@ export function HomeMainContentScreen() {
               description={quiz.metadata.description ?? "No Description"}
               href={`/quiz/${quiz.metadata.quiz_id}/view`}
               image={quiz.preview}
+              buttonText="Open the quiz"
               clampTitle={false}
             />
           </article>
         )}
-        emptyMessage={quizError || "No quizzes yet"}
+        emptyMessage={quizError || "No quizzes are in the course."}
+        emptyType="quiz"
         className="mb-6"
       />
+      <nav
+        aria-label="Course pages"
+        className="mx-4 mb-8 flex flex-wrap gap-x-4 gap-y-2 text-sm text-blue-200 sm:mx-6"
+      >
+        <Link className="inline-flex min-h-11 items-center underline" href="/lesson/all">
+          Lesson list
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/quiz/all">
+          Quiz list
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/faq">
+          FAQ
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/transliterator">
+          Transliterate
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/ai/sketch">
+          Sketch
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/ai/vision">
+          Scanner
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/ai/chat">
+          Chat
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/tos">
+          Terms
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/privacypolicy">
+          Privacy
+        </Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/datadeletion">
+          Data deletion
+        </Link>
+      </nav>
     </main>
   );
 }

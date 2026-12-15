@@ -46,10 +46,14 @@ export async function middleware(request: NextRequest) {
   console.log('Middleware - Is auth page:', isAuthPage);
   console.log('Middleware - Is admin page:', isAdminPage);
 
-  // Redirect to login if no session and trying to access protected pages
+  // Admin stays closed without a session. Any other unknown address can
+  // reach the not-found page instead of asking a visitor to sign in.
   if (!sessionCookie && !isAuthPage) {
-    console.log('Middleware - No session, redirecting to login.');
-    return NextResponse.redirect(new URL("/auth/login", request.url));
+    if (isAdminPage) {
+      console.log('Middleware - No session, redirecting to login.');
+      return NextResponse.redirect(new URL("/auth/login", request.url));
+    }
+    return NextResponse.next();
   }
 
   // Admin route protection - Check if it's an admin page AND there is a session

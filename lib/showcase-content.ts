@@ -51,10 +51,32 @@ export const sampleModule = {
   updatedAt: date,
 };
 
+export const sampleFileWords = {
+  id: 'sample-file-words',
+  name: 'baybayin-words.md',
+  url: '/showcase/baybayin-words.md',
+  uploaded_by: null,
+  learning_resource_id: SAMPLE_LESSON_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
+export const sampleModuleWords = {
+  id: 'sample-module-words',
+  module_id: sampleFileWords.id,
+  module_name: 'Words you can write',
+  module_description:
+    'Read short words whose syllables already include a vowel. Bata, mata, and sama do not insert ᜀ inside a syllable.',
+  learning_resource_id: SAMPLE_LESSON_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
 export const sampleLessonDetail = {
   learning_resource: sampleLesson,
   learning_resource_module: [
     { ...sampleModule, file: sampleFile, is_finished: false },
+    { ...sampleModuleWords, file: sampleFileWords, is_finished: false },
   ],
 };
 
@@ -90,10 +112,32 @@ export const sampleModuleKudlit = {
   updatedAt: date,
 };
 
+export const sampleFileKudlitWords = {
+  id: 'sample-file-kudlit-words',
+  name: 'baybayin-kudlit-words.md',
+  url: '/showcase/baybayin-kudlit-words.md',
+  uploaded_by: null,
+  learning_resource_id: SAMPLE_LESSON_KUDLIT_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
+export const sampleModuleKudlitWords = {
+  id: 'sample-module-kudlit-words',
+  module_id: sampleFileKudlitWords.id,
+  module_name: 'Words with a kudlit',
+  module_description:
+    'Read words that use the mark above or the mark below. Gabi keeps the mark above on bi, and bula keeps the mark below on bu.',
+  learning_resource_id: SAMPLE_LESSON_KUDLIT_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
 export const sampleLessonKudlitDetail = {
   learning_resource: sampleLessonKudlit,
   learning_resource_module: [
     { ...sampleModuleKudlit, file: sampleFileKudlit, is_finished: false },
+    { ...sampleModuleKudlitWords, file: sampleFileKudlitWords, is_finished: false },
   ],
 };
 
@@ -129,10 +173,32 @@ export const sampleModuleConsonants = {
   updatedAt: date,
 };
 
+export const sampleFileConsonantWords = {
+  id: 'sample-file-consonant-words',
+  name: 'baybayin-consonant-words.md',
+  url: '/showcase/baybayin-consonant-words.md',
+  uploaded_by: null,
+  learning_resource_id: SAMPLE_LESSON_CONSONANTS_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
+export const sampleModuleConsonantWords = {
+  id: 'sample-module-consonant-words',
+  module_id: sampleFileConsonantWords.id,
+  module_name: 'Nga, da, and ra in words',
+  module_description:
+    'Read bunga with nga as one character, daga with ᜇ, and sira with the later ra ᜍ.',
+  learning_resource_id: SAMPLE_LESSON_CONSONANTS_ID,
+  createdAt: date,
+  updatedAt: date,
+};
+
 export const sampleLessonConsonantsDetail = {
   learning_resource: sampleLessonConsonants,
   learning_resource_module: [
     { ...sampleModuleConsonants, file: sampleFileConsonants, is_finished: false },
+    { ...sampleModuleConsonantWords, file: sampleFileConsonantWords, is_finished: false },
   ],
 };
 
@@ -149,13 +215,22 @@ type SampleModuleLookup = {
 
 const sampleModulesByLessonAndFileId: Record<string, SampleModuleLookup> = {
   [`${SAMPLE_LESSON_ID}:${sampleFile.id}`]: { module: sampleModule, file: sampleFile },
+  [`${SAMPLE_LESSON_ID}:${sampleFileWords.id}`]: { module: sampleModuleWords, file: sampleFileWords },
   [`${SAMPLE_LESSON_KUDLIT_ID}:${sampleFileKudlit.id}`]: {
     module: sampleModuleKudlit,
     file: sampleFileKudlit,
   },
+  [`${SAMPLE_LESSON_KUDLIT_ID}:${sampleFileKudlitWords.id}`]: {
+    module: sampleModuleKudlitWords,
+    file: sampleFileKudlitWords,
+  },
   [`${SAMPLE_LESSON_CONSONANTS_ID}:${sampleFileConsonants.id}`]: {
     module: sampleModuleConsonants,
     file: sampleFileConsonants,
+  },
+  [`${SAMPLE_LESSON_CONSONANTS_ID}:${sampleFileConsonantWords.id}`]: {
+    module: sampleModuleConsonantWords,
+    file: sampleFileConsonantWords,
   },
 };
 
@@ -222,7 +297,7 @@ export const sampleQuiz = {
     quiz_id: SAMPLE_QUIZ_ID,
     quiz_name: 'Baybayin Basics',
     description:
-      'Check the vowel a, a consonant with no kudlit, and the spelling of bata. The word is two characters, ᜊᜆ, rather than a separate character for every letter.',
+      'Check the vowels, a consonant with no kudlit, and the spellings of bata, mata, and ama. A consonant already includes a, so those words do not insert ᜀ inside a syllable.',
   },
   questions: [
     makeMcqQuestion(
@@ -249,6 +324,33 @@ export const sampleQuiz = {
       'sample-question-3',
       'bata (child) is written',
       ['ᜊᜆ', 'ᜊᜀᜆᜀ', 'ᜊᜒᜆ', 'ᜆᜊ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      4,
+      'sample-question-4',
+      'Which character is the vowel i?',
+      ['ᜀ', 'ᜁ', 'ᜂ', 'ᜊ'],
+      1,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      5,
+      'sample-question-5',
+      'mata (eye) is written',
+      ['ᜋᜆ', 'ᜋᜀᜆ', 'ᜆᜋ', 'ᜋᜒᜆ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_ID,
+      6,
+      'sample-question-6',
+      'ama (father) is written',
+      ['ᜀᜋ', 'ᜀᜀᜋ', 'ᜋᜀ', 'ᜁᜈ'],
       0,
       { is_options_baybayin: true }
     ),
@@ -295,7 +397,34 @@ export const sampleQuizKudlit = {
       3,
       'sample-question-kudlit-3',
       'In classical Baybayin, e and i are written',
-      ['with two different marks', 'with the same kudlit', 'by cancelling the vowel', 'as the separate character ᜀ'],
+      [      'with two different marks', 'with the same kudlit', 'by cancelling the vowel', 'as the separate character ᜀ'],
+      1,
+      {}
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_KUDLIT_ID,
+      4,
+      'sample-question-kudlit-4',
+      'The marked character in ᜄᜊᜒ is read',
+      ['ga', 'ge or gi', 'go or gu', 'g'],
+      1,
+      { is_question_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_KUDLIT_ID,
+      5,
+      'sample-question-kudlit-5',
+      'gabi (night) is written',
+      ['ᜄᜊᜒ', 'ᜄᜀᜊᜒ', 'ᜄᜊ', 'ᜊᜄ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_KUDLIT_ID,
+      6,
+      'sample-question-kudlit-6',
+      'A kudlit above a consonant is the',
+      ['a sign', 'i sign', 'u sign', 'cancelled vowel'],
       1,
       {}
     ),
@@ -310,7 +439,7 @@ export const sampleQuizSyllables = {
     quiz_id: SAMPLE_QUIZ_SYLLABLES_ID,
     quiz_name: 'Read a syllable',
     description:
-      'Read a character on its own, a character with a kudlit, the character nga, and ra as distinct from da.',
+      'Read a character on its own, a character with a kudlit, nga as one character, anga rather than ang, and ra as distinct from da.',
     is_public: true,
     difficulty: QuizDifficulty.Easy,
     category: 'Baybayin',
@@ -355,6 +484,33 @@ export const sampleQuizSyllables = {
       0,
       { is_options_baybayin: true }
     ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_SYLLABLES_ID,
+      5,
+      'sample-question-syllables-5',
+      'ᜀᜅ is read',
+      ['anga', 'ang', 'a ng', 'na'],
+      0,
+      { is_question_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_SYLLABLES_ID,
+      6,
+      'sample-question-syllables-6',
+      'bunga (flower) is written, with nga as one character',
+      ['ᜊᜓᜅ', 'ᜊᜓᜈᜄ', 'ᜊᜅ', 'ᜅᜊ'],
+      0,
+      { is_options_baybayin: true }
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_SYLLABLES_ID,
+      7,
+      'sample-question-syllables-7',
+      'sira uses the later ra. It is written',
+      ['ᜐᜒᜍ', 'ᜐᜒᜇ', 'ᜍᜐ', 'ᜐᜍ'],
+      0,
+      { is_options_baybayin: true }
+    ),
   ],
 };
 
@@ -368,4 +524,30 @@ export const allSampleQuizzes = [sampleQuiz, sampleQuizKudlit, sampleQuizSyllabl
 
 export function getSampleQuiz(quizId: string) {
   return sampleQuizzesById[quizId];
+}
+
+const relatedQuizByLessonId: Record<string, { id: string; name: string }> = {
+  [SAMPLE_LESSON_ID]: { id: SAMPLE_QUIZ_ID, name: sampleQuiz.metadata.quiz_name },
+  [SAMPLE_LESSON_KUDLIT_ID]: { id: SAMPLE_QUIZ_KUDLIT_ID, name: sampleQuizKudlit.metadata.quiz_name },
+  [SAMPLE_LESSON_CONSONANTS_ID]: {
+    id: SAMPLE_QUIZ_SYLLABLES_ID,
+    name: sampleQuizSyllables.metadata.quiz_name,
+  },
+};
+
+export function relatedSampleQuiz(lessonId: string) {
+  return relatedQuizByLessonId[lessonId] ?? null;
+}
+
+const relatedLessonByQuizId: Record<string, { id: string; name: string }> = {
+  [SAMPLE_QUIZ_ID]: { id: SAMPLE_LESSON_ID, name: sampleLesson.title },
+  [SAMPLE_QUIZ_KUDLIT_ID]: { id: SAMPLE_LESSON_KUDLIT_ID, name: sampleLessonKudlit.title },
+  [SAMPLE_QUIZ_SYLLABLES_ID]: {
+    id: SAMPLE_LESSON_CONSONANTS_ID,
+    name: sampleLessonConsonants.title,
+  },
+};
+
+export function relatedSampleLesson(quizId: string) {
+  return relatedLessonByQuizId[quizId] ?? null;
 }

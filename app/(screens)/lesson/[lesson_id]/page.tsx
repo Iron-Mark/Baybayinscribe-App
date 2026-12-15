@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -22,7 +23,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { isSampleContent } from "@/lib/showcase-content";
+import { isSampleContent, relatedSampleQuiz } from "@/lib/showcase-content";
 
 function ProgressBar({ value, max }: { value: number; max: number }) {
   const percent = max === 0 ? 0 : Math.round((value / max) * 100);
@@ -37,9 +38,9 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
 }
 
 function LessonContent() {
-  const [navigating, setNavigating] = React.useState(false);
+  const [navigatingId, setNavigatingId] = React.useState<string | null>(null);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = React.useState(false);
-  const { lesson, status, error, isGuest } = useLessonContext();
+  const { lesson, status, isGuest } = useLessonContext();
   const router = useRouter();
 
   // Handle scroll to collapse/expand header
@@ -108,11 +109,14 @@ function LessonContent() {
 
   if (status === "Error" || !lesson) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+      <div className="mx-auto mt-6 flex max-w-lg flex-col items-center rounded-md border border-blue-400 bg-neutral-white p-6 text-center">
         <h2 className="mb-2 text-2xl font-semibold text-blue-200">This lesson is not in the course</h2>
-        <p className="max-w-md text-center text-blue-200">
-          {error || "Open the lesson list and choose a published lesson."}
+        <p className="max-w-md text-sm leading-6 text-blue-300">
+          Open the lesson list and choose a published lesson.
         </p>
+        <Button asChild className="mt-4">
+          <Link href="/lesson/all">Open the lesson list</Link>
+        </Button>
       </div>
     );
   }
@@ -136,12 +140,13 @@ function LessonContent() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.back()}
-              className="text-blue-200"
+              onClick={() => router.push("/lesson/all")}
+              aria-label="Back to the lessons"
+              className="min-h-11 text-blue-200"
             >
               <ChevronLeft className="h-4 w-4" />
               <span className={cn("transition-all", isHeaderCollapsed && "hidden md:inline")}>
-                Back
+                Back to the lessons
               </span>
             </Button>
           </div>
@@ -154,7 +159,9 @@ function LessonContent() {
                     "font-extrabold tracking-tight flex items-center gap-3 transition-all duration-300",
                     isHeaderCollapsed ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"
                   )}>
-                    <span className="truncate">{lesson.learning_resource.title}</span>
+                    <span className={cn("min-w-0 break-words", isHeaderCollapsed && "truncate")}>
+                      {lesson.learning_resource.title}
+                    </span>
                   </CardTitle>
                   
                   {lesson.learning_resource.description && (
@@ -171,6 +178,7 @@ function LessonContent() {
                   "flex flex-col gap-1 transition-all duration-300",
                   isHeaderCollapsed ? "md:items-end text-xs" : "md:items-end text-xs md:text-sm"
                 )}>
+                  {isSampleContent(lesson.learning_resource.id) ? null : (
                   <span className="whitespace-nowrap text-blue-200">
                     Updated{" "}
                     {new Date(
@@ -178,6 +186,7 @@ function LessonContent() {
                         lesson.learning_resource.createdAt
                     ).toLocaleDateString()}
                   </span>
+                  )}
                   <span className="text-blue-200">
                     {isSampleContent(lesson.learning_resource.id)
                       ? "BaybayInscribe"
@@ -201,6 +210,18 @@ function LessonContent() {
                 </span>
               </div>
               <ProgressBar value={completedCount} max={modules.length} />
+              {(() => {
+                const related = relatedSampleQuiz(lesson.learning_resource.id);
+                if (!related) return null;
+                return (
+                  <Button asChild className="mt-4 w-full sm:w-auto">
+                    <Link href={`/quiz/${related.id}/view`}>
+                      Try the quiz
+                      <span className="font-normal">{related.name}</span>
+                    </Link>
+                  </Button>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
@@ -280,21 +301,6 @@ function LessonContent() {
                               <CardTitle className="text-base md:text-lg font-semibold leading-tight">
                                 {mod.module_name}
                               </CardTitle>
-                              {mod.file && (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Badge
-                                      variant="outline"
-                                      className="shrink-0 flex items-center gap-1 text-xs"
-                                    >
-                                      <FileText size={12} />
-                                      File
-                                    </Badge>
-                                  </TooltipTrigger>                                  <TooltipContent>
-                                    {mod.file?.name || 'File attached'}
-                                  </TooltipContent>
-                                </Tooltip>
-                              )}
                             </div>
                             <CardDescription className="mt-2 text-sm leading-6 text-blue-200">
                               {mod.module_description}
@@ -309,19 +315,19 @@ function LessonContent() {
                             <Button
                               variant="default"
                               size="sm"
-                              disabled={navigating}
+                              disabled={navigatingId !== null}
                               className={cn(
                                 "w-full font-semibold",
-                                navigating && "opacity-50 cursor-not-allowed"
+                                navigatingId !== null && "opacity-50 cursor-not-allowed"
                               )}
-                              onClick={async () => {
-                                setNavigating(true);
-                                await router.push(
+                              onClick={() => {
+                                setNavigatingId(mod.module_id);
+                                void router.push(
                                   `${lesson.learning_resource.id}/${mod.module_id}/view`
                                 );
                               }}
                             >
-                              {navigating ? "Loading..." : "View Module"}
+                              {navigatingId === mod.module_id ? "Opening..." : "Open the module"}
                             </Button>
                           ) : (
                             <Button
@@ -337,7 +343,7 @@ function LessonContent() {
                           )
                         ) : (
                           <span className="block text-xs text-blue-200">
-                            No file attached
+                            This module has no reading yet.
                           </span>
                         )}
                       </CardContent>

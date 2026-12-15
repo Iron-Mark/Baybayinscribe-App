@@ -13,6 +13,7 @@ interface ContentSectionProps<
   items: T[] | undefined;
   renderItem: (item: T) => React.ReactNode;
   emptyMessage: string;
+  emptyType: "lesson" | "quiz";
   className?: string;
 }
 
@@ -25,11 +26,16 @@ export function ContentSection<
   items,
   renderItem,
   emptyMessage,
+  emptyType,
   className,
 }: ContentSectionProps<T>) {
   return (
     <section className={cn("mb-8 w-full", className)}>
-      <SectionNavigation title={title} seeMoreHref={seeMoreHref} />
+      <SectionNavigation
+        title={title}
+        seeMoreHref={seeMoreHref}
+        itemCount={items?.length ?? 0}
+      />
       <div className="w-full cardrow:overflow-x-auto">
         <div
           className={cn(
@@ -58,9 +64,7 @@ export function ContentSection<
                 </>
               ) : (
                 <NoContentCard
-                  type={
-                    title.toLowerCase().includes("lesson") ? "lesson" : "quiz"
-                  }
+                  type={emptyType}
                   ariaLabel={emptyMessage}
                 />
               )}

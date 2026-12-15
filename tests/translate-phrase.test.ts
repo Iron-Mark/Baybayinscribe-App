@@ -25,12 +25,12 @@ test("english phrase becomes Tagalog through PanDev, then Baybayin, and a repeat
     body = JSON.parse(String(init?.body));
     return jsonResponse("bata");
   };
-  const first = await translatePhrase("child", "en-tl", {
+  const first = await translatePhrase("window", "en-tl", {
     apiKey: "synthetic-key",
     fetchImpl,
     actorKey: "guest:translate-test",
   });
-  const second = await translatePhrase(" child ", "en-tl", {
+  const second = await translatePhrase(" window ", "en-tl", {
     apiKey: "synthetic-key",
     fetchImpl,
     actorKey: "guest:translate-test",
@@ -41,7 +41,7 @@ test("english phrase becomes Tagalog through PanDev, then Baybayin, and a repeat
   assert.equal(body.model, PANDEV_MODEL);
   assert.equal(body.chat_template_kwargs?.enable_thinking, false);
   assert.match(body.messages?.[0].content ?? "", /Translate the English into Tagalog/);
-  assert.match(body.messages?.[0].content ?? "", /child/);
+  assert.match(body.messages?.[0].content ?? "", /window/);
   assert.equal(latinToBaybayinUnicode(baybayifyWord("bata")), "ᜊᜆ");
 });
 
@@ -57,7 +57,7 @@ test("a slur or a missing key never calls the model", async () => {
     fetchImpl,
     actorKey: "guest:translate-slur",
   });
-  const missing = await translatePhrase("house", "en-tl", {
+  const missing = await translatePhrase("window", "en-tl", {
     apiKey: "",
     fetchImpl,
     actorKey: "guest:translate-missing",
@@ -72,7 +72,7 @@ test("a slur or a missing key never calls the model", async () => {
 test("a fifth translation hits the model budget", async () => {
   resetTranslatePhraseState();
   const fetchImpl: typeof fetch = async () => jsonResponse("bahay");
-  for (const word of ["house", "water", "sun", "moon"]) {
+  for (const word of ["window", "water", "sun", "moon"]) {
     const result = await translatePhrase(word, "en-tl", {
       apiKey: "synthetic-key",
       fetchImpl,

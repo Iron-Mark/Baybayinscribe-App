@@ -24,7 +24,7 @@ export const QuestionHolderComponent = (props: QuestionHolderProps) => {
       <div className="flex w-full max-w-xl flex-col items-center gap-4 border border-blue-400 bg-neutral-white px-6 py-8 text-center">
         {highlight?.text != undefined ? (
           <p className="font-['Baybayin_Simple_TAWBID'] text-5xl leading-none text-blue-200">
-            {baybayifyWord(highlight.text.replaceAll("==", "").replaceAll(" ", ""))}
+            {baybayifyWord(highlight.text.replaceAll("==", "").replaceAll(" ", "")).replaceAll("'", "")}
           </p>
         ) : null}
         <p
