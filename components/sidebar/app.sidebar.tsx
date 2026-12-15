@@ -9,6 +9,7 @@ import {
   BotMessageSquare,
   BookOpenText,
   CircleHelp,
+  Home,
   ListTodo,
   UserCog,
   Users,
@@ -174,6 +175,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     projects: isAdminRoute
       ? []
       : [
+          {
+            name: "Course",
+            url: "/learn",
+            icon: Home,
+          },
           {
             name: "Lessons",
             url: "/lesson/all",

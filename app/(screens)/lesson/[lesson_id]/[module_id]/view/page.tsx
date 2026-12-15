@@ -16,6 +16,7 @@ import { ChevronLeft } from "lucide-react";
 import { authClient } from "@/app/lib/auth-client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { relatedSampleQuiz } from "@/lib/showcase-content";
+import { CourseNav } from "@/components/course/CourseNav";
 
 export default function ViewModule() {
   const { lesson_id, module_id } = useParams<{
@@ -155,6 +156,7 @@ export default function ViewModule() {
           <ChevronLeft aria-hidden="true" />
           Back to the lesson
         </button>
+        <CourseNav className="mb-3" />
         <nav aria-label="Lesson pages" className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-blue-200">
           {previousModule?.module_id ? (
             <Link

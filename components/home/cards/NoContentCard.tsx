@@ -3,14 +3,14 @@ import { Frown } from "lucide-react";
 
 const CARD_STYLES = {
   container: "w-full flex-shrink-0",
-  card: "h-44 sm:h-52 flex flex-col items-center justify-center bg-gradient-to-br from-secondary/10 to-secondary/20 rounded-lg border border-dashed border-border shadow-inner px-8 py-6 transition-all duration-300 hover:shadow-md  hover:cursor-not-allowed",
+  card: "flex min-h-44 flex-col items-center justify-center rounded-md border border-blue-400 bg-neutral-white px-8 py-6 sm:min-h-52",
   icon: {
-    wrapper: "mb-1 p-2 rounded-full bg-secondary/20",
-    base: "w-10 h-10 sm:w-12 sm:h-12 text-grey-300/70 transition-transform duration-300 group-hover:scale-110",
+    wrapper: "mb-2",
+    base: "h-10 w-10 text-blue-300 sm:h-12 sm:w-12",
   },
-  title: "text-card-foreground font-semibold text-lg sm:text-xl mb-1",
+  title: "mb-1 text-center text-lg font-semibold text-blue-200 sm:text-xl",
   description:
-    "text-grey-300 text-base sm:text-lg text-center max-w-xs sm:max-w-sm leading-normal ",
+    "max-w-xs text-center text-sm leading-6 text-blue-300 sm:max-w-sm sm:text-base",
 } as const;
 
 const MESSAGES = {

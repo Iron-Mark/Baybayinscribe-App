@@ -109,7 +109,7 @@ export const LoginForm = ({
             Sign in
           </CardTitle>
           <CardDescription className="text-grey-300 mt-2">
-            Sign in to keep an account with BaybayInscribe.
+            The public app does not require an account. Sign in only if you already have one.
           </CardDescription>
         </CardHeader>
         <CardContent className="max-w-full">

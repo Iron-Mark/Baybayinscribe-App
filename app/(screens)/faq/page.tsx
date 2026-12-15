@@ -12,7 +12,7 @@ export default function FaqPage() {
         <p className="mt-2 text-sm leading-6 text-blue-100">
           Short answers for the Tagalog Baybayin taught in BaybayInscribe. A consonant already includes a, so bata is ᜊᜆ. Nga is one character, ᜅ.
         </p>
-        <CourseNav className="mt-4" />
+        <CourseNav omit="/faq" className="mt-4" />
       </header>
       <BaybayinFaq />
     </div>

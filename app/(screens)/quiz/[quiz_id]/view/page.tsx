@@ -11,6 +11,7 @@ import { isSampleContent, relatedSampleLesson } from '@/lib/showcase-content';
 import { readQuizAttempts } from '@/lib/device-progress';
 import { displayedQuestionSeconds } from '@/lib/quiz/question-timer';
 import { QuizReviewList } from '@/components/quiz/QuizReviewList';
+import { CourseNav } from '@/components/course/CourseNav';
 
 export default function QuizPage() {
   const [mounted, setMounted] = useState(false);
@@ -115,6 +116,8 @@ export default function QuizPage() {
               {quizStore.quiz_details?.metadata?.difficulty ?? "Unknown"}
             </span>
           </div>
+
+          <CourseNav />
 
           <div className="flex flex-col gap-2 text-sm text-blue-300 sm:flex-row sm:justify-between">
             <div>

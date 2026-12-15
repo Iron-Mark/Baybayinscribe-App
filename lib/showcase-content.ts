@@ -365,7 +365,7 @@ export const sampleQuizKudlit = {
     quiz_id: SAMPLE_QUIZ_KUDLIT_ID,
     quiz_name: 'Kudlit marks',
     description:
-      'Read a consonant with the mark above, a consonant with the mark below, and the shared writing of e and i. The kudlit is a mark, not a new letter.',
+      'Read a consonant with the mark above, a consonant with the mark below, the shared writing of e and i, and a final e that uses the vowel character ᜁ.',
     is_public: true,
     difficulty: QuizDifficulty.Easy,
     category: 'Baybayin',
@@ -427,6 +427,15 @@ export const sampleQuizKudlit = {
       ['a sign', 'i sign', 'u sign', 'cancelled vowel'],
       1,
       {}
+    ),
+    makeMcqQuestion(
+      SAMPLE_QUIZ_KUDLIT_ID,
+      7,
+      'sample-question-kudlit-7',
+      'babae (woman) is written',
+      ['ᜊᜊᜁ', 'ᜊᜊᜒ', 'ᜊᜊᜀ', 'ᜊᜁ'],
+      0,
+      { is_options_baybayin: true }
     ),
   ],
 };

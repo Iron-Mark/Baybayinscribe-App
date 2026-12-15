@@ -24,6 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { isSampleContent, relatedSampleQuiz } from "@/lib/showcase-content";
+import { CourseNav } from "@/components/course/CourseNav";
 
 function ProgressBar({ value, max }: { value: number; max: number }) {
   const percent = max === 0 ? 0 : Math.round((value / max) * 100);
@@ -225,7 +226,9 @@ function LessonContent() {
             </CardContent>
           </Card>
         </div>
-      </div>      <div className="max-w-4xl mx-auto px-4">
+      </div>
+      <div className="max-w-4xl mx-auto px-4">
+        <CourseNav className="mb-4" />
         <div className="flex items-center gap-2 mb-4">
           <h2 className="text-xl font-bold text-blue-200 md:text-2xl">Modules</h2>
           <span className="text-sm text-blue-200">

@@ -97,6 +97,7 @@ test("a missed quiz question opens the lesson that teaches that answer", () => {
   assert.equal(lessonName(sampleQuiz, 1), "Introduction to Baybayin");
   assert.equal(lessonName(sampleQuizKudlit, 1), "Kudlit vowel marks");
   assert.equal(lessonName(sampleQuizKudlit, 4), "Kudlit vowel marks");
+  assert.equal(lessonName(sampleQuizKudlit, 6), "Kudlit vowel marks");
   assert.equal(lessonName(sampleQuizSyllables, 0), "Introduction to Baybayin");
   assert.equal(lessonName(sampleQuizSyllables, 1), "Kudlit vowel marks");
   assert.equal(lessonName(sampleQuizSyllables, 2), "Consonant characters");

@@ -20,4 +20,5 @@ The mark is part of the consonant. It does not add a separate vowel character.
 ## What to practice
 
 - [Transliterate gabi](/transliterator?s=gabi). The Baybayin box should show **ᜄᜊᜒ**.
+- [Transliterate babae](/transliterator?s=babae). The Baybayin box should show **ᜊᜊᜁ**.
 - [Try the kudlit quiz](/quiz/sample-quiz-kudlit/view).

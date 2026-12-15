@@ -245,6 +245,7 @@ const CHAT_STARTERS = [
   "How do you write bunga?",
   "What sound does ba make?",
   "How do you write gabi?",
+  "How do you write babae?",
   "How do you write flower?",
   "Are da and ra the same character?",
 ] as const;

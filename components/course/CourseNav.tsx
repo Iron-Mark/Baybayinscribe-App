@@ -4,6 +4,7 @@ const links = [
   { href: "/learn", label: "Course" },
   { href: "/lesson/all", label: "Lessons" },
   { href: "/quiz/all", label: "Quizzes" },
+  { href: "/faq", label: "FAQ" },
   { href: "/transliterator", label: "Transliterate" },
   { href: "/ai/sketch", label: "Sketch" },
   { href: "/ai/vision", label: "Scanner" },
