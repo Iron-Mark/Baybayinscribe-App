@@ -1,7 +1,11 @@
 {
   "name": "baybayinscribe-client",
   "version": "0.1.0",
-  "private": true,  "scripts": {
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
@@ -94,7 +98,7 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/bcrypt": "^5.0.2",
-    "@types/node": "^20",
+    "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.11.13",
     "@types/react": "^19",
