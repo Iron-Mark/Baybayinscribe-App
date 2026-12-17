@@ -242,7 +242,7 @@ Detailed usage documentation is available [in the wiki](https://github.com/UMak-
 For the dependency-security maintenance path, **npm and `package-lock.json`
 are authoritative**. The historical `bun.lockb` is retained but is not refreshed
 by this repair; do not use it to reproduce the repaired dependency graph. Use
-Node.js 24 and the repository's `.npmrc` settings for frozen installs:
+Node.js 26 and the repository's `.npmrc` settings for frozen installs:
 
 ```bash
 npm ci --ignore-scripts
