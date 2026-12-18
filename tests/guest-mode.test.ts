@@ -14,11 +14,11 @@ test('guest page allowlist includes showcase flows and the chat screen, and excl
   }
 });
 
-test('real middleware permits anonymous showcase/model assets but retains private and registration redirects', async () => {
+test('real proxy permits anonymous showcase/model assets but retains private and registration redirects', async () => {
   async function run(path: string, cookie = false, status = 'complete') {
-    const holder = { exports: {} as { middleware: (request: unknown) => Promise<Response> } };
+    const holder = { exports: {} as { proxy: (request: unknown) => Promise<Response> } };
     let checks = 0;
-    runInNewContext(transformSync(readFileSync('middleware.ts', 'utf8'), { loader: 'ts', format: 'cjs' }).code, {
+    runInNewContext(transformSync(readFileSync('proxy.ts', 'utf8'), { loader: 'ts', format: 'cjs' }).code, {
       module: holder, URL, console: { log() {}, error() {} },
       fetch: async () => { checks++; return Response.json({ status, step: 'userinfo' }); },
       require: (name: string) => {
@@ -29,7 +29,7 @@ test('real middleware permits anonymous showcase/model assets but retains privat
       },
     });
     const url = new URL(path, 'https://app.invalid');
-    return { response: await holder.exports.middleware({ url: url.href, nextUrl: url, headers: new Headers() }), checks };
+    return { response: await holder.exports.proxy({ url: url.href, nextUrl: url, headers: new Headers() }), checks };
   }
   for (const path of ['/', '/learn', '/faq', '/transliterator', '/ai/sketch', '/ai/vision', '/ai/chat', '/lesson/all', '/quiz/take/example', '/models/model.json', '/models/group1-shard1of3.bin', '/landing/demo.mp4', '/robots.txt', '/sitemap.xml', '/llms.txt']) {
     const result = await run(path);

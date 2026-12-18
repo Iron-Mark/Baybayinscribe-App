@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isGuestPage } from "@/lib/auth/guest-routes";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   console.log('Middleware triggered for path:', request.nextUrl.pathname);
   const pathname = request.nextUrl.pathname;
   console.log('Middleware - Pathname:', pathname);

@@ -2,7 +2,7 @@
 
 ## Reproducible package graph
 
-Use Node.js 24, npm, and the committed `package-lock.json` for the security repair.
+Use Node.js 26, npm, and the committed `package-lock.json` for the security repair.
 The root `.npmrc` currently requires `legacy-peer-deps=true`; frozen validation
 must preserve that setting. `bun.lockb` is historical and retained untouched, not
 a second authoritative lockfile for this repair. Do not mix frozen Bun and npm
@@ -15,7 +15,8 @@ successful install is not mistaken for runtime compatibility.
 
 ## Scope of the repair
 
-- Next.js and eslint-config-next stay aligned on the patched Next.js 15 line.
+- Next.js and eslint-config-next stay aligned on the Next.js 16 line; React and
+  React DOM stay on a mutually compatible 19.x release.
 - Nodemailer, Drizzle ORM, Zod, and the shadcn tool dependency require supported
   API upgrades rather than retaining their vulnerable older majors.
 - Zod validation handlers use `error.issues`, and React Hook Form uses a
@@ -54,6 +55,10 @@ longer skip either check. `npm run lint` additionally rejects every warning, and
 `npm run typecheck` regenerates Next.js route validators before running TypeScript,
 so a clean checkout does not silently omit route contracts. Source is not excluded
 or errors suppressed to make these gates pass.
+
+The Next.js 16 routing convention uses `proxy.ts` with an exported `proxy`
+function; its regression test exercises the same implementation for guest and
+authenticated routes.
 
 The strict-check repair updates dynamic route contexts to promise-valued params,
 normalizes lesson/module API data at store boundaries, and uses supported auth,
